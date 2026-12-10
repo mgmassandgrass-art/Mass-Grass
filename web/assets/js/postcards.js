@@ -69,10 +69,12 @@ $('again').onclick=()=>{msgIn.value='';toIn.value='';reset();flip(false);paint()
 const grid=$('cards2'),view=$('view');let vi=0,vmode='card';
 function render(){pickers();paint();flip(S.back);
   grid.innerHTML=P.map((p,i)=>`<a class="pk ac-cell" href="#${p[0]}" data-i="${i}" aria-label="${AR?p[2]:p[1]}">
-    <span class="ac-hd"><b class="no">${String(i+1).padStart(2,'0')}</b><span class="lb">${AR?p[4]:p[3]}</span></span>
-    <span class="ac-im"><span class="face" style="${faceW(p[0])}"><img src="${p[6]}" alt="${p[1]}, postcard of a watercolour by Farah Al-Helou" loading="lazy" style="aspect-ratio:${pa(p[0])}"></span><span class="mk" aria-hidden="true">${sceneHTML(p[0],scenesFor(p[0])[i%scenesFor(p[0]).length])}</span></span>
-    <span class="ac-ft"><h3 class="hand">${AR?p[2]:p[1]}</h3><span class="pr">${SH.fmt(SH.price('postcard',p[0]))}</span></span></a>`).join('')}
-grid.addEventListener('click',e=>{const a=e.target.closest('.pk');if(!a)return;e.preventDefault();vmode='card';open_(+a.dataset.i)});
+    <span class="ac-im"><span class="face" style="${faceW(p[0])}"><img src="${p[6]}" alt="${p[1]}, postcard of a watercolour by Farah Al-Helou" loading="lazy" style="aspect-ratio:${pa(p[0])}"></span><span class="mk" aria-hidden="true">${sceneHTML(p[0],scenesFor(p[0])[i%scenesFor(p[0]).length])}</span><span class="qa" role="button" tabindex="0" data-id="${p[0]}" aria-label="${T('Add to bag','أضيفوها إلى السلة')}: ${AR?p[2]:p[1]}"><i>+</i><em>${T('Add','أضيفوا')}</em></span></span>
+    <span class="ac-ft"><h3>${AR?p[2]:p[1]}</h3><span class="pr">${SH.fmt(SH.price('postcard',p[0]))}</span><span class="where">${AR?p[4]:p[3]}</span></span></a>`).join('');syncQa()}
+function syncQa(){grid.querySelectorAll('.qa').forEach(q=>{const on=MG.bag.has('postcard',q.dataset.id);q.setAttribute('aria-pressed',on);q.querySelector('i').textContent=on?'✓':'+'})}
+function quick(q){const id=q.dataset.id,p=P.find(x=>x[0]===id);if(MG.isFree('postcard',id)&&!MG.bag.has('postcard',id)){MG.bag.add('postcard',id);location.href='checkout.html';return}if(SH.BAG.toggle('postcard',id,p[1],p[2]))SH.toast(T('The postcard is in your bag.','أُضيفت البطاقة إلى السلة.'))}
+grid.addEventListener('keydown',e=>{const q=e.target.closest('.qa');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quick(q)}});
+grid.addEventListener('click',e=>{const q=e.target.closest('.qa');if(q){e.preventDefault();quick(q);return}const a=e.target.closest('.pk');if(!a)return;e.preventDefault();vmode='card';open_(+a.dataset.i)});
 $('vtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vmode=b.dataset.v;open_(vi)});
 function printBlock(kind,id){const pr=MG.printOf(kind,id);if(!pr)return '';const z=pr.size?MG.L(pr.size):'',sh=Object.values(MG.shipping);
   return `${MG.printBtn(kind,id,'add')}<p class="pnote">${z?MG.esc(z)+MG.t('. ','. '):''}${sh.length?MG.t('Shipped to ','نشحنها إلى ')+sh.map(c=>MG.L(c.name)).join(MG.t(' and ',' و')):MG.t('Shipping opens soon.','الشحن قريبًا.')}</p>`}
@@ -99,6 +101,6 @@ function receive(){const m=location.hash.match(/card=([\w-]+)/);if(!m)return;let
   $('renv').onclick=async()=>{$('renv').classList.add('open');await wait(1900);$('recv').classList.add('read');$('racts').hidden=false};
   const close=()=>{$('recv').hidden=true;history.replaceState(null,'',location.pathname)};$('rClose').onclick=close;$('rReply').onclick=()=>{close()}}
 let first=true;
-MG.page(function(why){AR=MG.ar;if(why==='bag'||why==='user'){if(view.open)open_(vi);return}render();if(view.open)open_(vi);
+MG.page(function(why){AR=MG.ar;if(why==='bag'||why==='user'){syncQa();if(view.open)open_(vi);return}render();if(view.open)open_(vi);
   if(first){first=false;receive();const i=P.findIndex(p=>p[0]===location.hash.slice(1));if(i>=0)open_(i)}});
 })();

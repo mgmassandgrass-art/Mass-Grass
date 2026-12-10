@@ -31,3 +31,44 @@ html[data-hand]:not(.ar-on) body main .cm-what label:has(input:checked){color:va
 @media(max-width:560px){.cm-what{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-what label{margin-top:-1px}.cm-f .two{grid-template-columns:minmax(0,1fr)}}
 .cm-pick [hidden]{display:none}
 .cm-pick input.sr{width:1px;min-height:0;padding:0;border:0}
+
+/* ---- mimox (Dec 2026) ---- */
+.cmx .pghd,.pgx-hp .pghd,.pgx-tm .pghd,.pgx-tr .pghd{text-align:center;max-width:760px;margin:0 auto;padding:clamp(24px,4vw,56px) 24px clamp(40px,5vw,72px)}
+.cmx .pghd h1{font:800 var(--fs-h1)/1.05 var(--f);letter-spacing:-.025em}
+.ar-on .cmx .pghd h1{font:700 var(--fs-h1)/1.3 var(--fa);letter-spacing:0}
+.cmx .pghd p{margin:20px auto 0;max-width:46ch;font:500 18px/1.6 var(--f);color:var(--body-ink)}
+.ar-on .cmx .pghd p{font-family:var(--fa)}
+.cm-grid{gap:clamp(24px,3vw,48px);padding-bottom:var(--sec)}
+.cm-f{background:#fff;border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,48px)}
+.cm-f .fld{gap:10px;margin-bottom:20px}
+.cm-f .fld>span,.cm-f .lbl,.cm-what legend{font:700 var(--fs-cap)/1.4 var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.ar-on .cm-f .fld>span,.ar-on .cm-f .lbl,.ar-on .cm-what legend{font:700 15px/1.4 var(--fa);letter-spacing:0;text-transform:none}
+.cm-f .fld :is(input,select,textarea){width:100%;min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 16px/1.4 var(--f)}
+.cm-f .fld textarea{min-height:150px;padding:12px 14px}
+.ar-on .cm-f .fld :is(input,select,textarea){font-family:var(--fa)}
+.cm-f .fld :is(input,select,textarea):focus{outline:0;box-shadow:0 0 0 3px var(--yellow)}
+.cm-f .fld input.sr{width:1px;min-height:0;border:0;padding:0}
+.cm-what{margin-bottom:24px}
+.cm-what legend{margin-bottom:10px}
+.cm-what label{min-height:52px;border:2px solid var(--ink);margin-inline-start:-2px;font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none}
+.ar-on .cm-what label{font-family:var(--fa)}
+.cm-what label:hover{background:var(--grey)}
+.cm-what label:has(input:checked),html[data-hand]:not(.ar-on) body main .cm-what label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.cm-what label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.cm-btn{min-height:52px;display:inline-flex;align-items:center;text-transform:none;letter-spacing:0;font:700 15px/1.2 var(--f);color:var(--ink)}
+.ar-on .cm-btn{font-family:var(--fa)}
+.cm-btn:hover{color:#fff}
+.cm-pick img{border:2px solid var(--ink)}
+.cm-x{color:var(--ink);font:700 14px var(--f)}
+.cm-f .fmsg{color:var(--ink);font-weight:700}
+.cm-f .fmsg.ok{color:var(--ink)}
+.cm-f .ink{width:100%;min-height:56px;font-size:16px}
+.cm-f .go,.cm-side a{color:var(--ink);text-decoration:none}
+.cm-side{background:var(--sage);padding:clamp(28px,3.4vw,48px);padding-top:clamp(28px,3.4vw,48px)}
+.cm-side h2{font:800 var(--fs-h3)/1.1 var(--f);letter-spacing:-.015em}
+.ar-on .cm-side h2{font:700 var(--fs-h3)/1.35 var(--fa);letter-spacing:0}
+.cm-side ol{border-top:var(--frame) solid var(--ink)}
+.cm-side li{border-bottom:1px solid var(--ink);grid-template-columns:48px minmax(0,1fr);font-weight:500}
+.cm-side li::before{font:800 14px/1.9 var(--f);color:var(--ink);font-variant-numeric:tabular-nums}
+.cm-side p{margin:0}
+.cm-side a{font-weight:700;background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat}

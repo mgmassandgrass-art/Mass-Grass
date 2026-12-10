@@ -23,3 +23,23 @@ html[data-hand] body main.sm .sm-t{margin:0;font-size:clamp(44px,5.2vw,84px)!imp
 .sm-end a:hover,.sm-end a:focus-visible{color:var(--ink)}
 .ar-on .sm-end{font:500 14px/1.6 var(--fa);letter-spacing:0;text-transform:none}
 @media(max-width:600px){.sm-ph img{height:auto;width:100%;max-height:none}.sm-ph li{width:100%}}
+
+/* ---- mimox (Dec 2026) ---- */
+.smx>.wrap{max-width:1040px;padding-block:clamp(40px,6vw,96px);gap:clamp(16px,2vw,28px)}
+.sm-m,.sm-d{font:700 var(--fs-cap)/1.5 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.sm-d{color:var(--soft);letter-spacing:.12em}
+.ar-on .sm-m,.ar-on .sm-d{font:700 15px/1.5 var(--fa);letter-spacing:0;text-transform:none}
+html body main.sm .sm-t{font:800 var(--fs-h1)/1.02 var(--f)!important;letter-spacing:-.025em;color:var(--ink);max-width:14ch}
+html.ar-on body main.sm .sm-t{font:700 var(--fs-h1)/1.3 var(--fa)!important;letter-spacing:0;max-width:none}
+.sm-tx{max-width:62ch}
+.sm-tx p{font:500 18px/1.75 var(--f);color:var(--body-ink)}
+.ar-on .sm-tx p{font:500 18px/2 var(--fa)}
+.sm-ph img{background:var(--grey)}
+.sm-pg{background:var(--yellow);padding:clamp(28px,4vw,56px);justify-items:center;width:100%;max-width:560px}
+.sm-pg img{width:min(100%,260px);box-shadow:0 1px 1px rgba(0,0,0,.06),0 18px 30px -12px rgba(60,40,0,.35)}
+.sm-pg figcaption{font:700 var(--fs-cap)/1.5 var(--f);letter-spacing:.2em;color:var(--ink)}
+.ar-on .sm-pg figcaption{font:700 15px/1.5 var(--fa);letter-spacing:0}
+.sm-end{margin:clamp(24px,4vw,56px) 0 0}
+.sm-end a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border:var(--frame) solid var(--ink);color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;text-decoration:none;transition:background-color .2s,color .2s}
+.ar-on .sm-end a{font-family:var(--fa)}
+.sm-end a:hover,.sm-end a:focus-visible{background:var(--ink);color:#fff}

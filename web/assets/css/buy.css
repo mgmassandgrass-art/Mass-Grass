@@ -55,8 +55,6 @@ main>section.pgx-buy>.wrap{padding-bottom:0}
 .by-pay img{width:40px;height:25px}
 .ar-on .by-k,.ar-on .by-ab,.ar-on .by-fmt legend,.ar-on .by-l,.ar-on .by-trust b,.ar-on .by-on b{font-family:var(--fa);letter-spacing:0}
 @media(max-width:900px){.by-grid{grid-template-columns:minmax(0,1fr)}.by-gal{position:static;border-inline-end:0;border-bottom:1px solid var(--line-2)}.by-trust li{grid-template-columns:minmax(0,1fr)}.by-pay{grid-column:1}}
-html[data-hand] body main .by-on i{text-transform:none!important;letter-spacing:.01em!important;font-size:13px!important}
-html[data-hand] body main .by-k{text-transform:uppercase!important}
 .by-gal{border-inline-end:0}.by-pan{border-inline-start:1px solid var(--line-2)}
 @media(max-width:900px){.by-pan{border-inline-start:0}}
 /* (owner, 27 Nov 2026) every page under the photographs; the format choice as clear round marks */

@@ -25,10 +25,10 @@
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/all.css">
 <link rel="stylesheet" href="fonts/figtree.css">
-<link rel="stylesheet" href="assets/css/site.css?v=b4399699">
-<link rel="stylesheet" href="assets/css/stickers.css?v=b4399699">
-<link rel="stylesheet" href="assets/css/mx.css?v=b4399699">
-<script src="assets/js/boot.js?v=b4399699"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=a25ccf7b">
+<link rel="stylesheet" href="assets/css/stickers.css?v=a25ccf7b">
+<link rel="stylesheet" href="assets/css/mx.css?v=a25ccf7b">
+<script src="assets/js/boot.js?v=a25ccf7b"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
@@ -63,10 +63,11 @@
 <main id="main">
 <section class="kh" aria-labelledby="kh-h">
   <div class="wrap">
-    <div>
+    <div class="mx-intro">
+      <p class="cap" data-ar="مقصوصة على شكلها">Die-cut</p>
       <h1 id="kh-h" data-ar="الملصقات">Stickers</h1>
       <p class="lead" data-ar="رسومات فرح مقصوصة على شكل ملصقات لأغراضكم.">Farah’s drawings, cut into stickers for your things.</p>
-      <p class="note paper" data-tear="4"><span class="fill"></span><b data-price="sticker">€1</b><span data-ar="للملصق الواحد، وكل 6 ملصقات بسعر مجموعة. ملف PNG بخلفية شفافة وخط قص جاهز للطباعة.">each, and every 6 at the pack price. A transparent PNG with a print-ready cut line.</span></p>
+      <p class="note mx-panel"><b data-price="sticker">€1</b><span data-ar="للملصق الواحد، وكل 6 ملصقات بسعر مجموعة. ملف PNG بخلفية شفافة وخط قص جاهز للطباعة.">each, and every 6 at the pack price. A transparent PNG with a print-ready cut line.</span></p>
     </div>
     <div class="sheet0" id="sheet" aria-label="A sheet of stickers" data-label-ar="ورقة ملصقات"></div>
   </div>
@@ -82,7 +83,7 @@
         <p class="tl" data-ar="اسحبوا الملصق إلى الغرض، أو اضغطوا عليه. اسحبوا الدائرة في زاويته لتكبيره وتدويره.">Drag a sticker onto it, or tap one. Drag the dot on its corner to resize and turn it.</p>
         <div class="tray" id="tray"></div>
         <div class="ctl" id="ctl" hidden><span data-ar="الملصق المختار:">Selected sticker:</span><button type="button" data-a="smaller" aria-label="Smaller" data-label-ar="أصغر">−</button><button type="button" data-a="bigger" aria-label="Bigger" data-label-ar="أكبر">+</button><button type="button" data-a="left" aria-label="Rotate left" data-label-ar="تدوير لليسار">⟲</button><button type="button" data-a="right" aria-label="Rotate right" data-label-ar="تدوير لليمين">⟳</button><button type="button" data-a="remove" class="rm" data-ar="إزالة">Remove</button></div>
-        <div class="tacts"><button class="tbtn paper" data-tear="3" type="button" id="clear"><span class="fill"></span><span data-ar="إزالة الكل">Clear</span></button><button class="ink" type="button" id="usePack" data-ar="أضيفوا هذه إلى المجموعة">Add these to my pack</button></div>
+        <div class="tacts"><button class="ghost" type="button" id="clear"><span data-ar="إزالة الكل">Clear</span></button><button class="ink" type="button" id="usePack" data-ar="أضيفوا هذه إلى المجموعة">Add these to my pack</button></div>
       </div>
     </div>
   </div>
@@ -94,7 +95,7 @@
   <div class="grid3" id="grid"></div>
 </div>
 </section>
-<div class="packbar" id="packbar" hidden><div class="pb-in"><div class="pb-s" id="pbS"></div><p class="pb-t"><b id="pbN"></b> <span id="pbP"></span></p><button class="tbtn paper" data-tear="3" type="button" id="pbClear"><span class="fill"></span><span data-ar="إفراغ">Empty</span></button><button class="ink" type="button" id="pbAdd"></button></div></div>
+<div class="packbar" id="packbar" hidden><div class="pb-in"><div class="pb-s" id="pbS"></div><p class="pb-t"><b id="pbN"></b> <span id="pbP"></span></p><button class="ghost" type="button" id="pbClear"><span data-ar="إفراغ">Empty</span></button><button class="ink" type="button" id="pbAdd"></button></div></div>
 </main>
 
 <footer class="mx-ft">
@@ -118,12 +119,12 @@
 </footer>
 <a class="mx-up" id="mxup" href="#main" aria-label="Back to top" data-label-ar="إلى الأعلى"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
 
-<script src="assets/js/routes.js?v=b4399699" defer></script>
-<script src="assets/js/catalog.js?v=b4399699" defer></script>
-<script src="assets/js/art.js?v=b4399699" defer></script>
-<script src="assets/js/core.js?v=b4399699" defer></script>
-<script src="assets/js/mock.js?v=b4399699" defer></script>
-<script src="assets/js/mx.js?v=b4399699" defer></script>
-<script src="assets/js/stickers.js?v=b4399699" defer></script>
+<script src="assets/js/routes.js?v=a25ccf7b" defer></script>
+<script src="assets/js/catalog.js?v=a25ccf7b" defer></script>
+<script src="assets/js/art.js?v=a25ccf7b" defer></script>
+<script src="assets/js/core.js?v=a25ccf7b" defer></script>
+<script src="assets/js/mock.js?v=a25ccf7b" defer></script>
+<script src="assets/js/mx.js?v=a25ccf7b" defer></script>
+<script src="assets/js/stickers.js?v=a25ccf7b" defer></script>
 </body>
 </html>

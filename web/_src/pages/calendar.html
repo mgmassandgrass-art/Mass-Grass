@@ -1,30 +1,36 @@
 <!--{"title": "Things Kept in Bottles 2027 Calendar by Farah Al-Helou", "desc": "Things Kept in Bottles, the 2027 watercolour calendar by Farah Al-Helou: a painted bottle for every month, as a PDF to print at home or printed and shipped.", "nav": "calendar.html", "hand": true, "css": ["calendar"], "js": ["calendar"], "image": "assets/v2-00.webp", "crumb": "Things Kept in Bottles 2027", "seo": true, "product": {"name": "Things Kept in Bottles 2027 Calendar", "price": "calendar"}}-->
 <main id="main">
-<section class="hshow cdesk" id="top" aria-labelledby="cf-h">
-  <h1 class="sr" id="cf-h" data-ar="تقويم 2027: أشياء نحفظها في قوارير">The 2027 calendar: things kept in bottles</h1>
-  <img src="assets/cal-hero-f.webp" srcset="assets/cal-hero-fm.webp 1100w, assets/cal-hero-f.webp 1538w" sizes="100vw" width="1538" height="801" alt="Two 2027 desk calendars standing side by side, open on the cover and on March" data-alt-ar="تقويمان مكتبيان لعام 2027 جنبًا إلى جنب، مفتوحان على الغلاف وعلى آذار" fetchpriority="high">
-  <div class="cdesk-t">
+<section class="hshow cdesk cd-calendar" id="top" aria-labelledby="cf-h">
+  <div class="cd-txt">
+    <p class="cap" data-ar="تقويم 2027">2027 calendar</p>
+    <h1 class="cd-h" id="cf-h" data-ar="تقويم 2027: أشياء نحفظها في قوارير">The 2027 calendar: things kept in bottles</h1>
+    <div class="cdesk-t">
     <p class="cdesk-l" data-ar="قارورة لكل شهر، على مكتبكم طوال العام">A bottle for every month, on your desk all year</p>
     <div class="cbuy2">
-      <button class="ink" type="button" data-add="calendar"><span data-ar="رقمي PDF،">Digital PDF,</span> <span data-price="calendar">€10</span></button>
+      <button class="ink" type="button" data-add="calendar"><span data-ar="رقمي PDF">Digital PDF</span><b data-price="calendar">€10</b></button>
       <span class="cbuy-pr" id="hprint"></span>
     </div>
     <p class="cdesk-ship" id="hship" aria-live="polite"></p>
+  </div>
+  </div>
+  <div class="mx-block cd-block" style="--c:var(--yellow)">
+    <img src="assets/cal-hero-f.webp" srcset="assets/cal-hero-fm.webp 1100w, assets/cal-hero-f.webp 1538w" sizes="100vw" width="1538" height="801" alt="Two 2027 desk calendars standing side by side, open on the cover and on March" data-alt-ar="تقويمان مكتبيان لعام 2027 جنبًا إلى جنب، مفتوحان على الغلاف وعلى آذار" fetchpriority="high">
+    <div class="mx-stamp cd-stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cdring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#cdring" textLength="500" lengthAdjust="spacing" data-ar="رُسمت في غزة ● تقويم 2027 ● ">Painted in Gaza ● Calendar 2027 ● </textPath></text></svg></div>
   </div>
 </section>
 
 <section class="btl" id="months" aria-labelledby="bt-h" data-meta="A bottle for every month" data-meta-ar="قارورة لكل شهر">
   <div class="wrap">
-    <h2 class="sr" id="bt-h" data-ar="ما في القوارير">What the bottles keep</h2>
+    <div class="mx-intro"><p class="cap" data-ar="قارورة لكل شهر">A bottle for every month</p><h2 id="bt-h" data-ar="ما في القوارير">What the bottles keep</h2></div>
     <ul class="btrow" id="btrow"></ul>
     <div class="btshow" id="btshow" aria-live="polite">
-      <div class="bts-im" id="btsim"><img class="bts-base" src="assets/cdm-base.webp" alt="" width="1100" height="1187"><div class="bts-pg" id="btspg"></div><img id="btsA" alt="" width="960" height="1350"><img id="btsB" alt="" width="960" height="1350"></div>
+      <div class="bts-blk"><div class="bts-im" id="btsim"><img class="bts-base" src="assets/cdm-base.webp" alt="" width="1100" height="1187"><div class="bts-pg" id="btspg"></div><img id="btsA" alt="" width="960" height="1350"><img id="btsB" alt="" width="960" height="1350"></div></div>
       <div class="bts-tx">
         <p class="bts-s" id="btss"></p>
         <h3 class="bts-n" id="btsn"></h3>
         <p class="hand bts-q" id="btsq"></p>
         <p class="bts-d" id="btsd"></p>
-        <div class="bts-buy"><button class="ink" type="button" data-add="calendar" data-ar="رقمي PDF">Digital PDF</button><b class="fig" data-price="calendar">€10</b></div>
+        <div class="bts-buy"><button class="ink" type="button" data-add="calendar"><span data-ar="رقمي PDF">Digital PDF</span><b data-price="calendar">€10</b></button></div>
         <div class="cv-print" id="cprint"></div>
       </div>
     </div>
@@ -33,7 +39,7 @@
 
 <section class="cflat" id="pages" aria-labelledby="pg-h" data-meta="The cover and twelve months|On recycled paper" data-meta-ar="الغلاف واثنا عشر شهرًا|على ورق معاد تدويره">
   <div class="wrap">
-    <h2 class="sr" id="pg-h" data-ar="صفحات التقويم">Every page</h2>
+    <div class="mx-intro"><p class="cap" data-ar="الغلاف واثنا عشر شهرًا">The cover and twelve months</p><h2 id="pg-h" data-ar="صفحات التقويم">Every page</h2></div>
   <ol class="cfl-pages">
     <li class="cfl-cover"><img src="assets/c27t-00.webp" alt="The cover of the 2027 calendar, Things kept in bottles" data-alt-ar="غلاف تقويم 2027، أشياء نحفظها في قوارير" width="1100" height="1546" loading="lazy" decoding="async"></li>
     <li><img src="assets/c27t-01.webp" alt="January 2027" data-alt-ar="كانون الثاني 2027" width="1100" height="1546" loading="lazy" decoding="async"></li>
@@ -57,14 +63,14 @@
 
 <section class="cspec" id="spec" aria-labelledby="sp-h" data-meta="As a PDF or printed" data-meta-ar="ملف PDF أو مطبوعًا" data-where="Size and printing" data-where-ar="المقاس والطباعة">
   <div class="wrap">
-    <h2 class="sr" id="sp-h" data-ar="المقاس والطباعة">Size and printing</h2>
+    <div class="mx-intro"><p class="cap" data-ar="ملف PDF أو مطبوعًا">As a PDF or printed</p><h2 id="sp-h" data-ar="المقاس والطباعة">Size and printing</h2></div>
     <div class="csp" id="cspec" data-cal="calendar-2027"></div>
   </div>
 </section>
 
 <section class="older" id="earlier" aria-labelledby="ol-h" data-meta="Set for 2027" data-meta-ar="بتواريخ 2027">
   <div class="wrap">
-    <h2 class="sr" id="ol-h" data-ar="تقاويم من سنوات سابقة">Calendars from earlier years</h2>
+    <div class="mx-intro"><p class="cap" data-ar="بتواريخ 2027">Set for 2027</p><h2 id="ol-h" data-ar="تقاويم من سنوات سابقة">Calendars from earlier years</h2></div>
     <ul class="ac-grid ol-ac" id="olgrid"></ul>
   </div>
 </section>

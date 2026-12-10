@@ -11,6 +11,7 @@
   const G = (C.gallery || []).concat(PG.map((x) => x[0]));
   const capOf = (i) => { const n = (C.gallery || []).length; if (i < n) return ''; const m = PG[i - n][1];
     return m === -1 ? t('Opening', 'افتتاحية') : m === 0 ? t('Cover', 'الغلاف') : (MG.ar ? MG.calendar.monthsAr : MG.calendar.months)[m - 1]; };
+  const COL = /palestine/.test(C.id) ? 'sage' : /gaza/.test(C.id) ? 'aqua' : 'yellow', NPH = (C.gallery || []).length;
   let fmt = Q.get('fmt') === 'print' && MG.printOf('calendar', C.id) ? 'print' : 'pdf', qty = 1, pic = 0, cc = MG.visitor || '';
   const sz = () => (C.size ? L(C.size).split(/[,،]/)[0] : 'A5');
   const specOf = (k) => { const r = (C.spec || []).find((x) => x[0][0] === k); return r ? L(r[1]) : ''; };
@@ -41,8 +42,8 @@
     const pr = MG.printOf('calendar', C.id), tt = totals(), s = ship(), name = L(C.short || C.title);
     const opt = (v, n, line, price) => `<label class="by-o${fmt === v ? ' on' : ''}"><input type="radio" name="byf" value="${v}"${fmt === v ? ' checked' : ''}><span class="by-on"><b>${n}</b><i>${line}</i></span><em>${price}</em></label>`;
     const fee = !cc ? '' : s ? (s.fee ? MG.fmt(s.fee) : t('Free', 'مجانًا')) + (s.days ? `<small>${esc(s.days)}</small>` : '') : `<small>${t('We will write to you about shipping there', 'سنراسلكم بشأن الشحن إلى هناك')}</small>`;
-    $('#buy').innerHTML = `<div class="by-grid">
-      <div class="by-gal"><div class="by-main"><img id="bymain" src="${esc(G[pic])}" alt="${esc(name)}"></div>
+    $('#buy').innerHTML = `<div class="by-grid" style="--c:var(--${COL})">
+      <div class="by-gal"><div class="by-main"><img id="bymain" class="${pic < NPH ? 'ph' : 'pg'}" src="${esc(G[pic])}" alt="${esc(name)}"></div>
         <ul class="by-th">${G.map((g, i) => `<li><button type="button" data-pic="${i}" aria-pressed="${i === pic}" aria-label="${esc(capOf(i) || t('Photograph', 'صورة') + ' ' + (i + 1))}"><img src="${esc(g)}" alt="" loading="lazy"></button><span>${!capOf(i) ? t('Photo', 'صورة') : esc(MG.ar || i - (C.gallery || []).length < (C.pgIn ? 2 : 1) ? capOf(i) : capOf(i).slice(0, 3))}</span></li>`).join('')}</ul></div>
       <div class="by-pan">
         <p class="by-k">${t('Calendar 2027', 'تقويم 2027')}</p>
@@ -82,7 +83,7 @@
   });
   document.addEventListener('click', (e) => {
     const p = e.target.closest('[data-pic]');
-    if (p) { pic = +p.dataset.pic; $('#bymain').src = G[pic]; $$('[data-pic]').forEach((b) => b.setAttribute('aria-pressed', String(b === p))); return; }
+    if (p) { pic = +p.dataset.pic; $('#bymain').src = G[pic]; $('#bymain').className = pic < NPH ? 'ph' : 'pg'; $$('[data-pic]').forEach((b) => b.setAttribute('aria-pressed', String(b === p))); return; }
     const d = e.target.closest('.by-row [data-d]');
     if (d) { qty = Math.max(1, Math.min(10, qty + +d.dataset.d)); draw(); return; }
     if (e.target.closest('#bynow')) put(true); else if (e.target.closest('#byadd')) put(false);

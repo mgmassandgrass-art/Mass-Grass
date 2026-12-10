@@ -25,10 +25,10 @@
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/all.css">
 <link rel="stylesheet" href="fonts/figtree.css">
-<link rel="stylesheet" href="assets/css/site.css?v=b4399699">
-<link rel="stylesheet" href="assets/css/postcards.css?v=b4399699">
-<link rel="stylesheet" href="assets/css/mx.css?v=b4399699">
-<script src="assets/js/boot.js?v=b4399699"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=a25ccf7b">
+<link rel="stylesheet" href="assets/css/postcards.css?v=a25ccf7b">
+<link rel="stylesheet" href="assets/css/mx.css?v=a25ccf7b">
+<script src="assets/js/boot.js?v=a25ccf7b"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
@@ -63,11 +63,12 @@
 <main id="main">
 <section class="pi" aria-labelledby="pi-h">
   <div class="wrap">
-    <div class="pi-t">
+    <div class="pi-t mx-intro">
+      <p class="cap" data-ar="لوحات على بطاقات">Paintings as cards</p>
       <h1 id="pi-h" data-ar="البطاقات البريدية">Postcards</h1>
       <p class="lead" data-ar="لوحات فرح على بطاقات، تكتبون عليها وترسلونها لمن تحبون.">Farah’s paintings as postcards, to write on and send.</p>
       <div class="pi-a"><a class="ink" href="#write" data-ar="اكتبوا بطاقة">Write a card</a><a class="go" href="#cards2" data-ar="كل البطاقات">All the cards</a></div>
-      <p class="pi-p"><b data-price="postcard">€2</b> <span data-ar="لكل بطاقة للطباعة. والإرسال برسالة مجاني.">for each printable card. Sending one as a message is free.</span></p>
+      <p class="pi-p mx-panel"><b data-price="postcard">€2</b> <span data-ar="لكل بطاقة للطباعة. والإرسال برسالة مجاني.">for each printable card. Sending one as a message is free.</span></p>
     </div>
     <button class="ienv" id="ienv" type="button" aria-label="Take another card out of the envelope" data-label-ar="أخرجوا بطاقة أخرى من الظرف">
       <span class="env"><span class="ein"></span><span class="icard" id="icard"><img id="iimg" src="assets/hero.webp" alt=""></span><span class="epk"></span><span class="eflap"><span class="fo"></span><span class="fi"></span></span></span>
@@ -89,7 +90,7 @@
               <span class="cap2" id="capOut"></span></div>
           </div></div></div>
         </div>
-        <button class="tbtn paper flipb" data-tear="3" type="button" id="dflip"><span class="fill"></span><span id="flipT"></span></button>
+        <button class="ghost flipb" type="button" id="dflip"><span id="flipT"></span></button>
       </div>
       <div class="steps2">
         <div class="st"><div class="sth"><span class="n">01</span><h3><span data-ar="اختاروا اللوحة">Choose the painting</span></h3></div><div class="thumbs" id="thumbs"></div></div>
@@ -100,9 +101,9 @@
           <label class="fld"><span data-ar="من">From</span><input id="fromIn" maxlength="30" autocomplete="off" placeholder="Your name" data-ph-ar="اسمكم"></label>
         </div>
         <div class="acts"><button class="ink" type="button" id="send" data-ar="اختموها وضعوها في الظرف">Stamp it and seal the envelope</button></div>
-        <div class="share paper" data-tear="5" id="share" hidden><span class="fill"></span>
+        <div class="share" id="share" hidden>
           <p class="sh-t" data-ar="البطاقة في الظرف. أرسلوها:">The card is in the envelope. Send it:</p>
-          <div class="sh-b"><a class="ink" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="tbtn paper" data-tear="3" id="sMail"><span class="fill"></span><span data-ar="البريد الإلكتروني">Email</span></a><button class="tbtn paper" data-tear="3" type="button" id="sCopy"><span class="fill"></span><span id="copyT" data-ar="نسخ الرابط">Copy link</span></button><button class="go" type="button" id="again" data-ar="بطاقة جديدة">Write another</button></div>
+          <div class="sh-b"><a class="ink" id="sWa" target="_blank" rel="noopener">WhatsApp</a><a class="tbtn" id="sMail"><span data-ar="البريد الإلكتروني">Email</span></a><button class="tbtn" type="button" id="sCopy"><span id="copyT" data-ar="نسخ الرابط">Copy link</span></button><button class="go" type="button" id="again" data-ar="بطاقة جديدة">Write another</button></div>
           <small data-ar="يفتح الرابط الظرف عند من ترسلون إليه. الرسالة محفوظة داخل الرابط نفسه، لا على أي خادم.">The link opens the envelope for whoever you send it to. The message lives inside the link itself, not on any server.</small>
         </div>
       </div>
@@ -112,24 +113,24 @@
 
 <section class="pwall" id="all" data-where="All the cards" data-where-ar="كل البطاقات" data-meta="Printed at home|Or sent as a message" data-meta-ar="تُطبع في البيت|أو تُرسل برسالة" aria-labelledby="all-h">
   <div class="wrap">
-    <div class="pw-bar"><h2 class="sr" id="all-h" data-ar="كل البطاقات">All the cards</h2><span class="pw-n"></span><span class="pw-hint" data-ar="مرّروا المؤشر لترونها في اليد">Hover to see it in a hand</span></div>
+    <div class="pw-bar"><h2 class="sr" id="all-h" data-ar="كل البطاقات">All the cards</h2><span class="pw-n"></span></div>
     <div class="cards2 ac-grid" id="cards2"></div>
   </div>
 </section>
 </main>
 
 <dialog class="view pcv" id="view" aria-labelledby="v-h">
-  <button class="x paper" data-tear="3" type="button" id="vx" aria-label="Close" data-label-ar="إغلاق"><span class="fill"></span><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="sheetv paper" data-tear="6"><span class="fill"></span>
+  <button class="x" type="button" id="vx" aria-label="Close" data-label-ar="إغلاق"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="sheetv">
     <div class="vbig" id="vbig"></div>
     <div>
       <h2 id="v-h"></h2><p class="where" id="vwhere"></p>
       <div class="vtabs" id="vtabs"></div>
       <p class="price" data-price="postcard">€2</p>
       <p class="fmt" data-ar="ملف عالي الدقة بصيغتي PDF وPNG: الوجه والظهر، للطباعة في البيت.">A high-res PDF and PNG of the front and back, to print at home.</p>
-      <div class="vprint" id="vprint"></div><div class="acts"><button class="ink" type="button" id="vadd"></button><button class="tbtn paper" data-tear="3" type="button" id="vwrite"><span class="fill"></span><span data-ar="اكتبوا عليها">Write on it</span></button></div>
-      <div class="nav"><button class="tbtn paper" data-tear="3" type="button" id="vprev"><span class="fill"></span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-ar="السابقة">Previous</span></button>
-        <button class="tbtn paper" data-tear="3" type="button" id="vnext"><span class="fill"></span><span data-ar="التالية">Next</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="vprint" id="vprint"></div><div class="acts"><button class="ink" type="button" id="vadd"></button><button class="tbtn" type="button" id="vwrite"><span data-ar="اكتبوا عليها">Write on it</span></button></div>
+      <div class="nav"><button class="tbtn" type="button" id="vprev"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-ar="السابقة">Previous</span></button>
+        <button class="tbtn" type="button" id="vnext"><span data-ar="التالية">Next</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </div>
   </div>
 </dialog>
@@ -140,7 +141,7 @@
     <button class="renv" id="renv" type="button" aria-label="Open the envelope" data-label-ar="افتحوا الظرف"><span class="env"><span class="ein"></span><span class="rcard" id="rcard"><img id="rimg" src="assets/hero.webp" alt=""></span><span class="epk"></span><span class="eflap"><span class="fo"></span><span class="fi"></span></span><span class="seal on"></span></span></button>
     <p class="rtap" data-ar="اضغطوا لفتح الظرف">Tap to open the envelope</p>
     <div class="rfull" id="rfull"></div>
-    <div class="racts" id="racts" hidden><a class="ink" href="#write" id="rReply" data-ar="اكتبوا بطاقة">Write a card back</a><button class="tbtn paper" data-tear="3" type="button" id="rClose"><span class="fill"></span><span data-ar="تصفّحوا البطاقات">See the cards</span></button></div>
+    <div class="racts" id="racts" hidden><a class="ink" href="#write" id="rReply" data-ar="اكتبوا بطاقة">Write a card back</a><button class="tbtn" type="button" id="rClose"><span data-ar="تصفّحوا البطاقات">See the cards</span></button></div>
   </div>
 </div>
 
@@ -165,12 +166,12 @@
 </footer>
 <a class="mx-up" id="mxup" href="#main" aria-label="Back to top" data-label-ar="إلى الأعلى"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
 
-<script src="assets/js/routes.js?v=b4399699" defer></script>
-<script src="assets/js/catalog.js?v=b4399699" defer></script>
-<script src="assets/js/art.js?v=b4399699" defer></script>
-<script src="assets/js/core.js?v=b4399699" defer></script>
-<script src="assets/js/mock.js?v=b4399699" defer></script>
-<script src="assets/js/mx.js?v=b4399699" defer></script>
-<script src="assets/js/postcards.js?v=b4399699" defer></script>
+<script src="assets/js/routes.js?v=a25ccf7b" defer></script>
+<script src="assets/js/catalog.js?v=a25ccf7b" defer></script>
+<script src="assets/js/art.js?v=a25ccf7b" defer></script>
+<script src="assets/js/core.js?v=a25ccf7b" defer></script>
+<script src="assets/js/mock.js?v=a25ccf7b" defer></script>
+<script src="assets/js/mx.js?v=a25ccf7b" defer></script>
+<script src="assets/js/postcards.js?v=a25ccf7b" defer></script>
 </body>
 </html>

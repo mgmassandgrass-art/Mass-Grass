@@ -40,7 +40,7 @@
     return pr ? `${MG.printBtn('calendar', C.id, 'ghost')}<p class="pnote">${t('Printed copies are shipped to ', 'نشحن النسخ المطبوعة إلى ')}${esc(to)}.</p>`
       : `<p class="pnote">${t('Printed copies, shipped to the UAE and Denmark, open soon.', 'النسخ المطبوعة، بالشحن إلى الإمارات والدنمارك، قريبًا.')}</p>`;
   }
-  const cell = (n, href, lb, im, mk, name) => `<li class="ac-cell"><a class="ol-ac-a" href="${href}"><span class="ac-hd"><b class="no">${n}</b><span class="lb">${esc(lb)}</span></span><span class="ac-im"><img class="ol-one" src="${im}" alt="" loading="lazy"><span class="mk"><img src="${mk}" alt="" loading="lazy"></span></span><span class="ac-ft"><h3 class="hand">${esc(name)}</h3><span class="pr">${MG.fmt(MG.price('calendar'))}</span></span></a></li>`;
+  const cell = (n, href, lb, im, mk, name) => `<li><a class="mx-card" href="${href}"><span class="pic"><img class="ol-one" src="${im}" alt="" loading="lazy"><img class="ol-two" src="${mk}" alt="" loading="lazy"></span><span class="box"><span class="cap">${esc(lb)}</span><h3>${esc(name)}</h3><span class="pr">${MG.fmt(MG.price('calendar'))}</span></span><span class="arw" aria-hidden="true">→</span></a></li>`;
   MG.page(function (why) {
     $('#gzprint').innerHTML = printBlock();
     const hp = $('#hprint'), pr0 = MG.printOf('calendar', C.id); if (hp) hp.innerHTML = MG.printBtn('calendar', C.id, 'ghost');

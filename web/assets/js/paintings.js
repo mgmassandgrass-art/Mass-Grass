@@ -50,15 +50,17 @@
       filt.innerHTML = FL.map((f) => `<li><button type="button" data-f="${f[0]}" aria-pressed="${mode === f[0]}">${t(f[1], f[2])}<sup>${P.filter(f[3]).length}</sup></button></li>`).join('');
       shown = P.filter(FL.find((f) => f[0] === mode)[3]);
       wall.innerHTML = shown.map((p, i) => `<a class="pp ac-cell" href="#${esc(p.id)}" data-i="${i}">
-        <span class="ac-hd"><b class="no">${String(i + 1).padStart(2, '0')}</b>${isNew(p) ? `<span class="nw">${t('New', 'جديدة')}</span>` : ''}<span class="lb">${esc(L(place(p)))}</span></span>
-        <span class="ac-im"><span class="pc"><img src="${esc(MG.thumb(p.id, p))}" alt="${esc(p.title_en)}, watercolour by Farah Al-Helou" loading="lazy" decoding="async" width="560" height="${Math.round(560 / asp(p.id))}"></span><span class="mk" aria-hidden="true">${mock(p, i, 'small')}</span></span>
-        <span class="ac-ft"><h2 class="hand">${esc(MG.title(p))}</h2><span class="pr">${MG.fmt(MG.price('painting', p.id))}</span></span></a>`).join('');
+        <span class="ac-im"><span class="pc"><img src="${esc(MG.thumb(p.id, p))}" alt="${esc(p.title_en)}, watercolour by Farah Al-Helou" loading="lazy" decoding="async" width="560" height="${Math.round(560 / asp(p.id))}"></span><span class="mk" aria-hidden="true">${mock(p, i, 'small')}</span>${isNew(p) ? `<span class="nw">${t('New', 'جديدة')}</span>` : ''}<span class="qa" role="button" tabindex="0" data-id="${esc(p.id)}" aria-label="${esc(t('Add to bag', 'أضيفوها إلى السلة') + ': ' + MG.title(p))}"><i>+</i><em>${t('Add', 'أضيفوا')}</em></span></span>
+        <span class="ac-ft"><h2>${esc(MG.title(p))}</h2><span class="pr">${MG.fmt(MG.price('painting', p.id))}</span><span class="where">${esc(L(place(p)))}</span></span></a>`).join('');
     }
+    wall.querySelectorAll('.qa').forEach((q) => { const on = MG.bag.has('painting', q.dataset.id); q.setAttribute('aria-pressed', on); q.querySelector('i').textContent = on ? '✓' : '+'; });
     if (view.open) open_(vi);
   }
   filt.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.f; render('view'); MG.tear(); });
   /* the room behind a painting is only fetched when someone hovers it */
-  wall.addEventListener('click', (e) => { const a = e.target.closest('.pp'); if (!a) return; e.preventDefault(); open_(+a.dataset.i); });
+  const quick = (q) => { const id = q.dataset.id; if (MG.isFree('painting', id) && !MG.bag.has('painting', id)) { MG.bag.add('painting', id); location.href = 'checkout.html'; return; } if (MG.bag.toggle('painting', id)) MG.toast(t('The painting is in your bag.', 'أُضيفت اللوحة إلى السلة.')); };
+  wall.addEventListener('click', (e) => { const q = e.target.closest('.qa'); if (q) { e.preventDefault(); quick(q); return; } const a = e.target.closest('.pp'); if (!a) return; e.preventDefault(); open_(+a.dataset.i); });
+  wall.addEventListener('keydown', (e) => { const q = e.target.closest('.qa'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); quick(q); } });
   $('#vthumbs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; vmode = b.dataset.v; open_(vi); });
 
   function printBlock(kind,id){const pr=MG.printOf(kind,id);if(!pr)return '';const z=pr.size?MG.L(pr.size):'',sh=Object.values(MG.shipping);
