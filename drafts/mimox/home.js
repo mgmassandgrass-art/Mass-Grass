@@ -102,5 +102,6 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach(function (el, k) { el.style.transitionDelay = (k % 4) * 80 + 'ms'; io.observe(el); });
   var up = $('#up'), top = $('.top');
+  new IntersectionObserver(function (es) { up.classList.toggle('hide', es[0].isIntersecting); }).observe(document.querySelector('footer'));
   addEventListener('scroll', function () { up.classList.toggle('on', scrollY > innerHeight); top.classList.toggle('scrolled', scrollY > 10); }, { passive: true });
 })();

@@ -230,3 +230,12 @@ footer .logo{background:#fff;width:76px;height:60px;margin-bottom:56px}
   .up{inset-inline-end:16px;bottom:16px;width:52px;height:52px}
 }
 .chrome-lock .up{opacity:0!important;pointer-events:none!important}
+/* QA round: the frame is a white label of its own size; footer columns at mid widths; a shorter phone hero */
+.card .box{height:auto;background:var(--page);padding:22px 16px 30px;gap:8px}
+.cards.four .card .box{inset-inline:7%}
+.story-card .box{height:auto}
+.up.hide{opacity:0!important;pointer-events:none!important}
+@media (max-width:1200px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .mark{opacity:.05}}
+@media (max-width:760px){.block{height:46svh;min-height:320px}.cols{grid-template-columns:minmax(0,1fr)}}
+.bag-ic{display:none;width:24px;height:24px}
+@media (max-width:760px){.bag-ic{display:block}.hero{padding-bottom:24px}}
