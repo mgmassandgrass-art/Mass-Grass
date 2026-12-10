@@ -51,7 +51,7 @@
       shown = P.filter(FL.find((f) => f[0] === mode)[3]);
       wall.innerHTML = shown.map((p, i) => `<a class="pp ac-cell" href="#${esc(p.id)}" data-i="${i}">
         <span class="ac-im"><span class="pc"><img src="${esc(MG.thumb(p.id, p))}" alt="${esc(p.title_en)}, watercolour by Farah Al-Helou" loading="lazy" decoding="async" width="560" height="${Math.round(560 / asp(p.id))}"></span><span class="mk" aria-hidden="true">${mock(p, i, 'small')}</span>${isNew(p) ? `<span class="nw">${t('New', 'جديدة')}</span>` : ''}<span class="qa" role="button" tabindex="0" data-id="${esc(p.id)}" aria-label="${esc(t('Add to bag', 'أضيفوها إلى السلة') + ': ' + MG.title(p))}"><i>+</i><em>${t('Add', 'أضيفوا')}</em></span></span>
-        <span class="ac-ft"><h2>${esc(MG.title(p))}</h2><span class="pr">${MG.fmt(MG.price('painting', p.id))}</span><span class="where">${esc(L(place(p)))}</span></span></a>`).join('');
+        <span class="ac-ft"><h2>${esc(MG.title(p))}</h2><span class="pr">${MG.fmt(MG.price('painting', p.id))}</span><span class="pl">${esc(L(place(p)))}</span></span></a>`).join('');
     }
     wall.querySelectorAll('.qa').forEach((q) => { const on = MG.bag.has('painting', q.dataset.id); q.setAttribute('aria-pressed', on); q.querySelector('i').textContent = on ? '✓' : '+'; });
     if (view.open) open_(vi);

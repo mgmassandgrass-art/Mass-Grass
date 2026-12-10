@@ -190,7 +190,7 @@ dialog.view::backdrop{background:rgba(var(--ink-rgb),.55)}
 .pi-a{justify-content:center;gap:28px;margin:32px 0 28px}
 .pi .mx-intro .pi-p.mx-panel{margin:0 auto;display:inline-flex;align-items:baseline;gap:14px;padding:18px 26px;max-width:620px;text-align:start;font-size:15px;color:var(--body-ink)}
 .pi-p b{font:800 clamp(26px,2.4vw,34px)/1 var(--f);margin:0}
-.ienv{margin:clamp(100px,12vw,180px) auto 0;rotate:-2deg}
+.ienv{margin:clamp(170px,26vw,300px) auto 0;rotate:-2deg}
 @media(max-width:560px){.pi-p.mx-panel{flex-direction:column;gap:6px}}
 .ws{padding:var(--sec) 0;background:none}
 .desk2{background:var(--yellow);padding:clamp(20px,3vw,48px)}
@@ -225,3 +225,4 @@ dialog.view::backdrop{background:rgba(var(--ink-rgb),.55)}
 .vbig .mkv{aspect-ratio:1}
 .view .vbig .pk{display:grid;place-items:center;background:var(--grey);padding:clamp(20px,4vw,56px)}
 .view .vbig .pk .face{width:100%;background:#fff;border:clamp(4px,.7vw,8px) solid #fff;box-shadow:0 12px 22px -12px rgba(0,0,0,.4)}
+.ws{padding-bottom:calc(var(--sec) * .6)}

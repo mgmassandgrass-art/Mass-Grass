@@ -20,3 +20,6 @@
 .dcm-in{border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,56px);align-items:center}
 .dcm-in .lead{font-size:clamp(18px,1.6vw,22px);line-height:1.5;font-weight:700;max-width:46ch;color:var(--ink)}
 .dcm-in .ink{min-height:56px}
+.dsx{padding-bottom:clamp(40px,5vw,72px)}
+.dgs{padding-bottom:0}
+.dg-empty{padding:0 0 clamp(40px,5vw,72px)}

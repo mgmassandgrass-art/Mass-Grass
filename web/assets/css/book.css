@@ -86,3 +86,6 @@
 .bkpg .mx-intro p:not(.cap){color:var(--soft)}
 .bk-wide{margin-bottom:0}
 @media(max-width:960px){.bkx .bk-stage{padding:20px 0}}
+.bkpg{padding-bottom:clamp(40px,5vw,72px)}
+.bkpg .mx-intro h1{font-size:var(--fs-h2)}
+.bkpg .mx-intro{max-width:900px}

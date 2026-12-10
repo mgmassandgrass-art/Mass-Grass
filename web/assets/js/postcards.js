@@ -70,7 +70,7 @@ const grid=$('cards2'),view=$('view');let vi=0,vmode='card';
 function render(){pickers();paint();flip(S.back);
   grid.innerHTML=P.map((p,i)=>`<a class="pk ac-cell" href="#${p[0]}" data-i="${i}" aria-label="${AR?p[2]:p[1]}">
     <span class="ac-im"><span class="face" style="${faceW(p[0])}"><img src="${p[6]}" alt="${p[1]}, postcard of a watercolour by Farah Al-Helou" loading="lazy" style="aspect-ratio:${pa(p[0])}"></span><span class="mk" aria-hidden="true">${sceneHTML(p[0],scenesFor(p[0])[i%scenesFor(p[0]).length])}</span><span class="qa" role="button" tabindex="0" data-id="${p[0]}" aria-label="${T('Add to bag','أضيفوها إلى السلة')}: ${AR?p[2]:p[1]}"><i>+</i><em>${T('Add','أضيفوا')}</em></span></span>
-    <span class="ac-ft"><h3>${AR?p[2]:p[1]}</h3><span class="pr">${SH.fmt(SH.price('postcard',p[0]))}</span><span class="where">${AR?p[4]:p[3]}</span></span></a>`).join('');syncQa()}
+    <span class="ac-ft"><h3>${AR?p[2]:p[1]}</h3><span class="pr">${SH.fmt(SH.price('postcard',p[0]))}</span><span class="pl">${AR?p[4]:p[3]}</span></span></a>`).join('');syncQa()}
 function syncQa(){grid.querySelectorAll('.qa').forEach(q=>{const on=MG.bag.has('postcard',q.dataset.id);q.setAttribute('aria-pressed',on);q.querySelector('i').textContent=on?'✓':'+'})}
 function quick(q){const id=q.dataset.id,p=P.find(x=>x[0]===id);if(MG.isFree('postcard',id)&&!MG.bag.has('postcard',id)){MG.bag.add('postcard',id);location.href='checkout.html';return}if(SH.BAG.toggle('postcard',id,p[1],p[2]))SH.toast(T('The postcard is in your bag.','أُضيفت البطاقة إلى السلة.'))}
 grid.addEventListener('keydown',e=>{const q=e.target.closest('.qa');if(q&&(e.key==='Enter'||e.key===' ')){e.preventDefault();quick(q)}});

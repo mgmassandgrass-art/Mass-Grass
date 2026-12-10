@@ -141,3 +141,5 @@ h2.big{margin:0 0 var(--gh)}
 .pb-in{border:var(--frame) solid var(--ink);border-radius:0;box-shadow:none;background:#fff}
 .pb-t{color:var(--body-ink)}
 .pb-t b{font:800 18px/1 var(--f)}
+.stk::after{display:none}
+.kh{padding-bottom:80px}
