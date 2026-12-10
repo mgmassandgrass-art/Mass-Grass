@@ -700,3 +700,4 @@ main>section.older>.wrap{padding-bottom:var(--sec)}
 .cd-block{padding-top:clamp(120px,12vw,170px)}
 @media(max-width:900px){.cd-block{padding-top:96px}}
 .ps26 .psb[aria-pressed=true]{background:var(--pc)}
+main>section.cspec:last-child>.wrap{padding-bottom:var(--sec)}
