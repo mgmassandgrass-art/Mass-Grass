@@ -229,3 +229,4 @@ footer .logo{background:#fff;width:76px;height:60px;margin-bottom:56px}
   footer .mark{width:640px;height:640px;inset-inline-end:-280px}
   .up{inset-inline-end:16px;bottom:16px;width:52px;height:52px}
 }
+.chrome-lock .up{opacity:0!important;pointer-events:none!important}
