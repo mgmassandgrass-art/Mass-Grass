@@ -58,7 +58,7 @@ for (const f of readdirSync(join(web, '_src/pages')).filter((x) => x.endsWith('.
   if (!m) throw new Error(`${f}: the first line must be <!--{"title":…}-->`);
   const meta = JSON.parse(m[1]), main = src.slice(m[0].length).trim();
   if (/<script\b(?![^>]*\bsrc=)/i.test(main) || /<style\b/i.test(main)) throw new Error(`${f}: no inline <script> or <style>; put it in assets/`);
-  const css = ((meta.home || meta.hand) ? ['hand', ...(meta.css || [])] : (meta.css || [])).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
+  const css = ((meta.css || [])).concat(['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
   const js = (meta.js || []).map((c) => `\n<script src="assets/js/${c}.js?v=${v}" defer></script>`).join('');
   // indexable pages carry their full, keyword-rich title in the meta; the others get the shop's name added
   const title = meta.seo ? meta.title : `${meta.title} · Mass & Grass`;
