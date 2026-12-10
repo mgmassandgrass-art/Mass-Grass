@@ -8,3 +8,15 @@
 .dcm-in h2{margin-bottom:16px}
 .dcm-in .lead{margin:0}
 @media(max-width:760px){.dcm-in{grid-template-columns:minmax(0,1fr)}.dcm-in .ink{width:100%}}
+
+/* ---- mimox (Dec 2026) ---- */
+.dsx .mx-intro{padding-bottom:64px}
+.dsx,.dgs{padding-bottom:var(--sec)}
+.dcm{padding-bottom:var(--sec)}
+.dgs h2,.dcm h2{margin:0}
+.dg-empty{padding:0 0 var(--sec);border:0;text-align:center}
+.dg-empty .lead{font:800 var(--fs-h3)/1.2 var(--f);color:var(--ink)}
+.dg-empty p{margin:0 0 8px}
+.dcm-in{border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,56px);align-items:center}
+.dcm-in .lead{font-size:clamp(18px,1.6vw,22px);line-height:1.5;font-weight:700;max-width:46ch;color:var(--ink)}
+.dcm-in .ink{min-height:56px}

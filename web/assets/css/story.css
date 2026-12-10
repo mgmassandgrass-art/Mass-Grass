@@ -185,3 +185,4 @@
   .ch .art{width:auto}
   .sp .acts button{width:100%}
 }
+.sp .tbtn[disabled],.sp .tbtn:disabled{color:var(--ink)!important;opacity:1;border-color:var(--ink)}
