@@ -104,3 +104,4 @@ dialog.view::backdrop{background:rgba(29,30,33,.55)}
 .view .acts .ink,.view .acts .tbtn{min-height:52px}
 .view .pbtn,.view .vprint .add{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:var(--frame) solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 14px/1.2 var(--f);cursor:pointer;text-decoration:none}
 .view .pnote{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.ac-grid>.ac-cell,.ac-grid>.ac-cell:nth-child(n){border:0!important}
