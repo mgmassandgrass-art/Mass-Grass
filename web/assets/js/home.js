@@ -8,13 +8,14 @@
 
   /* ---------- 1 · the calendars on their colours ---------- */
   const SL = [
-    { c: '#fff', img: 'assets/mx-h-cal.webp', cal: MG.calendar, alt: ['Things kept in bottles, 2027 desk calendar', 'أشياء نحفظها في قوارير، تقويم مكتب 2027'] },
-    { c: '#fff', img: 'assets/mx-h-ps.webp', cal: MG.palestine, alt: ['Palestine, 2027 desk calendar', 'فلسطين، تقويم مكتب 2027'] },
+    { c: '#fff', img: 'assets/mx-h-cal.webp', z: 1.3, cal: MG.calendar, alt: ['Things kept in bottles, 2027 desk calendar', 'أشياء نحفظها في قوارير، تقويم مكتب 2027'] },
+    { c: '#fff', img: 'assets/mx-h-ps.webp', z: 1.14, cal: MG.palestine, alt: ['Palestine, 2027 desk calendar', 'فلسطين، تقويم مكتب 2027'] },
     { c: '#fff', img: 'assets/mx-h-gz.webp', cal: MG.gaza, alt: ['Places in Gaza, 2027 calendar on its wooden stands', 'أماكن من غزة، تقويم 2027 على حاملاته الخشبية'] }].filter((s) => s.cal);
   const DUR = 6000, block = $('#hxBlock'), fig = $('#hxSlides'), nameEl = $('#hxName'), bar = $('#hxBar');
   let si = 0, timer = 0;
   fig.innerHTML = SL.map((s, k) => `<img src="${s.img}" alt=""${k ? ' loading="lazy"' : ' class="on" fetchpriority="high"'} width="1600" height="1200">`).join('');
   const slides = $$('img', fig);
+  slides.forEach((im, k) => im.style.setProperty('--z', SL[k].z || 1));
   block.style.backgroundColor = SL[0].c;
   $('.hx-count').lastChild.textContent = ' / ' + pad(SL.length);
   const slideText = () => {
