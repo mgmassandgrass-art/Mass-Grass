@@ -626,3 +626,15 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   format cards, quantity and shipping country (print), total, Buy now / Add to bag, "What you receive", trust rows, then `#spec`.
   `printBtn` for calendars is now a link to it. Checkout lines show `mock` (`olt-*`) and say what arrives (`WHAT()` in checkout.js).
   Grid photos `olc-*` (`tools/calendar_cells.py`), opening photos `*-hero-f` (`tools/hero_fade.py`), footer has no top margin.
+
+## The mimox look (Dec 2026, on `claude/clever-ride-0z7fc2`, NOT deployed)
+
+- The owner asked for the whole site in the style of https://www.mimox.ch/en (home sample approved in `drafts/mimox/`; rules in
+  `drafts/mimox/STYLE.md`). White page, ink #1D1E21, square corners, 3px ink frames, black square buttons, Figtree 800 headings
+  (Readex Pro in Arabic), small bold capitals for labels (never in Arabic), colour blocks (yellow, coral, aqua, sage) carrying the pieces.
+- Shared layer: `web/assets/css/mx.css` (loaded LAST on every page by the build) and `web/assets/js/mx.js`; `layout.html` has the new
+  header (Menu button, centred logo, language / account / bag), the full-screen menu `#mmenu`, the dark footer with the turning stamp,
+  back-to-top `#mxup`. `hand.css` is no longer loaded. Pages restyle themselves at the end of their own css under "mimox (Dec 2026)".
+- Preview: whole-site artifact https://claude.ai/artifact/PU8N7aF3464uGooDynzsu2 (version 25; the artifact holds at most 512 files,
+  unused fonts and hand.css were removed from it).
+- Live bug found: `palestine.js` on the live site has a syntax error (from 27 Nov); fixed on the branch, live once deployed.
