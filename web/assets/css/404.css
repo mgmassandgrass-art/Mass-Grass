@@ -27,3 +27,5 @@ html body .nf-go a.ink{color:#fff!important;display:inline-flex;align-items:cent
 .nf-go .go{font:700 15px/1.4 var(--f)}
 .ar-on .nf-go .go{font-family:var(--fa)}
 @media(max-width:760px){.nf{grid-template-columns:minmax(0,1fr)}.nf-env,.nf-cal{width:auto;min-height:320px}.nf-st{width:88px;height:88px;top:16px;inset-inline-end:16px}.nf h1{font-size:clamp(40px,12vw,64px)}}
+.nf-env img:not(.nf-card){position:relative;z-index:1;width:min(54%,300px);margin-top:18%}
+.nf-card{left:22%!important;top:10%!important;width:46%!important;z-index:0!important}

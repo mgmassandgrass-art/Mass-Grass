@@ -1,21 +1,105 @@
-/* Product tiles (MG.tile): the piece in a ruled cell, its name as a pencil note, price, add-to-bag and share. */
-.shgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
-.pr-it{display:flex;flex-direction:column;padding:16px 16px 20px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);background:var(--cream);transition:background .3s}
-@media(hover:hover){.pr-it:hover{background:var(--paper)}}
-.pr-it .bed{--c:transparent;aspect-ratio:1;overflow:hidden}
-.pr-it .bed img{position:absolute;inset:0;margin:auto;max-width:78%;max-height:78%;width:auto;height:auto;object-fit:contain;transition:transform .5s var(--ease)}
-.pr-it .print img,.pr-it .card img,.pr-it .cal img{background:var(--paper-white);padding:4%;box-shadow:0 1px 1px rgba(var(--ink-rgb),.08),0 16px 28px -16px rgba(var(--ink-rgb),.4)}
-.pr-it .cal img{padding:3%;max-width:86%}
-.pr-it .stk img{filter:drop-shadow(0 6px 8px rgba(var(--ink-rgb),.22))}
-.pr-it .stk.round img{border-radius:50%;aspect-ratio:1;object-fit:cover;border:5px solid var(--paper-white);width:72%}
-.pr-it .stk.rect img{border-radius:6px;border:5px solid var(--paper-white)}
-@media(hover:hover){.pr-it a.lk:hover img{transform:scale(1.04) rotate(-1deg)}}
-.pr-it .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px}
-.pr-it h3{margin:0;font:400 24px/1.15 var(--hand);color:var(--ink)}
-.ar-on .pr-it h3{font-size:21px;line-height:1.5}
-.pr-it .pr{font:700 var(--fs-body)/1 var(--f);white-space:nowrap}
-.pr-it .kd{display:block;margin:4px 0 16px;color:var(--soft);font-size:var(--fs-caption)}
-.pr-it .kd.pt{margin:-12px 0 16px;color:var(--blue);font-weight:600}
-.pr-it .acts{margin-top:auto;display:flex;gap:8px}
-.pr-it .acts .add{flex:1;min-width:0}
-@media(max-width:520px){.shgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-it{padding:12px 12px 16px}.pr-it h3{font-size:21px}.pr-it .acts .add{padding:0 8px;font-size:var(--fs-caption)}.cats{gap:4px 20px}}
+/* Shared by the shop pages (shop, paintings, postcards, stickers, designs): filters, product tiles, quick views.
+   The mimox look (Dec 2026): products on a grey square, name 700 + price 800 under it, a black square "+" in the corner. */
+
+/* ---- filters: plain bold text, a 3px underline on the active one ---- */
+.cats,.filt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 36px;margin:0 0 56px;padding:0;list-style:none;border:0}
+.cats button,.filt button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;margin:0;padding:10px 0 8px;min-height:44px;color:var(--ink);font:700 16px/1.2 var(--f);letter-spacing:0;text-transform:none;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s}
+.cats button sup,.filt button sup{margin-inline-start:4px;font-size:12px;font-weight:700;vertical-align:super}
+.cats button[aria-pressed=true],.filt button[aria-pressed=true]{opacity:1;border-bottom-color:var(--ink);color:var(--ink)}
+@media(hover:hover){.cats button:hover,.filt button:hover{opacity:1}}
+.pw-bar{display:flex;justify-content:center}
+
+/* ---- grids ---- */
+.shgrid,.ac-grid{list-style:none;margin:0;padding:0 0 var(--sec);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:56px 24px;border:0;columns:auto}
+@media(max-width:1100px){.shgrid,.ac-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.shgrid,.ac-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 14px}}
+
+/* ---- the one-piece tile (MG.tile) ---- */
+.pr-it{position:relative;display:flex;flex-direction:column;min-width:0;padding:0;border:0;background:none}
+.pr-it a.lk{display:block;text-decoration:none}
+.pr-it .bed{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:var(--grey);transition:background-color .45s}
+.pr-it .bed .fill{display:none}
+.pr-it .bed img{position:static;inset:auto;margin:0;width:auto;height:auto;max-width:72%;max-height:72%;object-fit:contain;transition:transform .8s var(--mx-ease)}
+.pr-it .print img,.pr-it .card img,.pr-it .cal img{background:#fff;padding:3%;box-shadow:0 12px 22px -12px rgba(0,0,0,.4)}
+.pr-it .card img{rotate:-3deg}
+.pr-it .cal img{max-width:66%;padding:0}
+.pr-it .stk img{filter:drop-shadow(0 8px 10px rgba(0,0,0,.22));max-width:62%;max-height:62%}
+.pr-it .stk.round img{border-radius:50%;aspect-ratio:1;object-fit:cover;border:5px solid #fff;width:62%}
+.pr-it .stk.rect img{border-radius:0;border:5px solid #fff}
+@media(hover:hover){
+  .pr-it a.lk:hover img{transform:scale(1.04)}
+  .pr-it:hover .bed.print{background:var(--yellow)}.pr-it:hover .bed.card{background:var(--aqua)}.pr-it:hover .bed.stk{background:var(--sage)}.pr-it:hover .bed.cal{background:var(--lilac)}
+}
+.pr-it .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding-top:16px}
+.pr-it h3{margin:0;font:700 19px/1.25 var(--f);letter-spacing:0;color:var(--ink)}
+.ar-on .pr-it h3{font-size:18px;line-height:1.5}
+.pr-it .pr{grid-row:1;grid-column:2;font:800 16px/1.5 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-it .kd{display:block;margin:4px 0 0;color:var(--soft);font-size:14px}
+.pr-it .kd.pt{margin:2px 0 0;color:var(--ink);font-weight:700}
+.pr-it .acts{display:contents}
+
+/* the black square add button, and the share square (shown on hover) */
+.pr-it .add,.ac-cell .qa{position:absolute;inset-inline-end:12px;top:12px;z-index:4;display:flex;align-items:center;justify-content:flex-start;height:44px;min-width:44px;max-width:44px;padding:0;border:0;border-radius:0;background:var(--ink);color:#fff;font:700 14px/44px var(--f);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;cursor:pointer;transition:max-width .35s var(--mx-ease),background-color .2s}
+.pr-it .add::before,.ac-cell .qa i{content:"+";flex:none;width:44px;text-align:center;font:500 22px/44px var(--f);font-style:normal}
+.pr-it .add[aria-pressed=true]::before{content:"\2713";font-size:18px}
+.ac-cell .qa em{font-style:normal;padding-inline-end:16px}
+.pr-it .add{padding-inline-end:0}
+.pr-it .add:hover,.ac-cell .qa:hover{background:#000}
+@media(hover:hover){.pr-it:hover .add,.ac-cell:hover .qa{max-width:260px}}
+.pr-it .add:focus-visible,.ac-cell .qa:focus-visible{max-width:260px}
+@media(max-width:760px){.pr-it .add,.ac-cell .qa{top:8px;inset-inline-end:8px;height:40px;min-width:40px;max-width:40px}.pr-it .add::before,.ac-cell .qa i{width:40px;line-height:40px}.pr-it .add{max-width:40px!important}.ac-cell .qa{max-width:40px!important}.ac-cell .qa em{display:none}}
+.pr-it .shr{position:absolute;top:12px;inset-inline-start:12px;z-index:4;width:44px;height:44px;border:0;background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .25s,background-color .2s,color .2s}
+.pr-it:hover .shr,.pr-it .shr:focus-visible{opacity:1}
+@media(hover:hover){.pr-it .shr:hover{background:var(--ink);color:#fff}}
+@media(hover:none){.pr-it .shr{display:none}}
+
+/* ---- the ruled cells become the same tile (paintings, postcards) ---- */
+.ac-cell{position:relative;display:block;min-width:0;border:0;background:none;color:var(--ink);text-decoration:none}
+.ac-cell .ac-hd{display:none}
+.ac-cell .ac-im{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:var(--grey)}
+.ac-cell .ac-im .pc{width:auto;max-width:68%;max-height:74%;padding:3%;background:#fff;box-shadow:0 12px 22px -12px rgba(0,0,0,.4);filter:none;transition:opacity .3s,transform .8s var(--mx-ease)}
+.ac-cell .ac-im .pc img{display:block;width:auto;height:auto;max-width:100%;max-height:100%}
+.ac-cell .ac-im .face{width:70%;margin:0;border:clamp(4px,.7vw,8px) solid #fff;background:#fff;box-shadow:0 12px 22px -12px rgba(0,0,0,.4);transition:opacity .3s}
+.ac-cell .ac-im .mk{position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;transition:opacity .35s}
+.ac-grid .ac-im .mk .scene{width:max(100%,calc(100% * var(--ar)))}
+.ac-cell:hover .mk,.ac-cell:focus-visible .mk{opacity:1}
+.ac-cell .nw{position:absolute;z-index:4;top:12px;inset-inline-start:12px;padding:6px 10px;background:var(--yellow);color:var(--ink);font:700 12px/1.2 var(--f);letter-spacing:0}
+.ac-cell .ac-ft{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:16px 0 0}
+.ac-cell .ac-ft :is(h2,h3){margin:0;font:700 19px/1.25 var(--f);letter-spacing:0}
+.ar-on .ac-cell .ac-ft :is(h2,h3){font-size:18px;line-height:1.5}
+.ac-cell .ac-ft .pr{grid-column:2;grid-row:1;font:800 16px/1.5 var(--f);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0}
+.ac-cell .ac-ft .where{grid-column:1;color:var(--soft);font-size:14px}
+.ac-cell:focus-visible{outline:2px solid var(--ink);outline-offset:6px}
+@media(hover:hover){.ac-cell:hover .ac-im{background:var(--yellow)}.pk.ac-cell:hover .ac-im{background:var(--aqua)}}
+@media(max-width:760px){.ac-cell .ac-ft{grid-template-columns:minmax(0,1fr)}.ac-cell .ac-ft .pr{grid-column:1;grid-row:auto}.pr-it .meta{grid-template-columns:minmax(0,1fr)}.pr-it .pr{grid-row:auto;grid-column:1}.pr-it h3{font-size:16px}.ac-cell .ac-ft :is(h2,h3){font-size:16px}}
+
+/* ---- buttons that are not .ink ---- */
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:var(--frame) solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;cursor:pointer;transition:background-color .2s,color .2s}
+@media(hover:hover){.tbtn:hover{background:var(--ink);color:#fff}}
+
+/* ---- quick view of a piece (peek) ---- */
+.peek{border:var(--frame) solid var(--ink);border-radius:0;background:#fff;font-family:var(--f)}
+.peek::backdrop{background:rgba(29,30,33,.55);backdrop-filter:none}
+.peek-v{background:var(--grey);border-inline-end:var(--frame) solid var(--ink)}
+.peek-s{border-top:var(--frame) solid var(--ink);border-inline-end:var(--frame) solid var(--ink)}
+.peek-s button{border-inline-end:1px solid var(--ink);font:700 14px/1.2 var(--f);letter-spacing:0;text-transform:none}
+.peek-s button[aria-pressed=true]{background:var(--ink);color:#fff}
+.peek-t h2{font:800 clamp(28px,3vw,44px)/1.1 var(--f);letter-spacing:-.015em}
+.ar-on .peek-t h2,[dir=rtl] .peek-t h2{line-height:1.35;letter-spacing:0}
+.peek-t .fig{font:800 clamp(28px,3vw,40px)/1 var(--f);letter-spacing:0;margin:8px 0 12px}
+.peek .x{top:0;inset-inline-end:0;width:48px;height:48px;border:0;border-radius:0;background:var(--ink);color:#fff}
+
+/* ---- the sheet that opens over a painting / postcard ---- */
+dialog.view{font-family:var(--f)}
+dialog.view::backdrop{background:rgba(29,30,33,.55)}
+.view .sheetv{background:#fff;border:var(--frame) solid var(--ink);border-radius:0;box-shadow:none}
+.view .x{top:0;inset-inline-end:0;width:52px;height:52px;border:0;border-radius:0;background:var(--ink);color:#fff;filter:none}
+.view h2{font:800 clamp(28px,3vw,44px)/1.1 var(--f);letter-spacing:-.015em}
+.ar-on .view h2{line-height:1.35;letter-spacing:0}
+.view .price{font:800 clamp(26px,2.6vw,34px)/1 var(--f)}
+.view .big,.vbig .mkv{background:var(--grey)}
+.view .vtabs button{border-bottom:3px solid transparent;font:700 14px/1 var(--f)}
+.view .vtabs button[aria-pressed=true]{border-bottom-color:var(--ink)}
+.view .acts .ink,.view .acts .tbtn{min-height:52px}
+.view .pbtn,.view .vprint .add{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:var(--frame) solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 14px/1.2 var(--f);cursor:pointer;text-decoration:none}
+.view .pnote{margin:8px 0 0;font-size:14px;color:var(--soft)}

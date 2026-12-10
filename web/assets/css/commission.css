@@ -33,7 +33,7 @@ html[data-hand]:not(.ar-on) body main .cm-what label:has(input:checked){color:va
 .cm-pick input.sr{width:1px;min-height:0;padding:0;border:0}
 
 /* ---- mimox (Dec 2026) ---- */
-.cmx .pghd,.pgx-hp .pghd,.pgx-tm .pghd,.pgx-tr .pghd{text-align:center;max-width:760px;margin:0 auto;padding:clamp(24px,4vw,56px) 24px clamp(40px,5vw,72px)}
+.cmx .pghd{text-align:center;max-width:760px;margin:0 auto;padding:clamp(24px,4vw,56px) 24px clamp(40px,5vw,72px)}
 .cmx .pghd h1{font:800 var(--fs-h1)/1.05 var(--f);letter-spacing:-.025em}
 .ar-on .cmx .pghd h1{font:700 var(--fs-h1)/1.3 var(--fa);letter-spacing:0}
 .cmx .pghd p{margin:20px auto 0;max-width:46ch;font:500 18px/1.6 var(--f);color:var(--body-ink)}
