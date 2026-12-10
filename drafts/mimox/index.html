@@ -1,251 +1,139 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mass &amp; Grass Home</title>
-<style>
-@font-face{font-family:Figtree;src:url(fonts/figtree-latin-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/figtree-latin-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Figtree;src:url(fonts/figtree-latin-800.woff2) format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Readex;src:url(fonts/readex-pro-arabic-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
-:root{
-  --ink:#1D1E21;--quiet:#9A9893;--page:#FFFFFF;--grey:#ECEBE8;--line:#1D1E21;
-  --yellow:#F6D26A;--coral:#EC6650;--aqua:#8FD0D6;
-  --font:Figtree,system-ui,sans-serif;
-  --head:80px;--side:150px;--frame:3px;
-}
-:root[data-lang=ar]{--font:Readex,Figtree,system-ui,sans-serif}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--page);color:var(--ink);font:500 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
-a{color:inherit}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-
-/* header: menu at the start, the logo in the middle, shop and language at the end */
-header{position:fixed;inset:0 0 auto;height:var(--head);z-index:20;background:var(--page);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 28px}
-.cap{font-weight:700;font-size:14px;letter-spacing:.2em;text-transform:uppercase}
-[data-lang=ar] .cap{letter-spacing:0;font-size:15px}
-.stamp svg,footer .mark{direction:ltr}
-[data-lang=ar] .stamp text,[data-lang=ar] footer .mark text{font-size:19px;font-family:Readex,sans-serif}
-.menu{display:flex;align-items:center;gap:26px;background:none;border:0;padding:8px 0;cursor:pointer;justify-self:start}
-.menu i{display:grid;gap:5px;width:26px}
-.menu i b{display:block;height:3px;background:var(--ink)}
-.menu i b:nth-child(3){width:60%}
-.logo{display:block;width:56px;height:44px;background:var(--ink);-webkit-mask:url(img/logo.svg) center/contain no-repeat;mask:url(img/logo.svg) center/contain no-repeat}
-.end{justify-self:end;display:flex;align-items:center;gap:52px}
-.end a{text-decoration:none}
-.end .shop{color:var(--quiet);transition:color .2s}
-.end .shop:hover{color:var(--ink)}
-.end .shop::after{content:"›";margin-inline-start:12px;font-size:18px}
-.lang{background:none;border:0;cursor:pointer;padding:8px 0}
-
-/* hero: the heading lies over the colour block, the block and its calendar change, the heading stays */
-.hero{position:relative;height:max(640px,100vh);padding-top:var(--head)}
-.block{position:absolute;top:var(--head);bottom:0;inset-inline-start:31%;inset-inline-end:0;background:var(--yellow);transition:background-color .8s cubic-bezier(.6,0,.2,1);overflow:hidden}
-.block figure{position:absolute;inset:8% 6% 6% 14%;margin:0}
-.block img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:70% 60%;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .7s,transform .9s cubic-bezier(.2,.7,.2,1)}
-.block img.on{opacity:1;transform:none}
-.stamp{position:absolute;top:80px;inset-inline-end:80px;width:132px;height:132px;z-index:2}
-.stamp svg{width:100%;height:100%;animation:turn 24s linear infinite}
-.stamp text{font:800 14px var(--font);fill:var(--ink);text-transform:uppercase}
-@keyframes turn{to{transform:rotate(360deg)}}
-.hero h1{position:absolute;inset-inline-start:var(--side);top:calc(var(--head) + 38%);margin:0;font-weight:800;font-size:clamp(56px,8vw,115px);line-height:1;letter-spacing:-.02em;z-index:3;max-width:11ch}
-[data-lang=ar] .hero h1{letter-spacing:0;line-height:1.3;font-size:clamp(48px,6.4vw,92px);max-width:none;top:calc(var(--head) + 30%)}
-.pick{position:absolute;inset-inline-start:var(--side);bottom:12%;display:flex;align-items:center;gap:56px;z-index:3}
-.arrows{display:flex;border:var(--frame) solid var(--line);background:var(--page)}
-.arrows button{width:52px;height:50px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;transition:background .2s,color .2s}
-.arrows button+button{border-inline-start:var(--frame) solid var(--line)}
-.arrows button:hover{background:var(--ink);color:#fff}
-[dir=rtl] .arrows button{transform:scaleX(-1)}
-.for{font-size:22px;line-height:1.35}
-.for b{display:block;font-weight:700}
-.for b span{display:inline-block;transition:opacity .35s,transform .35s}
-.for b span.out{opacity:0;transform:translateY(8px)}
-
-/* centred introductions */
-.intro{text-align:center;max-width:720px;margin:0 auto;padding:170px 24px 120px}
-.intro h2{margin:22px 0 28px;font-weight:800;font-size:clamp(38px,4.2vw,60px);line-height:1.05;letter-spacing:-.01em}
-[data-lang=ar] .intro h2{line-height:1.3;letter-spacing:0}
-.intro p{margin:0 auto 20px;max-width:560px;font-size:16px;line-height:1.55}
-
-/* cards: a colour block with the piece, a ruled frame over its foot, a black square arrow */
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px;padding:0 80px;max-width:1440px;margin:0 auto}
-.cards.two{grid-template-columns:repeat(2,minmax(0,411px));justify-content:center}
-.card{position:relative;display:block;text-decoration:none;padding-bottom:36px}
-.card .pic{aspect-ratio:410/364;background:var(--c,var(--grey));overflow:hidden;position:relative}
-.cards.two .card .pic{aspect-ratio:411/496}
-.card .pic img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.card:hover .pic img{transform:scale(1.05) translateY(-2%)}
-.card .box{position:absolute;inset-inline:10% 10%;bottom:0;height:56%;border:var(--frame) solid var(--line);display:grid;align-content:start;justify-items:center;text-align:center;padding:36px 20px 0;gap:14px}
-.cards.two .card .box{height:41%}
-.card .box h3{margin:0;font-weight:700;font-size:30px;line-height:1.05}
-.card .go{position:absolute;inset-inline-end:0;bottom:0;width:42px;height:42px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px;transition:width .3s}
-[dir=rtl] .card .go{transform:scaleX(-1)}
-.card:hover .go{width:56px}
-.price{font-size:14px;color:#55534E;letter-spacing:.04em}
-
-.about{padding-bottom:180px}
-
-/* footer: dark, the stamp large behind it */
-footer{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding:130px var(--side) 40px}
-footer .mark{position:absolute;width:980px;height:980px;inset-inline-end:-180px;top:-120px;opacity:.07;pointer-events:none}
-footer .mark text{font:800 14px var(--font);fill:#fff;text-transform:uppercase}
-footer .logo{background:#fff;width:76px;height:60px;margin-bottom:44px}
-.cols{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:40px;max-width:1000px}
-.cols h4{margin:0 0 12px;font-size:16px;text-transform:uppercase;font-weight:700}
-[data-lang=ar] .cols h4{text-transform:none}
-.cols p,.cols ul{margin:0;padding:0;list-style:none;line-height:1.5}
-.cols li{margin-bottom:8px}
-.cols a{text-decoration:none}
-.cols a:hover{text-decoration:underline;text-underline-offset:4px}
-.foot{position:relative;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid #55565A;margin-top:120px;padding-top:36px;color:#8C8D90}
-.foot nav{display:flex;gap:48px;flex-wrap:wrap}
-.foot a{text-decoration:none}
-
-.up{position:fixed;inset-inline-end:80px;bottom:80px;width:80px;height:80px;border:var(--frame) solid var(--line);background:var(--page);display:grid;place-items:center;font-size:22px;text-decoration:none;z-index:15;opacity:0;pointer-events:none;transition:opacity .3s}
-.up.on{opacity:1;pointer-events:auto}
-
-/* reveal on scroll (the page reads whole without scripts) */
-.js .rv{opacity:0;transform:translateY(32px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}
-.js .rv.in{opacity:1;transform:none}
-
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
-
-@media (max-width:1100px){:root{--side:56px}.cards{padding:0 32px}.stamp{width:104px;height:104px;top:40px;inset-inline-end:40px}}
-@media (max-width:760px){
-  :root{--head:64px;--side:20px}
-  header{padding:0 16px}
-  .menu .cap,.end .shop{display:none}
-  .logo{width:46px;height:36px}
-  .hero{height:auto;padding-bottom:40px}
-  .block{position:relative;top:0;inset:auto;height:62vh;margin-inline-start:0}
-  .block figure{inset:10% 4% 4% 4%}
-  .stamp{width:84px;height:84px;top:20px;inset-inline-end:20px}
-  .hero h1{position:relative;inset:auto;margin:-1.3em var(--side) 0;font-size:clamp(46px,13vw,64px)}
-  .pick{position:relative;inset:auto;margin:32px var(--side) 0;gap:28px}
-  .intro{padding:96px 20px 64px}
-  .cards,.cards.two{grid-template-columns:minmax(0,1fr);padding:0 20px;gap:40px}
-  footer{padding:90px 20px 32px}
-  .cols{grid-template-columns:minmax(0,1fr)}
-  footer .mark{width:640px;height:640px;inset-inline-end:-260px}
-  .up{inset-inline-end:16px;bottom:16px;width:56px;height:56px}
-}
-</style>
+<link rel="preload" href="fonts/figtree-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="chrome.css">
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
-<header>
-  <button class="menu" type="button" aria-label="Menu"><i aria-hidden="true"><b></b><b></b><b></b></i><span class="cap" data-ar="القائمة">Menu</span></button>
-  <a class="logo" href="#" aria-label="Mass &amp; Grass"></a>
-  <div class="end"><a class="cap shop" href="#cal" data-ar="المتجر">Shop</a><button class="cap lang" type="button" id="lang">ع</button></div>
+<a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
+
+<header class="top">
+  <button class="menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"><b></b><b></b><b></b></i><span class="cap" data-ar="القائمة">Menu</span></button>
+  <a class="logo" href="#main" aria-label="Mass &amp; Grass"></a>
+  <div class="end">
+    <button class="cap lang" type="button" id="lang" aria-label="العربية">ع</button>
+    <button id="bagBtn" class="bag" type="button" aria-label="Bag"><span class="cap" data-ar="السلة">Bag</span><span id="bagCount">0</span></button>
+  </div>
 </header>
 
-<main>
-<section class="hero" aria-label="2027 calendars">
+<main id="main">
+
+<!-- 1 · the calendars, one after another on their colour -->
+<section class="hero" aria-labelledby="h1">
   <div class="block" id="block">
-    <figure>
-      <img class="on" src="img/h-cal.webp" alt="Things kept in bottles, 2027 desk calendar">
-      <img src="img/h-ps.webp" alt="Palestine, a journey through time and space, 2027 desk calendar" loading="lazy">
-      <img src="img/h-gz.webp" alt="Places in Gaza, 2027 calendar on its wooden stands" loading="lazy">
-    </figure>
+    <figure id="slides"></figure>
     <div class="stamp" aria-hidden="true">
       <svg viewBox="0 0 140 140"><defs><path id="ring" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
-        <circle cx="70" cy="70" r="68" fill="none" stroke="#1D1E21" stroke-width="4"/>
-        <text><textPath href="#ring" id="stampT" textLength="318" lengthAdjust="spacing">Painted in Gaza ● Calendars 2027 ●</textPath></text></svg>
+        <circle cx="70" cy="70" r="68" fill="none" stroke="currentColor" stroke-width="4"/>
+        <text><textPath href="#ring" textLength="318" lengthAdjust="spacing">Painted in Gaza ● Calendars 2027 ●</textPath></text></svg>
     </div>
   </div>
-  <h1 id="h1" data-ar="أشياء تستحق أن نحفظها">Things worth keeping</h1>
-  <div class="pick">
-    <div class="arrows"><button type="button" id="prev" aria-label="Previous calendar">‹</button><button type="button" id="next" aria-label="Next calendar">›</button></div>
-    <p class="for"><span data-ar="تقويم">for your desk</span><b><span id="name">Things kept in bottles</span></b></p>
+  <div class="hero-text">
+    <h1 id="h1" data-ar="أشياء تستحق أن نحفظها">Things worth keeping</h1>
+    <div class="pick">
+      <div class="arrows"><button type="button" id="prev" aria-label="Previous calendar">‹</button><button type="button" id="next" aria-label="Next calendar">›</button></div>
+      <div class="for">
+        <span class="count"><b id="slideNo">01</b> / 03</span>
+        <a id="slideName" href="#calendars">Things kept in bottles</a>
+        <span class="bar"><i id="slideBar"></i></span>
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="cal">
+<!-- 2 · the calendar: a month at a time -->
+<section class="cal" id="calendars" aria-labelledby="cal-h">
   <div class="intro rv">
-    <p class="cap" data-ar="تقويمات 2027">Calendars 2027</p>
-    <h2 data-ar="سنة من رسومات فرح على مكتبكم">A year of Farah's paintings on your desk</h2>
-    <p data-ar="ثلاثة تقويمات رسمتها فرح الحلو في غزة، بالألوان المائية: قوارير تحفظ الأشياء الصغيرة، وأماكن من فلسطين، وأماكن من غزة. تصلكم ملف PDF فور الدفع، أو مطبوعة على كرتون مطفأ 300 غرام مع حاملها.">Three calendars Farah Al-Helou painted in Gaza, in watercolour: bottles that keep small things, places in Palestine, places in Gaza. As a PDF the moment you pay, or printed on 300 gsm matte card and sent with its stand.</p>
+    <p class="cap" data-ar="تقويم 2027">The 2027 calendar</p>
+    <h2 id="cal-h" data-ar="أشياء نحفظها في قوارير">Things kept in bottles</h2>
+    <p data-ar="اثنتا عشرة قارورة رسمتها فرح بالألوان المائية، واحدة لكل شهر. على مكتبكم طوال السنة.">Twelve bottles Farah painted in watercolour, one for each month. On your desk all year.</p>
   </div>
-  <div class="cards">
-    <a class="card rv" href="#" style="--c:var(--yellow)"><div class="pic"><img src="img/c-cal.webp" alt="" loading="lazy"></div>
-      <div class="box"><span class="cap" data-ar="تقويم 2027">Calendar 2027</span><h3 data-ar="أشياء نحفظها في قوارير">Things kept in bottles</h3><span class="price" data-ar="PDF €10 · مطبوع €30">PDF €10 / printed €30</span></div><span class="go" aria-hidden="true">›</span></a>
-    <a class="card rv" href="#" style="--c:var(--coral)"><div class="pic"><img src="img/c-ps.webp" alt="" loading="lazy"></div>
-      <div class="box"><span class="cap" data-ar="تقويم 2027">Calendar 2027</span><h3 data-ar="فلسطين">Palestine</h3><span class="price" data-ar="PDF €10 · مطبوع €30">PDF €10 / printed €30</span></div><span class="go" aria-hidden="true">›</span></a>
-    <a class="card rv" href="#" style="--c:var(--aqua)"><div class="pic"><img src="img/c-gz.webp" alt="" loading="lazy"></div>
-      <div class="box"><span class="cap" data-ar="تقويم 2027">Calendar 2027</span><h3 data-ar="أماكن من غزة">Places in Gaza</h3><span class="price" data-ar="PDF €10 · مطبوع €30">PDF €10 / printed €30</span></div><span class="go" aria-hidden="true">›</span></a>
+  <div class="cal-row">
+    <div class="cal-stage rv" aria-live="polite">
+      <div class="sheet" id="sheet"><img id="monthImg" src="img/m/01.webp" alt="January page of the calendar" width="900" height="1265"></div>
+    </div>
+    <div class="cal-panel rv">
+      <p class="cap quiet" id="monthNo">01 / 12</p>
+      <h3 id="monthName">January</h3>
+      <p class="line" id="monthLine"></p>
+      <div class="months" id="months" role="group" aria-label="Months"></div>
+      <div class="buy">
+        <button class="btn ink" type="button" data-add="calendar:calendar-2027" data-fmt="pdf"><span data-ar="ملف PDF">Digital PDF</span><b>€10</b></button>
+        <button class="btn line-btn" type="button" data-add="calendar:calendar-2027" data-fmt="print"><span data-ar="مطبوع ومشحون">Printed and shipped</span><b>€30</b></button>
+      </div>
+      <p class="spec" data-ar="A5 · كرتون مطفأ 300 غرام · مع حامله">A5 · 300 gsm matte card · with its stand</p>
+    </div>
   </div>
 </section>
 
-<section class="about">
+<!-- 3 · the shelves -->
+<section class="coll" id="collections" aria-labelledby="col-h">
   <div class="intro rv">
-    <p class="cap" data-ar="الحكاية | الطلبات">Story | Orders</p>
-    <h2 data-ar="مرسومة باليد، مطبوعة بعناية">Painted by hand, printed with care</h2>
-    <p data-ar="كل صفحة لوحة رسمتها فرح بنفسها. ندفع ثمن كل طلب إليها مباشرة، ونرسل النسخ المطبوعة بالبريد من الإمارات مع رقم للتتبّع.">Every page is a painting Farah made herself. Each order pays her directly, and printed copies go by post from the UAE with a tracking number.</p>
+    <p class="cap" data-ar="المتجر">The shop</p>
+    <h2 id="col-h" data-ar="خذوا لوحة إلى البيت">Take a painting home</h2>
+    <p data-ar="ملفات تطبعونها في البيت، أو مطبوعات نرسلها إليكم. كل قطعة تساعد فرح على مواصلة الرسم.">Files you print at home, or prints we ship to you. Every piece helps Farah keep painting.</p>
   </div>
-  <div class="cards two">
-    <a class="card rv" href="#"><div class="pic"><img src="img/farah.webp" alt="" loading="lazy" style="mix-blend-mode:multiply"></div>
-      <div class="box"><span class="cap" data-ar="الحكاية">Story</span><h3 data-ar="من ترسمها">Who paints them</h3></div><span class="go" aria-hidden="true">›</span></a>
-    <a class="card rv" href="#"><div class="pic"><img src="img/h-gz.webp" alt="" loading="lazy"></div>
-      <div class="box"><span class="cap" data-ar="الطلبات">Orders</span><h3 data-ar="كيف يصلكم">How it reaches you</h3></div><span class="go" aria-hidden="true">›</span></a>
+  <div class="cards four">
+    <a class="card rv" href="#just-in" style="--c:var(--coral)"><div class="pic"><div class="comp paint"><img src="img/p/bikeride.webp" alt="" loading="lazy"></div></div>
+      <div class="box"><span class="cap" data-ar="من €12">From €12</span><h3 data-ar="اللوحات">Paintings</h3></div><span class="go" aria-hidden="true">›</span></a>
+    <a class="card rv" href="#just-in" style="--c:var(--aqua)"><div class="pic"><div class="comp post"><img src="img/p/waves.webp" alt="" loading="lazy"><img src="img/p/house.webp" alt="" loading="lazy"></div></div>
+      <div class="box"><span class="cap" data-ar="من €2">From €2</span><h3 data-ar="البطاقات البريدية">Postcards</h3></div><span class="go" aria-hidden="true">›</span></a>
+    <a class="card rv" href="#just-in" style="--c:var(--yellow)"><div class="pic"><div class="comp stick"><img src="img/t/s-pomegranate.webp" alt="" loading="lazy"><img src="img/t/s-jaffa.webp" alt="" loading="lazy"><img src="img/t/s-lemons.webp" alt="" loading="lazy"></div></div>
+      <div class="box"><span class="cap" data-ar="من €1">From €1</span><h3 data-ar="الملصقات">Stickers</h3></div><span class="go" aria-hidden="true">›</span></a>
+    <a class="card rv" href="#calendars" style="--c:var(--sage)"><div class="pic"><div class="comp cal1"><img src="img/c-cal.webp" alt="" loading="lazy"></div></div>
+      <div class="box"><span class="cap" data-ar="من €10">From €10</span><h3 data-ar="التقويمات">Calendars</h3></div><span class="go" aria-hidden="true">›</span></a>
+  </div>
+</section>
+
+<!-- 4 · just in -->
+<section class="fresh" id="just-in" aria-labelledby="fresh-h">
+  <div class="intro rv">
+    <p class="cap" data-ar="جديد">New</p>
+    <h2 id="fresh-h" data-ar="وصل حديثًا">Just in</h2>
+  </div>
+  <ul class="grid" id="fresh"></ul>
+</section>
+
+<!-- 5 · Farah's story -->
+<section class="story" id="story" aria-labelledby="story-h">
+  <div class="story-row">
+    <a class="card story-card rv" href="#story"><div class="pic"><img src="img/farah.webp" alt="Farah Al-Helou, a watercolour self-portrait" loading="lazy"></div>
+      <div class="box"><span class="cap" data-ar="الحكاية">Story</span><h3 data-ar="فرح الحلو">Farah Al-Helou</h3></div><span class="go" aria-hidden="true">›</span></a>
+    <div class="story-text rv">
+      <p class="cap" data-ar="رسّامة من غزة">Painter from Gaza</p>
+      <h2 id="story-h" data-ar="حكاية فرح">Farah’s story</h2>
+      <blockquote data-ar="«بعض الأماكن تبقى صامتة، لكنها تحكي حكايات كاملة.»">“Some places stay quiet, yet they tell entire stories.”</blockquote>
+      <p data-ar="فرح الحلو رسّامة من غزة. ترسم البحر والبيوت والناس الذين تحبهم، بالألوان المائية على طاولة صغيرة. كل قطعة تشترونها هنا تذهب إليها.">Farah Al-Helou is a painter from Gaza. She paints the sea, the houses and the people she loves, in watercolour on a small table. Every piece you buy here goes to her.</p>
+      <a class="btn ink" href="#story"><span data-ar="اقرؤوا حكايتها">Read her story</span><b aria-hidden="true">›</b></a>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
   <svg class="mark" viewBox="0 0 140 140" aria-hidden="true"><defs><path id="ring2" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
-    <circle cx="70" cy="70" r="68" fill="none" stroke="#fff" stroke-width="4"/>
+    <circle cx="70" cy="70" r="68" fill="none" stroke="currentColor" stroke-width="4"/>
     <text><textPath href="#ring2" textLength="318" lengthAdjust="spacing">Painted in Gaza ● Calendars 2027 ●</textPath></text></svg>
-  <span class="logo" aria-hidden="true"></span>
-  <div class="cols">
-    <div><h4 data-ar="تواصلوا معنا">Contact</h4><p>Mass &amp; Grass<br><span data-ar="رسوم فرح الحلو">Paintings by Farah Al-Helou</span><br><a href="mailto:info@massandgrass.com" dir="ltr">info@massandgrass.com</a></p></div>
-    <div><h4 data-ar="الموقع">Sitemap</h4><ul><li><a href="#" data-ar="أشياء نحفظها في قوارير">Things kept in bottles</a></li><li><a href="#" data-ar="فلسطين">Palestine</a></li><li><a href="#" data-ar="أماكن من غزة">Places in Gaza</a></li><li><a href="#" data-ar="الحكاية">Story</a></li></ul></div>
-    <div><h4 data-ar="الطلبات">Orders</h4><ul><li><a href="#" data-ar="تتبّعوا طلبكم">Track your order</a></li><li><a href="#" data-ar="مساعدة">Help</a></li><li><a href="#" data-ar="حسابي">Account</a></li></ul></div>
+  <div class="f-in">
+    <span class="logo" aria-hidden="true"></span>
+    <div class="cols">
+      <div><h4 data-ar="المتجر">Shop</h4><ul><li><a href="#calendars" data-ar="التقويمات">Calendars</a></li><li><a href="#collections" data-ar="اللوحات">Paintings</a></li><li><a href="#collections" data-ar="البطاقات البريدية">Postcards</a></li><li><a href="#collections" data-ar="الملصقات">Stickers</a></li></ul></div>
+      <div><h4 data-ar="الطلبات">Orders</h4><ul><li><a href="#" data-ar="تتبّعوا طلبكم">Track your order</a></li><li><a href="#" data-ar="مساعدة">Help</a></li><li><a href="#" data-ar="حسابي">Account</a></li></ul></div>
+      <div><h4 data-ar="تواصلوا معنا">Contact</h4><p><a href="mailto:info@massandgrass.com" dir="ltr">info@massandgrass.com</a><br><span data-ar="رسوم فرح الحلو، من غزة">Paintings by Farah Al-Helou, from Gaza</span></p></div>
+      <form class="news" onsubmit="return false"><h4 data-ar="رسالة كل شهر">A letter each month</h4><label class="sr" for="nm" data-ar="بريدكم الإلكتروني">Your e-mail</label><div class="nf"><input id="nm" type="email" placeholder="you@example.com" dir="ltr"><button class="btn ink" type="submit" aria-label="Subscribe">›</button></div></form>
+    </div>
+    <div class="foot"><span>© 2026 Mass &amp; Grass</span><nav><a href="#" data-ar="الشروط">Terms</a><a href="#" data-ar="الخصوصية">Privacy</a></nav></div>
   </div>
-  <div class="foot"><span>© Mass &amp; Grass</span><nav><a href="#" data-ar="الشروط">Terms</a><a href="#" data-ar="الخصوصية">Privacy</a></nav></div>
 </footer>
-<a class="up" href="#" id="up" aria-label="Back to top">⌃</a>
+<a class="up" href="#main" id="up" aria-label="Back to top">⌃</a>
 
-<script>
-(function () {
-  const S = [
-    { c: 'var(--yellow)', en: 'Things kept in bottles', ar: 'أشياء نحفظها في قوارير' },
-    { c: 'var(--coral)', en: 'Palestine', ar: 'فلسطين' },
-    { c: 'var(--aqua)', en: 'Places in Gaza', ar: 'أماكن من غزة' }];
-  const R = document.documentElement, block = document.getElementById('block'), imgs = block.querySelectorAll('figure img'), name = document.getElementById('name');
-  let i = 0, ar = false, timer;
-  function show(n) {
-    i = (n + S.length) % S.length;
-    block.style.backgroundColor = S[i].c;
-    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-    name.classList.add('out');
-    setTimeout(() => { name.textContent = ar ? S[i].ar : S[i].en; name.classList.remove('out'); }, 300);
-  }
-  function auto() { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show(i + 1), 5000); }
-  document.getElementById('prev').onclick = () => { show(i - 1); auto(); };
-  document.getElementById('next').onclick = () => { show(i + 1); auto(); };
-  auto();
-
-  /* Arabic and English */
-  const T = [...document.querySelectorAll('[data-ar]')]; T.forEach((e) => (e.dataset.en = e.textContent));
-  document.getElementById('lang').onclick = function () {
-    ar = !ar; R.lang = ar ? 'ar' : 'en'; R.dir = ar ? 'rtl' : 'ltr'; R.dataset.lang = ar ? 'ar' : 'en';
-    T.forEach((e) => (e.textContent = ar ? e.dataset.ar : e.dataset.en));
-    this.textContent = ar ? 'EN' : 'ع'; name.textContent = ar ? S[i].ar : S[i].en;
-    document.querySelectorAll('textPath').forEach((t) => { t.textContent = ar ? 'رُسمت في غزة  ●  تقويمات 2027  ●  ' : 'Painted in Gaza ● Calendars 2027 ●'; if (ar) t.removeAttribute('textLength'); else t.setAttribute('textLength', '318'); });
-  };
-
-  /* reveal and the back-to-top square */
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.rv').forEach((el, k) => { el.style.transitionDelay = (k % 3) * 90 + 'ms'; io.observe(el); });
-  const up = document.getElementById('up');
-  addEventListener('scroll', () => up.classList.toggle('on', scrollY > innerHeight * .8), { passive: true });
-})();
-</script>
+<script src="data.js"></script>
+<script src="home.js"></script>
+<script src="chrome.js"></script>
 </body>
 </html>
