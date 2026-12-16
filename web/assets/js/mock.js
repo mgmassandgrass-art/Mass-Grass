@@ -29,7 +29,6 @@
   function scenes(kind, id) {
     if (kind === 'painting') { const d = fit(id, ROOM); return d.filter((x) => x[1] <= d[0][1] + .3).slice(0, 4).map((x) => [x[0], ROOM[x[0]].n]); }
     if (kind === 'postcard') return Object.keys(CARD).filter((k) => (CARD[k].o === 'p' ? asp(id) < 1.15 : asp(id) >= 1.15)).map((k) => [k, CARD[k].n]);
-    if (kind === 'sticker') return Object.keys(THING).map((k) => [k, THING[k].n]);
     if (kind === 'calendar') return Object.keys(CAL).map((k) => [k, CAL[k]]);
     return [];
   }
@@ -81,14 +80,20 @@
   const imgTag = (im, alt, cls, eager) => `<img class="${cls || 'art'}" src="${esc(im.src)}"${im.srcset ? ` srcset="${esc(im.srcset)}" sizes="${SIZES}"` : ''}${im.w ? ` width="${im.w}" height="${im.h}"` : ''} alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   MG.pic = pic;
 
+  /* the image fields of a piece: the product's own (admin), else the built-in set of catalog.js (MG_IMG) */
+  function ext(kind, id, p) {
+    const ex = (p && p.extra) || {}, d = (window.MG_IMG && MG_IMG[kind] && MG_IMG[kind][id]) || {};
+    return { gallery: Array.isArray(ex.gallery) && ex.gallery.length ? ex.gallery : Array.isArray(d.gallery) ? d.gallery : null, mock: ex.mock || d.mock || '', back: ex.back || d.back || '' };
+  }
+  MG.imgs = ext;
   /* the piece in a photograph, for a grid cell: the admin's own mockup when there is one, else the first scene that suits it */
   function cellMock(kind, id, p) {
-    const ex = (p && p.extra) || {};
-    const g = Array.isArray(ex.gallery) ? ex.gallery.find((x) => x && x.role === 'mock') : null, src = ex.mock || (g && g.src);
+    const ex = ext(kind, id, p);
+    const g = kind !== 'sticker' && ex.gallery ? ex.gallery.find((x) => x && x.role === 'mock') : null, src = ex.mock || (g && g.src);
     if (src) return `<img class="mximg" src="${esc(src)}" alt="" decoding="async">`;
     const sc = scenes(kind, id); return sc.length ? scene(kind, id, sc[0][0], p) : '';
   }
-  const hasMock = (kind, id, p) => { const ex = (p && p.extra) || {}; return !!(ex.mock || (Array.isArray(ex.gallery) && ex.gallery.some((x) => x && x.role === 'mock')) || ((kind === 'painting' || kind === 'postcard' || kind === 'sticker') && scenes(kind, id).length)); };
+  const hasMock = (kind, id, p) => { const ex = ext(kind, id, p); return !!(ex.mock || (kind !== 'sticker' && ex.gallery && ex.gallery.some((x) => x && x.role === 'mock')) || ((kind === 'painting' || kind === 'postcard') && scenes(kind, id).length)); };
 
   /* ---------- one cell for every product grid: the piece whole on white, a button that shows it in a photograph,
      a button that adds it to the bag, its name, price and a line under it. The picture and the name both open it. ---------- */
@@ -132,9 +137,9 @@
      then its name, what it is sold as and the buy box. Arrows, a swipe or the small pictures change the view. ---------- */
   const ROLE = { art: ['The piece', 'القطعة'], front: ['The front', 'الوجه'], back: ['The back', 'الظهر'], mock: ['In use', 'في الاستعمال'], detail: ['Close up', 'عن قرب'] };
   function views(kind, id, p, o) {
-    const ex = (p && p.extra) || {}, out = [];
-    if (Array.isArray(ex.gallery) && ex.gallery.length) {
-      ex.gallery.forEach((g) => { if (g && g.src) out.push({ src: g.src, role: g.role || 'detail', alt: MG.ar ? g.alt_ar || g.alt_en || '' : g.alt_en || '' }); });
+    const ex = ext(kind, id, p), out = [];
+    if (ex.gallery) {
+      ex.gallery.forEach((g) => { if (g && g.src) out.push({ src: g.src, srcset: g.srcset || '', role: g.role || 'detail', alt: MG.ar ? g.alt_ar || g.alt_en || '' : g.alt_en || '' }); });
     }
     if (!out.length && kind !== 'calendar') out.push({ src: MG.img(id, p), role: kind === 'postcard' ? 'front' : 'art', alt: MG.title(p) });
     if (kind === 'postcard' && !out.some((v) => v.role === 'back')) { if (ex.back) out.splice(1, 0, { src: ex.back, role: 'back', alt: '' }); else if (o.back) out.splice(1, 0, { html: o.back(id), role: 'back' }); }
@@ -143,7 +148,7 @@
     return out;
   }
   const viewHTML = (v, kind, id, p, big) => v.scene ? scene(kind, id, v.scene, p) : v.html ? `<div class="pk-html">${v.html}</div>`
-    : `<img class="pk-img" src="${esc(v.src)}" alt="${big ? esc(v.alt || '') : ''}" decoding="async">`;
+    : `<img class="pk-img" src="${esc(v.src)}"${v.srcset ? ` srcset="${esc(v.srcset)}" sizes="${big ? '(max-width: 860px) 100vw, 58vw' : '96px'}"` : ''} alt="${big ? esc(v.alt || '') : ''}" decoding="async">`;
   let dlg = null, cur = null, swiped = false;
   function peek(kind, id, opts) {
     const p = kind === 'calendar' ? null : MG.product(kind, id); if (kind !== 'calendar' && !p) return false;
