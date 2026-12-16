@@ -1,0 +1,35 @@
+/* The buy box (MG.buyBox in buybox.js): the mimox look. White, ink frames 3px, square corners, black square buttons.
+   Tokens come from mx.css (--ink, --page, --grey, --quiet, --frame, --f); the fallbacks keep it readable without them. */
+.bb{display:grid;gap:16px;color:var(--ink,#1D1E21);font:500 16px/1.5 var(--f,system-ui,sans-serif)}
+.bb .bb-g{display:grid;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.bb .bb-g legend{padding:0 0 8px;font:700 13px/1.4 var(--f,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase;color:var(--ink,#1D1E21)}
+.ar-on .bb .bb-g legend,.ar-on .bb .bb-ql{letter-spacing:0;text-transform:none;font-size:15px}
+.bb .bb-opt{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:var(--frame,3px) solid var(--ink,#1D1E21);background:var(--page,#fff);cursor:pointer;font:500 16px/1.4 var(--f,system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--ink,#1D1E21)}
+.bb .bb-opt input{width:20px;height:20px;margin:0;accent-color:var(--ink,#1D1E21)}
+.bb .bb-opt:has(input:checked){background:var(--ink,#1D1E21);color:#fff}
+.bb .bb-opt:has(input:checked) small{color:rgba(255,255,255,.78)}
+.bb .bb-opt:has(input:focus-visible){outline:2px solid var(--ink,#1D1E21);outline-offset:3px}
+.bb .bb-opt.off{cursor:not-allowed;border-color:var(--grey,#ECEBE8);color:var(--quiet,#8A8883);background:var(--page,#fff)}
+.bb .bb-l{display:grid;gap:2px;min-width:0}
+.bb .bb-l b,.bb .bb-one b{font-weight:700}
+.bb small{font:500 14px/1.4 var(--f,system-ui,sans-serif);color:var(--soft,#55534E)}
+.bb .bb-p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bb .bb-one{display:grid;gap:2px;margin:0;padding:12px 16px;border:var(--frame,3px) solid var(--ink,#1D1E21)}
+.bb .bb-q{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bb .bb-ql{font:700 13px/1.4 var(--f,system-ui,sans-serif);letter-spacing:.14em;text-transform:uppercase}
+.bb .bb-step{display:inline-grid;grid-template-columns:44px 52px 44px;border:var(--frame,3px) solid var(--ink,#1D1E21)}
+.bb .bb-step button{min-height:44px;border:0;background:var(--page,#fff);color:var(--ink,#1D1E21);font:700 20px/1 var(--f,system-ui,sans-serif);cursor:pointer}
+.bb .bb-step button:hover:not([disabled]){background:var(--ink,#1D1E21);color:#fff}
+.bb .bb-step button[disabled]{color:var(--quiet,#8A8883);cursor:not-allowed}
+.bb .bb-step output{display:grid;place-items:center;border-inline:var(--frame,3px) solid var(--ink,#1D1E21);font-weight:700;font-variant-numeric:tabular-nums}
+.bb .bb-st{margin:0;font-weight:700}
+.bb .bb-st.out,.bb .bb-na{color:var(--coral,#EC6650)}
+.bb .bb-na{margin:0;padding:12px 16px;border:var(--frame,3px) solid currentColor;font-weight:700}
+.bb .bb-tt{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-top:12px;border-top:var(--frame,3px) solid var(--ink,#1D1E21)}
+.bb .bb-tt b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.bb .bb-note{margin:0;font-size:14px;color:var(--soft,#55534E)}
+.bb .bb-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.bb .bb-acts button{min-height:52px;width:100%}
+@media (max-width:420px){.bb .bb-acts{grid-template-columns:minmax(0,1fr)}}
+/* a line in the bag that cannot be bought any more */
+.bagd .so,.co-ls .so{display:block;color:var(--coral,#EC6650);font-weight:700}

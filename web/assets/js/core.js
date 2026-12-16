@@ -49,7 +49,10 @@
   const img = (id, p) => (p && p.extra && p.extra.img) || 'assets/' + id + '.webp';
   /* small copy for grids: paintings have one (t-<id>), stickers and uploads use the image itself */
   const thumb = (id, p) => ((p && p.extra && p.extra.img) || /^(s-|u-)|^(girl-bike|truck)$/.test(id) ? img(id, p) : 'assets/t-' + id + '.webp');
+  /* stamps and bookmarks have no shelf price: a piece is priced (and sold) only once the admin gives it its own price (else null) */
+  const OWN = ['stamp', 'bookmark'];
   function price(kind, id) {
+    if (OWN.includes(kind)) { const p = id && product(kind, id); return p && p.price != null ? Math.round(p.price * (100 - (p.sale || 0))) / 100 : null; }
     const base = cat.prices[kind] != null ? cat.prices[kind] : 0;
     if (kind === 'pack' || kind === 'calendar' || !id) return base;
     const p = product(kind, id); if (!p) return base;
@@ -59,8 +62,30 @@
   /* a printed copy, shipped: the admin switches it on per piece (extra.print = {on, price, size}); the calendar's is prices.calendarPrint */
   function printOf(kind, id) {
     if (kind === 'calendar') { const e = cat.prices.calendarPrint; return e > 0 ? { price: e, size: calOf(id).size || ['A5, portrait', 'A5 طولي'] } : null; }
+    /* a decorative stamp is a printed thing: its own price, once its stock is set (the server says so with extra.avail) */
+    if (kind === 'stamp') { const s = id && product('stamp', id); return s && s.price > 0 && s.extra && s.extra.avail ? { price: s.price, size: null } : null; }
     const p = id && product(kind, id), pr = p && p.extra && p.extra.print;
     return pr && pr.on && Number(pr.price) > 0 ? { price: Number(pr.price), size: pr.size ? [pr.size, pr.size_ar || pr.size] : null } : null;
+  }
+  /* the file of a piece is sold unless the admin made it print only (extra.digital false); stamps have no file; stamps and
+     bookmarks need their own price */
+  function digitalOf(kind, id) {
+    if (kind === 'stamp') return false;
+    if (kind === 'calendar' || kind === 'book') return price(kind, id) > 0;
+    const p = id && product(kind, id); if (!p || (p.extra && p.extra.digital === false)) return false;
+    const e = price(kind, id); return e != null && (e > 0 || p.price === 0);
+  }
+  /* stock as the server shows it: no exact count, only 'in' / 'low' (3 or fewer) / 'out', and the most one line may take */
+  function stockOf(kind, id) {
+    const p = id && product(kind, id), x = p && p.extra;
+    if (!x || !x.avail) return { state: null, max: 10 };
+    return { state: x.avail, max: Math.max(0, Math.min(10, x.max != null ? x.max : 10)) };
+  }
+  /* the stamps a printed postcard can carry: priced, in stock, attachable, and allowed on both sides (each "all" or a list) */
+  function stampsFor(cardId) {
+    const card = product('postcard', cardId); if (!card) return [];
+    const ok = (v, id) => v == null || v === 'all' || (Array.isArray(v) && v.includes(id));
+    return products('stamp').filter((s) => s.price > 0 && s.extra && s.extra.avail && s.extra.attachable && ok(s.extra.cards, cardId) && ok(card.extra && card.extra.stamps, s.id));
   }
   const shipping = (server && server.shipping) || {};
   /* every country, by its name in the page's language (for the address and for shipping to all countries) */
@@ -88,6 +113,7 @@
     painting: ['Painting, PDF and PNG', 'لوحة، PDF وPNG'], postcard: ['Postcard, PDF and PNG', 'بطاقة بريدية، PDF وPNG'],
     sticker: ['Sticker, PNG', 'ملصق، PNG'], pack: ['Sticker pack, PNG', 'مجموعة ملصقات، PNG'], calendar: ['Calendar, PDF in A5', 'تقويم، PDF بمقاس A5'],
     design: ['Design, PDF and PNG', 'تصميم، PDF وPNG'], book: ['Book, PDF', 'كتاب، PDF'],
+    stamp: ['Decorative stamp, printed. Not valid for postage', 'طابع تذكاري مطبوع، لا يصلح للبريد'], bookmark: ['Bookmark, PDF and PNG', 'فاصل كتاب، PDF وPNG'],
   };
   const kindLabel = (k) => L(KIND[k] || ['Digital file', 'ملف رقمي']);
 
@@ -101,18 +127,33 @@
     printed() { return this.get().some((x) => x.fmt === 'print'); },
     /* a line is one piece in one form: the file (fmt unset) or a printed copy (fmt 'print', with a quantity q) */
     has(kind, id, fmt) { return this.get().some((x) => x.kind === kind && x.k === id && (x.fmt || '') === (fmt || '')); },
+    /* extra may carry fmt:'print', q (1-10, never above what is left) and, for a printed postcard, stamp: the id of a decorative
+       stamp to go on each card (the line's price is then the card and the stamp; a card with another stamp is another line) */
     add(kind, id, extra) {
-      const fmt = (extra && extra.fmt) || '', a = this.get();
-      if (kind !== 'pack' && a.some((x) => x.kind === kind && x.k === id && (x.fmt || '') === fmt)) return false;
+      const fmt = (extra && extra.fmt) || '', sid = (extra && extra.stamp) || '', a = this.get();
+      if (kind !== 'pack' && a.some((x) => x.kind === kind && x.k === id && (x.fmt || '') === fmt && (x.stamp || '') === sid)) return false;
+      if (sid && !(kind === 'postcard' && fmt === 'print' && stampsFor(id).some((s) => s.id === sid) && stockOf('stamp', sid).state !== 'out')) return false;
+      if (fmt === 'print' && kind !== 'calendar' && stockOf(kind, id).state === 'out') return false;
+      if (!fmt && kind !== 'calendar' && kind !== 'book' && kind !== 'pack' && !digitalOf(kind, id)) return false;
       const p = product(kind, id), c = calOf(id);
       const line = kind === 'calendar' ? { k: c.id, kind, t: c.title[0], ta: c.title[1], p: price('calendar'), img: c.mock || c.img || 'assets/t-v2-00.webp' }
         : kind === 'book' ? { k: BOOK.id, kind, t: BOOK.title[0], ta: BOOK.title[1], p: price('book'), img: BOOK.cover }
         : { k: id, kind, t: p ? p.title_en : id, ta: p ? p.title_ar || p.title_en : id, p: price(kind, id), img: thumb(id, p) };
       if (fmt === 'print') { const pr = printOf(kind, id); if (!pr) return false; line.p = pr.price; line.fmt = 'print'; line.q = 1; }
-      a.push(Object.assign(line, extra || {})); this.set(a); bump(); return true;
+      const ex = Object.assign({}, extra || {}); delete ex.stamp; delete ex.q;
+      Object.assign(line, ex);
+      if (fmt === 'print') line.q = Math.max(1, Math.min(kind === 'calendar' ? 10 : this.maxQ(Object.assign({ stamp: sid }, line)), parseInt(extra && extra.q) || 1));
+      if (sid) { const s = product('stamp', sid); line.stamp = sid; line.sp = s.price; line.p = +line.p + s.price; line.st = s.title_en; line.sta = s.title_ar || s.title_en; }
+      a.push(line); this.set(a); bump(); return true;
     },
+    /* the most copies one printed line may take: 10, or fewer when the card or its stamp is running out */
+    maxQ(x) { if (!x || x.fmt !== 'print' || x.kind === 'calendar') return 10; let m = stockOf(x.kind, x.k).max; if (x.stamp) m = Math.min(m, stockOf('stamp', x.stamp).max); return Math.max(1, m); },
+    /* a line that can no longer be bought as it is (sold out, the stamp gone): shown in the bag and at checkout */
+    soldOut(x) { if (!x || x.kind === 'calendar' || x.kind === 'book' || x.kind === 'pack') return false;
+      if (x.fmt === 'print') return stockOf(x.kind, x.k).state === 'out' || !printOf(x.kind, x.k) || (!!x.stamp && (!stampsFor(x.k).some((s) => s.id === x.stamp) || stockOf('stamp', x.stamp).state === 'out'));
+      return false; },
     remove(i) { const a = this.get(); a.splice(i, 1); this.set(a); },
-    qty(i, q) { const a = this.get(); if (a[i] && a[i].fmt === 'print') { a[i].q = Math.max(1, Math.min(10, q)); this.set(a); } },
+    qty(i, q) { const a = this.get(); if (a[i] && a[i].fmt === 'print') { a[i].q = Math.max(1, Math.min(this.maxQ(a[i]), q)); this.set(a); } },
     drop(kind, id, fmt) { this.set(this.get().filter((x) => !(x.kind === kind && x.k === id && (x.fmt || '') === (fmt || '')))); },
     toggle(kind, id, fmt) { if (this.has(kind, id, fmt)) { this.drop(kind, id, fmt); return false; } this.add(kind, id, fmt ? { fmt } : undefined); return true; },
     clear() { this.set([]); },
@@ -149,7 +190,7 @@
     const a = bag.get(); sheetEl.dir = AR ? 'rtl' : 'ltr';
     sheetEl.innerHTML = `<div class="bagd-in paper"><span class="fill"></span>
       <div class="bagd-hd"><h2 id="bagd-h">${t('Your bag', 'سلتكم')}</h2><button class="x" type="button" data-close aria-label="${t('Close', 'إغلاق')}">✕</button></div>
-      ${a.length ? `<ul class="bagd-ls">${a.map((x, i) => `<li><span class="th"><img src="${esc(x.img)}" alt=""></span><div class="nm"><b>${esc(AR ? x.ta || x.t : x.t)}</b><small>${x.fmt === 'print' ? esc(t('Printed and shipped', 'مطبوعة وتُشحن')) + (x.q > 1 ? ' × ' + x.q : '') : esc(kindLabel(x.kind))}</small></div><div class="pr"><span>${fmt((+x.p || 0) * (x.q || 1))}</span><button type="button" class="rm" data-rm="${i}">${t('Remove', 'إزالة')}</button></div></li>`).join('')}</ul>
+      ${a.length ? `<ul class="bagd-ls">${a.map((x, i) => `<li><span class="th"><img src="${esc(x.img)}" alt=""></span><div class="nm"><b>${esc(AR ? x.ta || x.t : x.t)}</b><small>${x.kind === 'stamp' ? esc(kindLabel('stamp')) + (x.q > 1 ? ' × ' + x.q : '') : x.fmt === 'print' ? esc(t('Printed and shipped', 'مطبوعة وتُشحن')) + (x.q > 1 ? ' × ' + x.q : '') : esc(kindLabel(x.kind))}</small>${x.stamp ? `<small>${esc(t(`With the decorative stamp ${x.st || x.stamp}`, `مع الطابع التذكاري ${x.sta || x.st || x.stamp}`))}</small>` : ''}${bag.soldOut(x) ? `<small class="so">${t('Sold out. Remove it to go on.', 'نفدت. أزيلوها للمتابعة.')}</small>` : ''}</div><div class="pr"><span>${fmt((+x.p || 0) * (x.q || 1))}</span><button type="button" class="rm" data-rm="${i}">${t('Remove', 'إزالة')}</button></div></li>`).join('')}</ul>
       <div class="bagd-ft"><p class="tt"><span>${t('Total', 'المجموع')}</span><b>${fmt(bag.total())}</b></p><a class="ink" href="checkout.html">${t('Checkout', 'إتمام الشراء')}</a><p class="note">${bag.printed() ? t('Shipping is added at checkout.', 'تُضاف أجرة الشحن عند إتمام الشراء.') : t('Digital files. The download links reach your email as soon as you pay.', 'ملفات رقمية. تصل روابط التحميل إلى بريدكم فور الدفع.')}</p></div>`
       : `<div class="bagd-em"><p>${t('Your bag is empty.', 'السلة فارغة.')}</p><a class="go" href="shop.html">${t('See the shop', 'تصفحوا المتجر')}</a></div>`}</div>`;
   }
@@ -372,7 +413,7 @@
     return `<li class="pr-it"><a class="lk" href="${href}"${cal ? '' : ` data-peek="${p.kind}:${esc(p.id)}"`}><div class="bed paper ${cls}"><span class="fill"></span><img src="${esc(src)}" alt="${esc(p.title_en)}, by Farah Al-Helou" loading="lazy"></div></a>
       <div class="meta"><h3>${esc(title(p))}</h3><span class="pr">${fmt(price(p.kind, p.id))}</span></div><span class="kd">${esc(kindLabel(p.kind))}</span>${printOf(p.kind, cal ? c.id : p.id) ? `<span class="kd pt">${t('Also printed and shipped', 'متوفرة مطبوعة أيضًا')}</span>` : ''}<div class="acts">${btn}${shareBtn(p.kind, cal ? c.id : p.id)}</div></li>`;
   }
-  window.MG = { $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
+  window.MG = { $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, digitalOf, stockOf, stampsFor, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
 
   function boot() { applyLang(); shell(); ready = true; rerender('init'); user.sync(); }
   doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', boot) : boot();
