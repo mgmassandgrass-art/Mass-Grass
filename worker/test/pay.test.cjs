@@ -2,7 +2,7 @@
 // bag → checkout → PayPal approves → back on the site → files on the page and downloadable; a buyer back on another browser
 // (PayPal's token only); an approved order never brought back, taken by the admin's "ask PayPal" and by the cron.
 const { chromium } = require('playwright');
-const B = 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x || ''); if (!c) bad++; };
 let jar = '';
 const api = async (m, p, body, raw) => { const r = await fetch(B + p, { method: m, redirect: 'manual', headers: { origin: B, cookie: jar, ...(raw ? { 'content-type': raw.type } : { 'content-type': 'application/json' }) }, body: raw ? raw.body : body ? JSON.stringify(body) : undefined });

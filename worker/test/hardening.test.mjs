@@ -1,6 +1,6 @@
 // The launch security checklist, tested against the local Worker (sh test/local.sh). Run: node test/hardening.test.mjs
 // Each line is one protection; the report in the session lists the same items.
-const B = 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x ?? ''); if (!c) bad++; };
 const H = { 'content-type': 'application/json', origin: B };
 const req = (m, p, body, h = {}, jar = '') => fetch(B + p, { method: m, redirect: 'manual', headers: { ...H, ...(jar ? { cookie: jar } : {}), ...h }, body: body == null ? undefined : (typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body)) });

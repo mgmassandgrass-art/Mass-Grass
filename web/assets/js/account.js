@@ -4,6 +4,8 @@ let AR=MG.ar;
 /* sign in, create an account, forgotten password and a new password from the e-mailed link; all through the shop's /api */
 const S={esc:MG.esc,fmt:MG.fmt,toast:MG.toast,img:k=>'assets/'+k+'.webp',BAG:MG.bag,USER:{get:()=>MG.user.get(),set:u=>MG.user.set(u),api:MG.api,sync:()=>MG.user.sync(),out:()=>MG.user.out()}},U=S.USER,T=(en,ar)=>AR?ar:en,esc=S.esc,$=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search),resetTok=Q.get('reset');
+// the reset link's token leaves the address bar at once (it stays in memory for the form), so it is not kept in history or shared by mistake
+if(resetTok)try{history.replaceState(null,'',location.pathname)}catch(e){}
 const safeNext=n=>/^[a-z0-9\-/]*(\.html)?(#[\w-]*)?$/i.test(n||'')&&!/^\/\//.test(n)?n:'profile.html';
 const next=safeNext(Q.get('next')||'profile.html');
 let mode=resetTok?'reset':Q.get('mode')==='up'?'up':'in',msg=Q.get('error')?{google_not_configured:['Google sign-in is not ready yet. Please use your email.','الدخول عبر Google غير متاح بعد. استخدموا البريد الإلكتروني.'],use_password:['This account signs in with its password and a code.','هذا الحساب يدخل بكلمة المرور والرمز.']}[Q.get('error')]||['Google sign-in did not work. Please try again.','لم ينجح الدخول عبر Google. حاولوا مرة أخرى.']:null,ok=false;

@@ -5,7 +5,9 @@ import { sendMail, layout, contactEmail, p as mp, pAr, small, btn as mbtn, MONO,
 import { visitorCurrency } from './fx.js';
 import { FILE_PATH, PATH_FILE, INTERNAL, LEGACY, cleanHref } from './routes.js';
 import { siteAdmin, publishedPaths, current, pageRules, hideCss, imageOverrides, serveImageFile, PAGES, TYPES } from './site.js';
-import { track } from './visits.js';
+import { track, ev, isTest } from './visits.js';
+import { statsAdmin } from './stats.js';
+import { storyAdmin, storyFor } from './story.js';
 import { catalog, createOrder, captureOrder, myOrders, serveImage, admin, sweepPending, trackOrder } from './shop.js';
 import { migrate } from './migrate.js';
 import { commissionPost, commissionsAdmin } from './commission.js';
@@ -241,6 +243,12 @@ async function myAvatar(env, req, u) {
 }
 
 async function deleteMe(env, req, u) {
+  // an account with a password confirms it: a session left open on a shared computer cannot erase the account
+  if (u.pw_hash) {
+    if (!(await limit(env, req, 'pw', 10, 3600))) return fail('rate_limited', 429);
+    const b = (await readJson(req)) || {};
+    if (!same(await hashPw(String(b.password ?? '').slice(0, 200), unb64(u.pw_salt), u.pw_iter), u.pw_hash)) { await audit(env, req, u.email, 'delete_refused', '', 'warn'); return fail('bad_credentials', 401); }
+  }
   await env.DB.prepare('DELETE FROM users WHERE id=?').bind(u.id).run(); // sessions + reset tokens cascade
   await audit(env, req, u.email, 'account_deleted');
   return json({ ok: true }, 200, { 'set-cookie': setCookie('', 0) });
@@ -274,15 +282,18 @@ async function forgot(env, req) {
   const email = clean(b?.email, 120).toLowerCase();
   if (!EMAIL.test(email)) return fail('email_invalid');
   const u = await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first();
+  let dev = {};
   if (u) {
     const t = token();
+    // local tests only (DEV_CODES in wrangler.local.toml, answered on localhost only), as for the e-mailed codes
+    if (env.DEV_CODES === '1' && new URL(req.url).hostname === 'localhost') dev = { dev_token: t };
     await env.DB.prepare('INSERT INTO reset_tokens(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(await sha256(t), u.id, Date.now() + 30 * 60e3).run();
     const link = `${env.SITE_ORIGIN}/account?reset=${t}`;
     await sendMail(env, email, 'Reset your Mass & Grass password · تغيير كلمة السر', layout(
       `${mp('Open this link to choose a new password. It is valid for 30 minutes.')}<p style="margin:8px 0 24px">${mbtn(link, 'Choose a new password')}</p>
       ${pAr('افتحوا الرابط لتختاروا كلمة مرور جديدة، وهو صالح لمدة 30 دقيقة.')}${small("If you didn't ask for this, ignore this e-mail. · إذا لم تطلبوه، تجاهلوا الرسالة.")}`));
   }
-  return json({ ok: true }); // same answer whether or not the account exists
+  return json({ ok: true, ...dev }); // same answer whether or not the account exists
 }
 
 async function reset(env, req) {
@@ -461,16 +472,24 @@ async function withCatalog(env, res, path) {
   const data = JSON.stringify({ products: cat.products, prices: cat.prices, links: cat.links, shipping: cat.shipping, book: cat.book, only: env.ONLY || '', visitor: env.VISITOR || '', cur: await visitorCurrency(env, cat) }).replace(/</g, '\\u003c');
   const js = data;
   const css = hideCss(cat.pages || {}, path || '');
+  // the story page: the published story (or, for the signed-in admin's ?preview=1, the draft); none = the chapters built into the page
+  let story = '';
+  if (path === 'story.html' && env.URL) {
+    const preview = env.URL.searchParams.get('preview') === '1', adm = preview && env.REQ ? isAdmin(env, await currentUser(env, env.REQ)) : false;
+    const st = await storyFor(env, env.URL, adm);
+    if (st) story = `<script type="application/json" id="mg-story">${JSON.stringify(st).replace(/</g, '\\u003c')}</script>`;
+  }
   // Pages are served at deeper addresses (/shop/paintings), so the Worker puts <base href="/"> right after <head>: the pages' relative
   // assets/ and fonts/ links keep working (the files in web/ have no base tag, they are also previewed from a flat folder).
   // A bare "#x" link would then point at the home page, so it is kept on this page, and "x.html" links are written as their public path.
   const here = env.PATHNAME || '/', hasBase = path === 'story-month.html'; // that page carries its own base tag
   const out = new HTMLRewriter()
-    .on('head', { element(e) { if (!hasBase) e.prepend('<base href="/">', { html: true }); e.append(`<script type="application/json" id="mg-cat">${js}</script>${css}`, { html: true }); } })
+    .on('head', { element(e) { if (!hasBase) e.prepend('<base href="/">', { html: true }); e.append(`<script type="application/json" id="mg-cat">${js}</script>${story}${css}`, { html: true }); } })
     .on('a[href]', { element(e) { const h = e.getAttribute('href'); if (!h || /^[a-z][a-z0-9+.-]*:|^\/\//i.test(h)) return;
       if (h.length > 1 && h[0] === '#') e.setAttribute('href', here + h); else if (/\.html(?=$|[?#])/.test(h)) e.setAttribute('href', cleanHref(h)); } })
     .transform(res);
   const h = new Headers(out.headers); h.set('cache-control', 'no-cache'); h.delete('etag'); h.delete('last-modified');
+  if (story.includes('"preview":true')) { h.set('cache-control', 'no-store'); h.set('x-robots-tag', 'noindex'); }
   return new Response(out.body, { status: out.status, headers: h });
 }
 
@@ -514,9 +533,13 @@ async function api(req, env, url, p) {
     return json({ ok: true });
   }
   const u = await currentUser(env, req);
+  if (p === '/api/ev' && req.method === 'POST') return ev(env, req, url, isAdmin(env, u));
   if (p === '/api/orders' && req.method === 'POST') {
     if (!(await limit(env, req, 'order', 30, 3600))) return fail('rate_limited', 429);
-    return createOrder(env, req, u);
+    const res = await createOrder(env, req, u);
+    // orders from a local copy or the test scripts are marked, and kept out of the real figures
+    if (res.status === 201 && isTest(req, url)) { try { const j = await res.clone().json(); if (j.id) await env.DB.prepare('UPDATE orders SET test=1 WHERE id=?').bind(j.id).run(); } catch (e) { console.error('test mark', e.message); } }
+    return res;
   }
   const cap = p.match(/^\/api\/orders\/(MG-[A-F0-9]{8})\/capture$/);
   if (cap && req.method === 'POST') {
@@ -532,7 +555,7 @@ async function api(req, env, url, p) {
     if (req.method !== 'GET' && (req.headers.get('content-type') || '').includes('application/json')) {
       try { const j = await req.clone().json(); detail = [j.id, j.kind, j.path, j.status, j.section, j.email].filter((x) => typeof x === 'string' || typeof x === 'number').join(' ') || detail; } catch {}
     }
-    const res = (await siteAdmin(env, req, url, p)) || (await filesAdmin(env, req, url, p)) || (await commissionsAdmin(env, req, url, p)) || (await admin(env, req, url, p));
+    const res = (await storyAdmin(env, req, url, p, u.email)) || (await statsAdmin(env, req, url, p)) || (await siteAdmin(env, req, url, p)) || (await filesAdmin(env, req, url, p)) || (await commissionsAdmin(env, req, url, p)) || (await admin(env, req, url, p));
     if (req.method !== 'GET' && res.status < 400) await audit(env, req, u.email, `${req.method} ${p.replace('/api/admin/', '')}`, detail);
     return res;
   }
@@ -617,7 +640,7 @@ async function handle(req, env0) {
     try { path = decodeURIComponent(path); } catch {} // '/%61dmin/' must meet the same checks as '/admin/' (the asset server decodes it)
     path = path.replace(/\/{2,}/g, '/'); // '//admin/' must not slip past the admin gate either
     const p = path.replace(/\/+$/, '') || '/';
-    env.PATHNAME = p === '/' ? '/' : p;
+    env.PATHNAME = p === '/' ? '/' : p; env.URL = url; env.REQ = req;
     try {
       if (p.startsWith('/api/')) return await api(req, env, url, p);
       if (p.startsWith('/s/') && env.ONLY === 'calendar' && !/^\/s\/calendar(\/(calendar|palestine|gaza)-2027)?\/?$/.test(p)) return Response.redirect(`${url.origin}${FILE_PATH['calendar.html']}`, 302);

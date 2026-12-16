@@ -1,6 +1,6 @@
 // More designs, the book and "Request a design", against the local Worker (sh test/local.sh). Run: node test/commission.test.mjs
 // Uses its own addresses (cf-connecting-ip 10.8.8.x) so the per-address limits stay for the other tests.
-const B = 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x ?? ''); if (!c) bad++; };
 let jar = '';
 const req = (m, p, { body, type = 'application/json', ip = '10.8.8.1', cookie = jar, origin = B } = {}) => fetch(B + p, { method: m, redirect: 'manual',

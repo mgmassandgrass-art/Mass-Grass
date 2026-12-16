@@ -1,6 +1,6 @@
 // Free downloads against the local Worker (sh test/local.sh). Run: node test/free.test.cjs
 const { chromium } = require('playwright');
-const B = 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x || ''); if (!c) bad++; };
 let jar = '';
 const api = async (m, p, body, raw, noCookie) => { const r = await fetch(B + p, { method: m, headers: { origin: B, cookie: noCookie ? '' : jar, 'content-type': raw ? raw.type : 'application/json' }, body: raw ? raw.body : body ? JSON.stringify(body) : undefined });
