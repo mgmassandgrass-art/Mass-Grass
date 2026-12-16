@@ -226,3 +226,30 @@ dialog.view::backdrop{background:rgba(var(--ink-rgb),.55)}
 .view .vbig .pk{display:grid;place-items:center;background:var(--grey);padding:clamp(20px,4vw,56px)}
 .view .vbig .pk .face{width:100%;background:#fff;border:clamp(4px,.7vw,8px) solid #fff;box-shadow:0 12px 22px -12px rgba(0,0,0,.4)}
 .ws{padding-bottom:calc(var(--sec) * .6)}
+/* ---- Shop v2 (Dec 2026): the cards first (MG.cell), the stamps, then the desk; no colour blocks ---- */
+main>section.pi>.wrap{padding-bottom:0}
+.pi{padding:0}
+.pi .mx-intro{padding-bottom:var(--gap-l)}
+.pi .pi-p.mx-panel{margin-top:4px}
+.pi .pi-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;margin:20px 0 0}
+.pi .pi-a .go{min-height:var(--hit);display:inline-flex;align-items:center;padding:0}
+main>section.pwall>.wrap{padding-bottom:var(--sec)}
+.pwall #cards2{margin-top:var(--gap-l)}
+.desk2{background:var(--page);border:1px solid var(--tile-line)}
+/* the stamps */
+main>section.stx>.wrap{padding-bottom:var(--sec)}
+.stx-hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--gap-l) var(--gap-xl);align-items:end;margin-bottom:var(--gap-l);padding-bottom:var(--gap-m);border-bottom:var(--frame) solid var(--ink)}
+.stx-hd h2{margin:0;font:800 var(--fs-h3)/1.15 var(--f)}
+.stx-hd p{margin:0;max-width:60ch;color:var(--body-ink)}
+@media(max-width:760px){.stx-hd{grid-template-columns:minmax(0,1fr)}}
+.stx-g{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media(max-width:760px){.stx-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stx-g .mxc-im{display:grid;place-items:center}
+.stx-st{display:grid;place-items:center;width:62%;filter:var(--lift-stk)}
+.stx-st .stamp{width:100%;position:relative;rotate:0deg}
+.stx-n{margin:var(--gap-l) 0 0;color:var(--soft);font-size:15px}
+.mxc.k-stamp .mxc-pic .art{--tile-pad:18%;filter:var(--lift-stk)}
+/* the back of a card in the detail view */
+.peek .pk-html .pcback{position:absolute;inset:0;container-type:inline-size}
+.peek .pk-html .pcback .fc.back.still{position:absolute;inset:0;transform:none;backface-visibility:visible;box-shadow:0 12px 22px -12px rgba(0,0,0,.35)}
+.peek .pk-write{min-height:var(--hit)}

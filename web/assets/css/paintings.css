@@ -124,3 +124,10 @@ dialog.view{width:min(1100px,calc(100% - 28px))}
 .spec dt,.spec dd{border-bottom:1px solid var(--ink)}
 .spec dt{color:var(--soft)}
 .spec dd{font-weight:700}
+/* ---- Shop v2 (Dec 2026): the grid is MG.cell (mx.css), the detail view is MG.peek ---- */
+main>section.ph>.wrap{padding-bottom:0}
+.ph .mx-intro .note{margin-top:20px;padding:14px 22px}
+.ph .note b{font-size:28px}
+main .pwall .pw-bar{margin:0 0 var(--gap-l)!important}
+main .pwall .pw-bar .filt{margin:0}
+.pwall #wall{padding-bottom:var(--sec)}

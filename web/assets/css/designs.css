@@ -23,3 +23,7 @@
 .dsx{padding-bottom:clamp(40px,5vw,72px)}
 .dgs{padding-bottom:0}
 .dg-empty{padding:0 0 clamp(40px,5vw,72px)}
+/* ---- Shop v2 (Dec 2026): books, designs and bookmarks, each its own grid from the catalog ---- */
+main>section.dgs>.wrap{padding-bottom:var(--sec)}
+.dgs .dg-h{margin:0 0 var(--gap-l);padding-bottom:12px;border-bottom:var(--frame) solid var(--ink);font:800 var(--fs-h3)/1.15 var(--f)}
+.dgs[hidden]{display:none}

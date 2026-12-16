@@ -25,11 +25,11 @@
 <link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/all.css">
 <link rel="stylesheet" href="fonts/figtree.css">
-<link rel="stylesheet" href="assets/css/site.css?v=4d0fffad">
-<link rel="stylesheet" href="assets/css/tiles.css?v=4d0fffad">
-<link rel="stylesheet" href="assets/css/paintings.css?v=4d0fffad">
-<link rel="stylesheet" href="assets/css/mx.css?v=4d0fffad">
-<script src="assets/js/boot.js?v=4d0fffad"></script>
+<link rel="stylesheet" href="assets/css/site.css?v=8002b02c">
+<link rel="stylesheet" href="assets/css/tiles.css?v=8002b02c">
+<link rel="stylesheet" href="assets/css/paintings.css?v=8002b02c">
+<link rel="stylesheet" href="assets/css/mx.css?v=8002b02c">
+<script src="assets/js/boot.js?v=8002b02c"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
@@ -75,25 +75,10 @@
 <section class="pwall" id="all" data-where="All paintings" data-where-ar="كل اللوحات" data-meta="Watercolour on paper|Print at home|Up to A3" data-meta-ar="ألوان مائية على ورق|اطبعوها في البيت|حتى A3" aria-labelledby="pw-h">
   <div class="wrap">
     <div class="pw-bar"><h2 class="sr" id="pw-h" data-ar="كل اللوحات">All paintings</h2><ul class="filt" id="filt" aria-label="Filter" data-label-ar="تصفية"></ul></div>
-    <div class="wall ac-grid" id="wall"></div>
+    <ul class="mxg" id="wall" aria-label="Paintings" data-label-ar="اللوحات"></ul>
   </div>
 </section>
 </main>
-<dialog class="view" id="view" aria-labelledby="v-h">
-  <button class="x" type="button" id="vx" aria-label="Close" data-label-ar="إغلاق"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="sheetv">
-    <div class="vleft"><div class="big" data-mode="art"><img id="vimg" src="assets/t-hero.webp" alt="" decoding="async"><button class="zbtn" type="button" id="vzoom" aria-pressed="false" aria-label="Zoom in" data-label-ar="تكبير"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></button></div><div class="vthumbs" id="vthumbs" aria-label="Views"></div></div>
-    <div>
-      <h2 id="v-h"></h2><p class="where" id="vwhere"></p>
-      <p class="price" data-price="painting">€12</p>
-      <p class="fmt" data-ar="ملف PDF وPNG تحمّلونه فور الدفع.">A PDF and a PNG to download straight after paying.</p>
-      <dl class="spec" id="vspec"></dl>
-      <div class="acts"><button class="ink" type="button" id="vadd"></button></div><div class="vprint" id="vprint"></div>
-      <div class="nav"><button class="tbtn" type="button" id="vprev"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-ar="السابقة">Previous</span></button>
-        <button class="tbtn" type="button" id="vnext"><span data-ar="التالية">Next</span><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-    </div>
-  </div>
-</dialog>
 
 <footer class="mx-ft">
   <svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ftring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#ftring" textLength="500" lengthAdjust="spacing" data-ar="رُسمت في غزة ● تقاويم 2027 ● ">Painted in Gaza ● Calendars 2027 ● </textPath></text></svg>
@@ -116,12 +101,12 @@
 </footer>
 <a class="mx-up" id="mxup" href="#main" aria-label="Back to top" data-label-ar="إلى الأعلى"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
 
-<script src="assets/js/routes.js?v=4d0fffad" defer></script>
-<script src="assets/js/catalog.js?v=4d0fffad" defer></script>
-<script src="assets/js/art.js?v=4d0fffad" defer></script>
-<script src="assets/js/core.js?v=4d0fffad" defer></script>
-<script src="assets/js/mock.js?v=4d0fffad" defer></script>
-<script src="assets/js/mx.js?v=4d0fffad" defer></script>
-<script src="assets/js/paintings.js?v=4d0fffad" defer></script>
+<script src="assets/js/routes.js?v=8002b02c" defer></script>
+<script src="assets/js/catalog.js?v=8002b02c" defer></script>
+<script src="assets/js/art.js?v=8002b02c" defer></script>
+<script src="assets/js/core.js?v=8002b02c" defer></script>
+<script src="assets/js/mock.js?v=8002b02c" defer></script>
+<script src="assets/js/mx.js?v=8002b02c" defer></script>
+<script src="assets/js/paintings.js?v=8002b02c" defer></script>
 </body>
 </html>

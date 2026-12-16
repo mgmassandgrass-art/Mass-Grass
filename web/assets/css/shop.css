@@ -1,3 +1,6 @@
 /* The shop: every piece, by category (filters and tiles are in tiles.css). */
 .shp .mx-intro{padding-bottom:56px}
 .shp{padding-bottom:0}
+/* ---- Shop v2 (Dec 2026): the grid is MG.cell (mx.css) ---- */
+.shp #shgrid{margin-top:var(--gap-l)}
+main>section.shp>.wrap{padding-bottom:var(--sec)}
