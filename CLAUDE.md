@@ -638,3 +638,14 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Preview: whole-site artifact https://claude.ai/artifact/PU8N7aF3464uGooDynzsu2 (version 25; the artifact holds at most 512 files,
   unused fonts and hand.css were removed from it).
 - Live bug found: `palestine.js` on the live site has a syntax error (from 27 Nov); fixed on the branch, live once deployed.
+
+## Shop v2 (16 Dec 2026, on `claude/clever-ride-0z7fc2`, NOT deployed)
+
+- Built by lanes A-E, merged and tested; contract in `docs/shop-v2/CONTRACT.md`, results in `docs/shop-v2/QA.md`, review page for
+  the owner https://claude.ai/artifact/PMoeg8KqgwVuybzj9H2gGy. Rollback point `4530fd2`.
+- New: stock taken once per paid order (`orders.stock_taken`, `flag`), printed + digital postcards (`extra.digital`), kind `stamp`
+  (decorative, never postage; seeded `gaza` with no price, its picture is a Canva sample, not Farah's art) and `bookmark`,
+  `MG.buyBox` (`buybox.js`), quick view with gallery (`MG.peek`, `MG.cell` in `mock.js`), images from `window.MG_IMG` in catalog.js,
+  story editor (settings `story_draft`/`story_live`, `/farahs-story?preview=1`), insights (`/api/ev`, `ev.js`, migration 0018).
+- Local staging: `cd worker && sh test/local.sh paypal`; QA scripts `tools/qa/{flows,links,perf}.cjs`, `tools/qa/image_audit.py`.
+  `PORT`/`STATE` env pick another port/db. `npm test` without paypal; pay/ship/stamp/flows with paypal, each on a fresh db.
