@@ -335,3 +335,5 @@ body{background:#FFFFFF}
 .wm-z button{width:32px;height:32px;border:0;border-bottom:1px solid var(--rule);background:none;font:500 18px/1 var(--f);color:var(--ink);cursor:pointer}
 .wm-z button:last-child{border:0;font-size:15px}.wm-z button:hover{background:var(--inset)}
 .wm-z button:focus-visible{outline:2px solid var(--kraft);outline-offset:-2px}
+/* product editor (shop v2): lists of check boxes wrap */
+.form .row.wrap{display:flex;flex-wrap:wrap;gap:4px 16px}

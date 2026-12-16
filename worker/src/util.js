@@ -24,7 +24,7 @@ export const BOOKS = {
   [BOOK_ID]: ['Zero Waste & Our Palestinian Ancestors', 'صفر نفايات وأجدادنا الفلسطينيون'],
 };
 // Every kind a product file can belong to, and the file key of one bag line ([kind, product id] pairs).
-export const FILE_KINDS = ['painting', 'postcard', 'sticker', 'design', 'calendar', 'book'];
+export const FILE_KINDS = ['painting', 'postcard', 'sticker', 'design', 'calendar', 'book', 'bookmark'];
 export const fileKeys = (it) => (it.kind === 'pack' ? (it.pack || []).map((k) => ['sticker', k]) : it.kind === 'calendar' ? [['calendar', calFile(it.k)]] : [[it.kind, it.k]]);
 
 // What a file really is, read from its first bytes (the browser's content-type is only a claim): pdf, png, jpeg, webp or zip.
@@ -41,3 +41,10 @@ export function sniff(buf) {
 
 // D1 gives a BLOB back as a plain array of numbers; a Response needs bytes, or it sends the numbers as text.
 export const bytes = (d) => (d instanceof ArrayBuffer || ArrayBuffer.isView(d) ? d : new Uint8Array(d));
+
+// Product kinds kept in the products table. stamp = Farah's decorative stamps (printed and shipped only, never valid postage);
+// bookmark = bookmarks (digital and / or printed). Neither has a shelf price: each piece is sold only once it has its own price.
+export const PRODUCT_KINDS = ['painting', 'postcard', 'sticker', 'design', 'stamp', 'bookmark'];
+export const OWN_PRICE_KINDS = ['stamp', 'bookmark'];
+// Stock: extra.stock is an integer (copies left) or absent / null (not tracked). Never below zero.
+export const stockOf = (extra) => (extra && typeof extra.stock === 'number' && isFinite(extra.stock) ? Math.max(0, Math.floor(extra.stock)) : null);

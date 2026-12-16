@@ -4,6 +4,26 @@
 (function () {
   'use strict';
   const { $, $$, esc, t, L } = MG, Q = new URLSearchParams(location.search);
+  /* any other piece (?kind=postcard|painting|stamp|bookmark|…&id=…): its pictures, its name and the buy box (buybox.js) */
+  const PK = Q.get('kind');
+  if (PK && PK !== 'calendar' && MG.buyBox) {
+    const P = MG.product(PK, Q.get('id') || '');
+    let pic = 0;
+    const gal = () => { const x = (P && P.extra) || {}, g = (x.gallery || []).filter((i) => i && i.src); return g.length ? g : P ? [{ src: MG.img(P.id, P), alt_en: P.title_en, alt_ar: P.title_ar || P.title_en }] : []; };
+    const drawP = () => {
+      const G = gal(), alt = (g) => (MG.ar ? g.alt_ar || g.alt_en : g.alt_en) || MG.title(P);
+      if (!P) { $('#buy').innerHTML = `<p class="by-note" role="status">${t('This piece is not in the shop.', 'هذه القطعة ليست في المتجر.')} <a href="shop.html">${t('See the shop', 'تصفحوا المتجر')}</a></p>`; return; }
+      $('#buy').innerHTML = `<div class="by-grid"><div class="by-gal"><div class="by-main"><img id="bymain" src="${esc(G[pic].src)}" alt="${esc(alt(G[pic]))}"></div>
+        ${G.length > 1 ? `<ul class="by-th">${G.map((g, i) => `<li><button type="button" data-ppic="${i}" aria-pressed="${i === pic}" aria-label="${esc(alt(g))}"><img src="${esc(g.src)}" alt="" loading="lazy"></button></li>`).join('')}</ul>` : ''}</div>
+        <div class="by-pan"><p class="by-k">${esc(MG.kindLabel(PK).split(/[,،]/)[0])}</p><p class="hand by-n">${esc(MG.title(P))}</p><div id="bybox"></div></div></div>`;
+      MG.buyBox($('#bybox'), PK, P.id);
+      const cs = $('#cspec'); if (cs) cs.innerHTML = '';
+      document.title = `${MG.title(P)} · Mass & Grass`;
+    };
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-ppic]'); if (b) { pic = +b.dataset.ppic; drawP(); const f = $(`[data-ppic="${pic}"]`); if (f) f.focus(); } });
+    MG.page((why) => { if (why !== 'bag') drawP(); });
+    return;
+  }
   const C = MG.calOf(Q.get('cal') || '');
   /* the photographs first, then every page of the calendar: the cover and the twelve months */
   const PG = C.pg ? [...Array(13)].map((_, i) => [`${C.pg}${String(i).padStart(2, '0')}.webp`, i]) : [[C.cover, 0]];
