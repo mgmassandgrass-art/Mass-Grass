@@ -58,9 +58,10 @@ for (const f of readdirSync(join(web, '_src/pages')).filter((x) => x.endsWith('.
   if (!m) throw new Error(`${f}: the first line must be <!--{"title":…}-->`);
   const meta = JSON.parse(m[1]), main = src.slice(m[0].length).trim();
   if (/<script\b(?![^>]*\bsrc=)/i.test(main) || /<style\b/i.test(main)) throw new Error(`${f}: no inline <script> or <style>; put it in assets/`);
-  // shared parts other lanes add (the buy box, the funnel events): loaded on every page once their files exist
-  const has = (p) => existsSync(join(web, p));
-  const shCss = ['buybox'].filter((c) => has(`assets/css/${c}.css`)), shJs = ['buybox', 'ev'].filter((c) => has(`assets/js/${c}.js`));
+  // shared parts other lanes add (the funnel events, ev.js): loaded on every page once their files exist and layout.html
+  // does not already name them (the buy box is in layout.html)
+  const has = (p) => existsSync(join(web, p)) && !layout.includes(p);
+  const shCss = [].filter((c) => has(`assets/css/${c}.css`)), shJs = ['ev'].filter((c) => has(`assets/js/${c}.js`));
   const css = ((meta.css || [])).concat(shCss, ['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
   const js = shJs.concat(meta.js || []).map((c) => `\n<script src="assets/js/${c}.js?v=${v}" defer></script>`).join('');
   // indexable pages carry their full, keyword-rich title in the meta; the others get the shop's name added

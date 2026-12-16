@@ -1,9 +1,9 @@
 // Catalog, orders, PayPal and the admin API.
-import { json, fail, readJson, clean, CALS, calFile, BOOKS, BOOK_ID, fileKeys, sniff, bytes } from './util.js';
+import { json, fail, readJson, clean, CALS, calFile, BOOKS, BOOK_ID, fileKeys, sniff, bytes, PRODUCT_KINDS, OWN_PRICE_KINDS, stockOf } from './util.js';
 import { orderFiles } from './files.js';
 import { orderPaidEmails, shippedEmail } from './mail.js';
 
-const KINDS = ['painting', 'postcard', 'sticker', 'design'];
+const KINDS = PRODUCT_KINDS; // painting, postcard, sticker, design, stamp, bookmark
 const ORDER_KINDS = [...KINDS, 'calendar', 'pack', 'book'];
 
 export async function getSetting(env, k, d) {
@@ -14,8 +14,17 @@ export async function getSetting(env, k, d) {
 const pub = (p) => ({
   id: p.id, kind: p.kind, title_en: p.title_en, title_ar: p.title_ar, place_en: p.place_en, place_ar: p.place_ar,
   story_en: p.story_en, story_ar: p.story_ar, price: p.price_cents == null ? null : p.price_cents / 100,
-  sale: p.sale, is_new: !!p.is_new, sold: p.sold, big: !!p.big, extra: JSON.parse(p.extra || '{}'),
+  sale: p.sale, is_new: !!p.is_new, sold: p.sold, big: !!p.big, extra: pubExtra(p.extra),
 });
+// What visitors see of the stock: never the exact count, only whether copies are left ('in', 'low' = 3 or fewer, 'out') and how
+// many one order may take (at most 10, the shop's limit per line). The admin reads the real number (adminExtra).
+function pubExtra(raw) {
+  let x; try { x = JSON.parse(raw || '{}') || {}; } catch { x = {}; }
+  const n = stockOf(x); delete x.stock;
+  if (n != null) { x.avail = n <= 0 ? 'out' : n <= 3 ? 'low' : 'in'; x.max = Math.min(10, n); }
+  return x;
+}
+const adminExtra = (raw) => { try { return JSON.parse(raw || '{}') || {}; } catch { return {}; } };
 
 // Small per-isolate cache so every page view does not hit D1.
 let cache = null, cacheAt = 0;
@@ -59,6 +68,8 @@ function openCountries(sh) {
 // price is prices.calendarPrint. No sale on prints. Returns cents, or null when that piece is not printed.
 function printPrice(cat, it) {
   if (it.pack) return null;
+  // a stamp's own price is its printed price; it is offered once the admin has set its price and its stock
+  if (it.kind === 'stamp') { const s = cat.products.find((x) => x.id === it.k && x.kind === 'stamp'); return s && s.price > 0 && s.extra && s.extra.avail ? Math.round(s.price * 100) : null; }
   if (it.kind === 'calendar') { if (!CALS[it.k]) return null; const e = cat.prices.calendarPrint; return e > 0 ? Math.round(e * 100) : null; }
   const p = cat.products.find((x) => x.id === it.k && x.kind === it.kind);
   const pr = p && p.extra && p.extra.print;
@@ -68,6 +79,12 @@ function printPrice(cat, it) {
 // Price of one bag line in euro cents, computed only from server data.
 function linePrice(cat, it) {
   if (it.fmt === 'print') return printPrice(cat, it);
+  if (it.kind === 'stamp') return null; // a stamp is a printed thing only
+  if (KINDS.includes(it.kind) && !it.pack) {
+    const p = cat.products.find((x) => x.id === it.k && x.kind === it.kind);
+    if (p && p.extra && p.extra.digital === false) return null; // print only: the file is not sold
+    if (OWN_PRICE_KINDS.includes(it.kind) && (!p || p.price == null)) return null; // no shelf price: sold once it has its own
+  }
   const kind = it.pack ? 'pack' : it.kind;
   if (!ORDER_KINDS.includes(kind)) return null;
   const base = cat.prices[kind];
@@ -82,6 +99,35 @@ function linePrice(cat, it) {
   const eur = p.price ?? base;
   if (!(eur > 0)) return null;
   return Math.round(eur * 100 * (100 - (p.sale || 0)) / 100);
+}
+
+// A stamp attached to a printed postcard: the stamp is priced, its stock is set, it is marked attachable, and both sides allow
+// the pair (the stamp's extra.cards and the card's extra.stamps; each is "all" or a list of ids, "all" when unset).
+function stampFor(cat, card, sid) {
+  const s = cat.products.find((x) => x.id === sid && x.kind === 'stamp'), sx = s && s.extra;
+  if (!s || !(s.price > 0) || !sx || !sx.avail || !sx.attachable) return null;
+  const ok = (v, id) => v == null || v === 'all' || (Array.isArray(v) && v.includes(id));
+  return ok(sx.cards, card.id) && ok(card.extra && card.extra.stamps, sid) ? s : null;
+}
+// How many printed copies an order takes of each product (postcards, paintings, stamps alone and stamps on cards): 'kind:id' -> n
+function demand(items) {
+  const m = new Map(), add = (k, q) => m.set(k, (m.get(k) || 0) + q);
+  for (const it of items) {
+    if (it.fmt !== 'print' || !KINDS.includes(it.kind)) continue;
+    add(it.kind + ':' + it.k, it.q || 1);
+    if (it.stamp && it.stamp.k) add('stamp:' + it.stamp.k, it.q || 1);
+  }
+  return m;
+}
+// Products whose tracked stock is below what the order needs (read from the table, never from the cache)
+async function shortages(env, need) {
+  const out = [];
+  for (const [key, q] of need) {
+    const [kind, id] = key.split(':'), r = await env.DB.prepare('SELECT extra FROM products WHERE id=? AND kind=?').bind(id, kind).first();
+    const n = r ? stockOf(adminExtra(r.extra)) : null;
+    if (n != null && n < q) out.push({ kind, k: id, left: n });
+  }
+  return out;
 }
 
 // ---------- PayPal (Orders v2, redirect flow: no PayPal script on our pages) ----------
@@ -117,17 +163,33 @@ export async function createOrder(env, req, user) {
   for (const it of b.items) {
     // calendar-only opening: nothing else can be bought yet
     if (env.ONLY === 'calendar' && (!it || it.kind !== 'calendar' || !CALS[it.k] || it.pack)) return fail('item_unavailable', 400, { k: it && it.k });
-    const one = linePrice(cat, it || {});
-    if (one == null) return fail('item_unavailable', 400, { k: it && it.k });
-    const fmt = it.fmt === 'print' ? 'print' : undefined, q = fmt ? Math.max(1, Math.min(10, parseInt(it.q) || 1)) : 1, c = one * q;
+    if (!it || typeof it !== 'object') return fail('bad_request');
+    let one = linePrice(cat, it);
+    if (one == null) return fail('item_unavailable', 400, { k: it.k });
+    const fmt = it.fmt === 'print' ? 'print' : undefined, q = fmt ? Math.max(1, Math.min(10, parseInt(it.q) || 1)) : 1;
+    // a stamp goes only on a printed postcard (never with a file), priced on top of the card, one stamp per card
+    let stamp;
+    if (it.stamp != null && it.stamp !== '') {
+      if (it.kind !== 'postcard' || fmt !== 'print') return fail('stamp_unavailable', 400, { k: it.k });
+      const card = cat.products.find((x) => x.id === it.k && x.kind === 'postcard'), s = card && stampFor(cat, card, String(it.stamp));
+      if (!s) return fail('stamp_unavailable', 400, { k: it.k });
+      stamp = { k: s.id, t: s.title_en, ta: s.title_ar, cents: Math.round(s.price * 100) };
+      one += stamp.cents;
+    }
+    // a bookmark's file is sold only once it is uploaded
+    if (it.kind === 'bookmark' && !fmt && !(await env.DB.prepare("SELECT 1 FROM product_files WHERE kind='bookmark' AND product_id=?").bind(String(it.k)).first())) return fail('not_ready', 409, { k: it.k });
+    const c = one * q;
     if (fmt) printed = true;
     total += c;
     // Names come from the catalog, not from the browser (a pack and the calendar keep the shop's own wording).
     const pr = it.pack ? null : cat.products.find((x) => x.id === it.k && x.kind === it.kind);
     const one0 = it.pack ? null : it.kind === 'calendar' ? CALS[it.k] : it.kind === 'book' ? (cat.book && cat.book.title[0] ? cat.book.title : BOOKS[it.k]) : null;
     items.push({ k: clean(it.k, 40), kind: it.pack ? 'pack' : clean(it.kind, 20), t: pr ? pr.title_en : one0 ? one0[0] : clean(it.t, 80), ta: pr ? pr.title_ar : one0 ? one0[1] : clean(it.ta, 80), pack: Array.isArray(it.pack) ? it.pack.slice(0, 6).map((x) => clean(x, 40)) : undefined,
-      gift: it.gift ? { to: clean(it.gift.to, 60), em: clean(it.gift.em, 120), m: clean(it.gift.m, 500) } : undefined, cents: c, fmt, q: fmt ? q : undefined });
+      gift: it.gift ? { to: clean(it.gift.to, 60), em: clean(it.gift.em, 120), m: clean(it.gift.m, 500) } : undefined, cents: c, fmt, q: fmt ? q : undefined, stamp });
   }
+  // printed copies and stamps: never more than are left (summed over the whole order)
+  const short = await shortages(env, demand(items));
+  if (short.length) return fail('out_of_stock', 409, { k: short[0].k, kind: short[0].kind, left: short[0].left });
   // Printed pieces: an address in a country shipped to, and its fee once per order.
   let ship = null, shipCents = 0;
   if (printed) {
@@ -176,13 +238,15 @@ export async function trackOrder(env, b) {
   const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first();
   if (!o || o.email.toLowerCase() !== email) return fail('not_found', 404);
   const items = JSON.parse(o.items), ship = o.ship ? JSON.parse(o.ship) : null;
-  return json({ order: { id: o.id, date: new Date(o.created_at).toISOString(), status: o.status, items: items.map((i) => ({ t: i.t, ta: i.ta, kind: i.kind, k: i.k, fmt: i.fmt, q: i.q })),
+  return json({ order: { id: o.id, date: new Date(o.created_at).toISOString(), status: o.status, items: items.map((i) => ({ t: i.t, ta: i.ta, kind: i.kind, k: i.k, fmt: i.fmt, q: i.q, stamp: i.stamp ? { k: i.stamp.k, t: i.stamp.t, ta: i.stamp.ta } : undefined })),
     printed: !!ship, ship_status: o.ship_status || null, tracking: o.tracking || '', country: ship ? ship.country : null, city: ship ? ship.city : null } });
 }
 export const orderOut = (o) => ({ id: o.id, email: o.email, name: o.name, items: JSON.parse(o.items), total: o.total_cents / 100, currency: o.currency, status: o.status, date: new Date(o.created_at).toISOString(),
   ship: o.ship ? JSON.parse(o.ship) : null, shipping: (o.ship_cents || 0) / 100, ship_status: o.ship_status || null, tracking: o.tracking || '' });
 
 const withFiles = async (env, o) => ({ ...orderOut(o), files: await orderFiles(env, o) });
+// the admin's view of an order also says whether it took its stock and whether it needs a refund ('short' / 'sold_out')
+const adminOrder = (o) => ({ ...orderOut(o), stock_taken: !!o.stock_taken, flag: o.flag || '' });
 
 // constant-time compare for order secrets
 const sameStr = (a, b) => { a = String(a ?? ''); b = String(b ?? ''); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -194,6 +258,16 @@ export async function captureOrder(env, id, access, token, admin = false) {
   if (!o || (!admin && !((o.access && sameStr(o.access, access)) || (o.paypal_id && token && sameStr(o.paypal_id, token))))) return fail('not_found', 404);
   if (o.status === 'paid') return json({ order: await withFiles(env, o) });
   if (o.status !== 'pending' || !o.paypal_id || !env.PAYPAL_CLIENT_ID) return fail('not_paid', 402); // cancelled/refunded stay so
+  // The last copies went to someone else since this order was made: take no money. If PayPal has the payment already
+  // (captured in an earlier try), the order is kept and flagged for a refund when it is marked paid.
+  const short = await shortages(env, demand(JSON.parse(o.items)));
+  if (short.length) {
+    const g = await pp(env, `/v2/checkout/orders/${o.paypal_id}`, null, 'GET');
+    if (!(g.ok && g.data.status === 'COMPLETED')) {
+      await env.DB.prepare("UPDATE orders SET status='cancelled', flag='sold_out' WHERE id=? AND status='pending'").bind(o.id).run();
+      return fail('out_of_stock', 409, { k: short[0].k, kind: short[0].kind });
+    }
+  }
   let r = await pp(env, `/v2/checkout/orders/${o.paypal_id}/capture`);
   // Captured before (e.g. a second tab): read the order back, so the capture's state and amount are always checked.
   if (!r.ok && r.data?.details?.[0]?.issue === 'ORDER_ALREADY_CAPTURED') r = await pp(env, `/v2/checkout/orders/${o.paypal_id}`, null, 'GET');
@@ -207,15 +281,26 @@ export async function captureOrder(env, id, access, token, admin = false) {
   return json({ order: await withFiles(env, { ...o, status: 'paid' }) });
 }
 
-async function markPaid(env, o) {
-  const items = JSON.parse(o.items);
-  const res = await env.DB.batch([
-    env.DB.prepare("UPDATE orders SET status='paid', paid_at=? WHERE id=? AND status<>'paid'").bind(Date.now(), o.id),
-    ...items.filter((x) => KINDS.includes(x.kind)).map((x) => env.DB.prepare('UPDATE products SET sold=sold+1 WHERE id=? AND kind=?').bind(x.k, x.kind)),
-  ]);
+// An order turns paid once. One transaction: the flip (only from 'pending'; the admin may also mark a cancelled one paid), then
+// the stock and the "sold" figures, each guarded by stock_taken=0, then stock_taken=1. A second capture, the buyer's return, the
+// cron or the admin's check all find nothing to flip and nothing to take. Stock never goes below zero; an order that needed more
+// than was left is flagged 'short' (to refund or fill by hand).
+async function markPaid(env, o, admin = false) {
+  const items = JSON.parse(o.items), id = o.id;
+  const guard = "EXISTS (SELECT 1 FROM orders WHERE id=? AND status='paid' AND stock_taken=0)";
+  const st = [env.DB.prepare(`UPDATE orders SET status='paid', paid_at=? WHERE id=? AND ${admin ? "status<>'paid'" : "status='pending'"}`).bind(Date.now(), id)];
+  for (const [key, q] of demand(items)) {
+    const [kind, pid] = key.split(':');
+    // numbers bound from JavaScript can arrive as REAL: cast, so the stock stays a whole number (json_type 'integer')
+    st.push(env.DB.prepare("UPDATE orders SET flag='short' WHERE id=? AND status='paid' AND stock_taken=0 AND EXISTS (SELECT 1 FROM products WHERE id=? AND kind=? AND json_type(extra,'$.stock') IN ('integer','real') AND json_extract(extra,'$.stock')<CAST(? AS INTEGER))").bind(id, pid, kind, q));
+    st.push(env.DB.prepare(`UPDATE products SET extra=json_set(extra,'$.stock',CAST(max(0,json_extract(extra,'$.stock')-CAST(? AS INTEGER)) AS INTEGER)) WHERE id=? AND kind=? AND json_type(extra,'$.stock') IN ('integer','real') AND ${guard}`).bind(q, pid, kind, id));
+  }
+  for (const x of items.filter((x) => KINDS.includes(x.kind))) st.push(env.DB.prepare(`UPDATE products SET sold=sold+1 WHERE id=? AND kind=? AND ${guard}`).bind(x.k, x.kind, id));
+  st.push(env.DB.prepare("UPDATE orders SET stock_taken=1 WHERE id=? AND status='paid'").bind(id));
+  const res = await env.DB.batch(st);
   dropCache();
   // Only the request that actually flipped the order to paid sends the e-mails.
-  if (res[0].meta.changes) { try { await orderPaidEmails(env, { ...o, status: 'paid' }); } catch (e) { console.error('mail', e.message); } }
+  if (res[0].meta.changes) { try { const now = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first(); await orderPaidEmails(env, now || { ...o, status: 'paid' }); } catch (e) { console.error('mail', e.message); } }
 }
 
 // Every 15 minutes (the Worker's cron): orders still awaiting payment from the last three days are checked with PayPal,
@@ -245,12 +330,56 @@ export async function serveImage(env, key) {
 
 // A kind must keep at least one visible product, so no page is left with an empty list.
 async function lastVisible(env, id, kind) {
-  if (kind === 'design') return false; // the designs page is fine empty (it shows the book and the way to ask for a design)
+  if (['design', 'stamp', 'bookmark'].includes(kind)) return false; // the designs page is fine empty (it shows the book and the way to ask for a design)
   const r = await env.DB.prepare('SELECT count(*) n, sum(id=?) me FROM products WHERE kind=? AND hidden=0 AND deleted=0').bind(id, kind).first();
   return r.n <= 1 && r.me >= 1;
 }
 
 // ---------- admin ----------
+// The product's extra fields, checked one by one (contract: docs/shop-v2/CONTRACT.md). Fields other lanes add later are kept
+// when they are plain short values; the whole record stays under 16 KB.
+const SRC = /^\/?assets\/[\w./-]{1,160}\.(webp|png|jpe?g|svg)(\?v=\d+)?$/;
+const IDS = /^[a-z0-9-]{2,40}$/;
+function cleanExtra(kind, x0) {
+  const x = x0 && typeof x0 === 'object' && !Array.isArray(x0) ? x0 : {}, out = {}, bad = (field, error = 'bad_extra') => ({ error, field });
+  for (const [k, v] of Object.entries(x)) {
+    if (['print', 'digital', 'stock', 'stamps', 'attachable', 'cards', 'gallery', 'mock', 'back', 'img', 'shape', 'avail', 'max'].includes(k)) continue;
+    if (!/^[a-zA-Z_]{1,30}$/.test(k)) continue;
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) out[k] = v;
+    else if (typeof v === 'string') out[k] = clean(v, 300);
+    else if (v && typeof v === 'object' && JSON.stringify(v).length < 4000) out[k] = v; // e.g. a lane's own small record
+  }
+  for (const k of ['img', 'mock', 'back']) if (x[k] != null && x[k] !== '') { if (typeof x[k] !== 'string' || !SRC.test(x[k])) return bad(k); out[k] = x[k]; }
+  if (x.shape != null && x.shape !== '') { if (!['die', 'round', 'rect'].includes(x.shape)) return bad('shape'); out.shape = x.shape; }
+  if (x.gallery != null) {
+    if (!Array.isArray(x.gallery) || x.gallery.length > 24) return bad('gallery');
+    out.gallery = [];
+    for (const g of x.gallery) {
+      if (!g || typeof g.src !== 'string' || !SRC.test(g.src)) return bad('gallery');
+      const role = ['art', 'mock', 'front', 'back', 'detail'].includes(g.role) ? g.role : 'art';
+      out.gallery.push({ src: g.src, alt_en: clean(g.alt_en, 160), alt_ar: clean(g.alt_ar, 160), role });
+    }
+  }
+  if (x.stock != null && x.stock !== '') { const n = Number(x.stock); if (!Number.isInteger(n) || n < 0 || n > 100000) return bad('stock', 'bad_stock'); out.stock = n; }
+  const ids = (v, f) => { if (v == null || v === '' || v === 'all') return { v: 'all' }; if (!Array.isArray(v) || v.length > 100 || !v.every((i) => typeof i === 'string' && IDS.test(i))) return { e: bad(f) }; return { v: [...new Set(v)] }; };
+  if (kind === 'stamp') {
+    out.attachable = !!x.attachable;
+    const c = ids(x.cards, 'cards'); if (c.e) return c.e; out.cards = c.v;
+    return { extra: out };
+  }
+  if (x.digital != null) out.digital = x.digital !== false && x.digital !== 'false';
+  if (x.print != null) {
+    const pr = x.print; if (typeof pr !== 'object') return bad('print');
+    const price = pr.price === '' || pr.price == null ? null : Number(pr.price);
+    if (price != null && !(price > 0 && price < 10000)) return bad('print', 'bad_price');
+    if (pr.on && price == null) return bad('print', 'bad_price');
+    out.print = { on: !!pr.on, price, size: clean(pr.size, 60), size_ar: clean(pr.size_ar, 60) };
+  }
+  if (kind === 'postcard' && x.stamps != null) { const c = ids(x.stamps, 'stamps'); if (c.e) return c.e; out.stamps = c.v; }
+  if (out.digital === false && !(out.print && out.print.on)) return bad('digital', 'nothing_to_sell');
+  if (JSON.stringify(out).length > 16000) return bad('extra', 'too_big');
+  return { extra: out };
+}
 const P_FIELDS = ['title_en', 'title_ar', 'place_en', 'place_ar', 'story_en', 'story_ar'];
 export async function admin(env, req, url, p) {
   const m = req.method;
@@ -283,11 +412,14 @@ export async function admin(env, req, url, p) {
     const kinds = await all("SELECT json_extract(j.value,'$.kind') pkind, count(*) n, sum(json_extract(j.value,'$.cents')) c FROM orders o, json_each(o.items) j WHERE o.status='paid' GROUP BY pkind");
     const recent = await all('SELECT * FROM orders ORDER BY created_at DESC LIMIT 6');
     // Pieces on sale that have no file to deliver yet: the first thing to fix before payments open.
-    const noFile = await all("SELECT p.kind, p.id, p.title_en, p.title_ar FROM products p WHERE p.deleted=0 AND p.hidden=0 AND NOT EXISTS (SELECT 1 FROM product_files f WHERE f.kind=p.kind AND f.product_id=p.id) ORDER BY p.kind, p.sort LIMIT 200");
+    const noFile = await all("SELECT p.kind, p.id, p.title_en, p.title_ar FROM products p WHERE p.deleted=0 AND p.hidden=0 AND p.kind<>'stamp' AND NOT EXISTS (SELECT 1 FROM product_files f WHERE f.kind=p.kind AND f.product_id=p.id) ORDER BY p.kind, p.sort LIMIT 200");
     const calF = await one("SELECT count(*) n FROM product_files WHERE kind='calendar' AND product_id='current'");
     const bookF = await one("SELECT count(*) n FROM product_files WHERE kind='book'");
     const reqs = await one("SELECT count(*) n, coalesce(sum(status='new'),0) open FROM commissions");
     const alerts = await one("SELECT count(*) n FROM audit_log WHERE level='alert' AND at>=?", now - 7 * DAY);
+    // printed copies and stamps running out (3 or fewer left), and paid orders that need a refund for want of stock
+    const lowStock = await all("SELECT kind, id, title_en, title_ar, json_extract(extra,'$.stock') stock FROM products WHERE deleted=0 AND json_type(extra,'$.stock') IN ('integer','real') AND json_extract(extra,'$.stock')<=3 ORDER BY stock, kind LIMIT 50");
+    const flagged = await one("SELECT count(*) n FROM orders WHERE flag IN ('short','sold_out')");
     const toShip = await one("SELECT count(*) n FROM orders WHERE status='paid' AND ship_status='to_print'");
     const free = await one("SELECT count(*) n FROM orders WHERE status='paid' AND total_cents=0 AND paid_at>=?", from);
     // for the dashboard: where parcels go, who buys most, and digital against printed in the period
@@ -317,7 +449,7 @@ export async function admin(env, req, url, p) {
       files: files.n, fileBytes: files.bytes, freeDownloads: free.n, toShip: toShip.n, countries: countries.map((r) => ({ country: r.c, n: r.n, revenue: (r.cents || 0) / 100 })),
       buyers: buyers.map((r) => ({ email: r.e, name: r.name, n: r.n, revenue: (r.cents || 0) / 100, last: r.last ? new Date(r.last).toISOString() : null })),
       split: { digital: { n: split.dn, revenue: split.dc / 100 }, printed: { n: split.pn, revenue: split.pc / 100 } }, byDay, top: top.map((t) => ({ kind: t.pkind, id: t.pid, title: t.title, title_ar: t.title_ar, n: t.n, revenue: (t.c || 0) / 100 })), kinds: kinds.map((k) => ({ kind: k.pkind, n: k.n, revenue: (k.c || 0) / 100 })),
-      recent: recent.map(orderOut), noFile, calendarFile: calF.n > 0, bookFile: bookF.n > 0, requests: reqs.n, newRequests: reqs.open, alerts: alerts.n,
+      recent: recent.map(orderOut), noFile, lowStock, flagged: flagged.n, calendarFile: calF.n > 0, bookFile: bookF.n > 0, requests: reqs.n, newRequests: reqs.open, alerts: alerts.n,
       payments: env.PAYPAL_CLIENT_ID ? (env.PAYPAL_ENV === 'live' ? 'live' : 'sandbox') : 'off', mail: !!env.RESEND_API_KEY, google: !!env.GOOGLE_CLIENT_ID, soon: env.SOON === '1' });
   }
   // The book's manifest, written by the admin's Book panel after it has put the preview pictures in the image store.
@@ -359,11 +491,11 @@ export async function admin(env, req, url, p) {
     const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(clean(url.searchParams.get('id'), 20)).first();
     if (!o) return fail('not_found', 404);
     const files = o.status === 'paid' ? await orderFiles(env, o) : [];
-    return json({ order: { ...orderOut(o), paypal_id: o.paypal_id, news: !!o.news, user_id: o.user_id, paid: o.paid_at ? new Date(o.paid_at).toISOString() : null, note: o.note || '', files: files.map((f) => ({ name: f.name, size: f.size, kind: f.kind, product_id: f.product_id })) } });
+    return json({ order: { ...adminOrder(o), paypal_id: o.paypal_id, news: !!o.news, user_id: o.user_id, paid: o.paid_at ? new Date(o.paid_at).toISOString() : null, note: o.note || '', files: files.map((f) => ({ name: f.name, size: f.size, kind: f.kind, product_id: f.product_id })) } });
   }
   if (p === '/api/admin/products' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM products WHERE deleted=0 ORDER BY kind, sort, title_en').all();
-    return json({ products: results.map((r) => ({ ...pub(r), hidden: !!r.hidden, sort: r.sort })) });
+    return json({ products: results.map((r) => ({ ...pub(r), extra: adminExtra(r.extra), hidden: !!r.hidden, sort: r.sort })) });
   }
   if (p === '/api/admin/products' && (m === 'POST' || m === 'PUT')) {
     const b = await readJson(req);
@@ -375,7 +507,9 @@ export async function admin(env, req, url, p) {
     const price = b.price === '' || b.price == null ? null : Math.round(Number(b.price) * 100);
     if (price != null && !(price >= 0 && price < 1e6)) return fail('bad_price');
     const sale = Math.max(0, Math.min(90, parseInt(b.sale) || 0));
-    const extra = JSON.stringify(typeof b.extra === 'object' && b.extra ? b.extra : {});
+    const ex = cleanExtra(b.kind, b.extra);
+    if (ex.error) return fail(ex.error, 400, { field: ex.field });
+    const extra = JSON.stringify(ex.extra);
     if (m === 'POST') {
       const ex = await env.DB.prepare('SELECT deleted FROM products WHERE id=? AND kind=?').bind(id, b.kind).first();
       if (ex && !ex.deleted) return fail('exists', 409);
@@ -464,7 +598,7 @@ export async function admin(env, req, url, p) {
   }
   if (p === '/api/admin/orders' && m === 'GET') {
     const { results } = await env.DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 1000').all();
-    return json({ orders: results.map((o) => ({ ...orderOut(o), note: o.note || '' })) }); // the note is the owner's alone: only here and in the admin's sheet
+    return json({ orders: results.map((o) => ({ ...adminOrder(o), note: o.note || '' })) }); // the note is the owner's alone: only here and in the admin's sheet
   }
   // Ask PayPal about an order still awaiting payment: if the buyer approved it but never came back, this takes the payment and sends the files.
   if (p === '/api/admin/orders/check' && m === 'POST') {
@@ -520,7 +654,7 @@ export async function admin(env, req, url, p) {
     if (!b || !['paid', 'cancelled', 'refunded', 'pending'].includes(b.status)) return fail('bad_status');
     const o = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(clean(b.id, 20)).first();
     if (!o) return fail('not_found', 404);
-    if (b.status === 'paid') await markPaid(env, o);
+    if (b.status === 'paid') await markPaid(env, o, true);
     else await env.DB.prepare('UPDATE orders SET status=? WHERE id=?').bind(b.status, o.id).run();
     return json({ ok: true });
   }

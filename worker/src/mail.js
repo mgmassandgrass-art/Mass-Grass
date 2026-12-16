@@ -41,21 +41,24 @@ a{color:${C.rose}}@media(max-width:620px){.pad{padding:28px 4px!important}}</sty
 // a ruled list of label / value rows (the receipt)
 const rows = (list) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.ink};margin:0 0 32px">${list.map(([k, v]) =>
   `<tr><td style="padding:12px 0;border-bottom:1px solid ${C.line};${cap}">${k}</td><td align="right" style="padding:12px 0;border-bottom:1px solid ${C.line};font:500 13px/1.4 ${MONO};color:${C.ink}">${v}</td></tr>`).join('')}</table>`;
-const thumbOf = (it) => `${ORIGIN}/assets/${it.kind === 'calendar' ? (it.k === 'palestine-2027' ? 't-ps-00' : it.k === 'gaza-2027' ? 't-gz-00' : 't-v2-00') : it.kind === 'book' ? 'book/pg-01' : it.kind === 'design' ? it.k : 't-' + (it.kind === 'pack' ? (it.pack || [])[0] : it.k)}.webp`;
-const KIND = { painting: 'Painting', postcard: 'Postcard', sticker: 'Sticker', pack: 'Sticker pack', calendar: 'Calendar', design: 'Design', book: 'Book' };
+const thumbOf = (it) => `${ORIGIN}/assets/${it.kind === 'calendar' ? (it.k === 'palestine-2027' ? 't-ps-00' : it.k === 'gaza-2027' ? 't-gz-00' : 't-v2-00') : it.kind === 'book' ? 'book/pg-01' : it.kind === 'design' || it.kind === 'bookmark' ? it.k : it.kind === 'stamp' ? 'stamp-' + it.k : 't-' + (it.kind === 'pack' ? (it.pack || [])[0] : it.k)}.webp`;
+const KIND = { painting: 'Painting', postcard: 'Postcard', sticker: 'Sticker', pack: 'Sticker pack', calendar: 'Calendar', design: 'Design', book: 'Book', stamp: 'Decorative stamp, not valid for postage', bookmark: 'Bookmark' };
 const filesOf = (it, files) => it.kind === 'pack' ? files.filter((f) => f.kind === 'sticker' && (it.pack || []).includes(f.product_id))
   : it.kind === 'calendar' ? files.filter((f) => f.kind === 'calendar' && f.product_id === calFile(it.k)) : files.filter((f) => f.kind === it.kind && f.product_id === it.k);
 const fileRows = (env, fs) => fs.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0">${fs.map((f) =>
   `<tr><td style="padding:8px 0;border-top:1px solid ${C.line};font:500 12px/1.4 ${MONO};color:${C.ink};word-break:break-all">${e(f.name)}</td><td align="right" style="padding:8px 0 8px 12px;border-top:1px solid ${C.line};white-space:nowrap">${btn(env.SITE_ORIGIN + f.url, 'Download')}</td></tr>`).join('')}</table>`
   : `<p style="margin:8px 0 0;font:400 12px/1.6 ${MONO};color:${C.grey}">Farah is preparing this file; it reaches you within a day. · يُجهَّز الملف ويصلكم خلال يوم.</p>`;
-const KIND_AR = { painting: 'لوحة', postcard: 'بطاقة بريدية', sticker: 'ملصق', pack: 'مجموعة ملصقات', calendar: 'تقويم', design: 'تصميم', book: 'كتاب' };
+const KIND_AR = { painting: 'لوحة', postcard: 'بطاقة بريدية', sticker: 'ملصق', pack: 'مجموعة ملصقات', calendar: 'تقويم', design: 'تصميم', book: 'كتاب', stamp: 'طابع تذكاري، لا يصلح للبريد', bookmark: 'فاصل كتاب' };
 // one piece: its picture on the cream, its name (and the Arabic one), what it is, then its files
 const piece = (env, it, files) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr>
   <td width="88" valign="top" style="padding:0 16px 0 0"><div style="width:88px;height:88px;background:${C.paper};border:1px solid ${C.line};text-align:center;line-height:88px"><img src="${e(thumbOf(it))}" alt="" width="64" style="vertical-align:middle;max-width:64px;max-height:64px;background:#fff;padding:3px;border:0"></div></td>
   <td valign="top"><div style="font:500 15px/1.4 ${MONO};color:${C.ink}">${e(it.t || it.k)}</div>${it.ta ? `<div dir="rtl" style="text-align:left;font:500 14px/1.6 'Readex Pro',Tahoma,sans-serif;color:${C.ink}">${e(it.ta)}</div>` : ''}
   <div style="margin:4px 0 0;${cap};color:${C.rose}">${KIND[it.kind] || ''}${it.fmt === 'print' ? ` · printed${it.q > 1 ? ' × ' + it.q : ''}` : ''} · ${KIND_AR[it.kind] || ''}</div>
+  ${stampLine(it)}
   ${it.fmt === 'print' ? '' : fileRows(env, filesOf(it, files))}</td></tr></table>`;
 
+// a decorative stamp that travels on a printed postcard (never called postage)
+const stampLine = (it) => it.stamp ? `<div style="margin:4px 0 0;font:400 12px/1.6 ${MONO};color:${C.ink}">With the decorative stamp «${e(it.stamp.t)}»${it.q > 1 ? ' × ' + it.q : ''} (not valid for postage) · <span dir="rtl">مع الطابع التذكاري «${e(it.stamp.ta || it.stamp.t)}» (لا يصلح للبريد)</span></div>` : '';
 // Sent once, when an order becomes paid.
 export async function orderPaidEmails(env, o) {
   const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items;
@@ -82,8 +85,9 @@ export async function orderPaidEmails(env, o) {
       ${piece(env, g, files)}`), o.email);
   }
   if (env.ADMIN_EMAIL && o.total_cents > 0 && !o._resend) await sendMail(env, env.ADMIN_EMAIL, `New order ${o.id} · €${(o.total_cents / 100).toFixed(2)} · طلب جديد`, layout(`
+    ${o.flag === 'short' ? p('<b>Not enough copies were left for this order: fill it by hand or refund it.</b>', `color:${C.rose}`) : ''}
     ${p(`<b>${e(o.name || '')}</b> &lt;${e(o.email)}&gt; paid <b>€${(o.total_cents / 100).toFixed(2)}</b>${o.ship_cents ? ` (pieces €${((o.total_cents - o.ship_cents) / 100).toFixed(2)} + shipping €${(o.ship_cents / 100).toFixed(2)})` : ''}.`)}
-    ${rows(items.map((it) => [e(KIND[it.kind] || it.kind), `${e(it.t || it.k)}${it.fmt === 'print' ? ` · PRINTED × ${it.q || 1}` : ''}${it.gift ? ` → gift for ${e(it.gift.to)}` : ''}`]))}${shipBlock(o)}
+    ${rows(items.map((it) => [e(KIND[it.kind] || it.kind), `${e(it.t || it.k)}${it.fmt === 'print' ? ` · PRINTED × ${it.q || 1}` : ''}${it.stamp ? ` + STAMP «${e(it.stamp.t)}» × ${it.q || 1}` : ''}${it.gift ? ` → gift for ${e(it.gift.to)}` : ''}`]))}${shipBlock(o)}
     <p style="margin:24px 0 0">${btn(env.SITE_ORIGIN + '/admin/#orders', 'Open orders')}</p>`), o.email);
 }
 
