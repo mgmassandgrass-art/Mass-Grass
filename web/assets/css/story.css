@@ -186,3 +186,11 @@
   .sp .acts button{width:100%}
 }
 .sp .tbtn[disabled],.sp .tbtn:disabled{color:var(--ink)!important;opacity:1;border-color:var(--ink)}
+/* Shop v2 (Dec 2026), phones: room above the title, the portrait centred, less blank before the map, and a shorter map
+   so more of each chapter's words can be read under it */
+@media(max-width:820px){
+  html body main>section.sh{padding-top:32px;padding-bottom:var(--gap-xl)}
+  .sh-p{margin-inline:auto;width:min(100%,300px)}
+  .mapw{height:40svh}
+  .ch{margin-bottom:24svh}
+}
