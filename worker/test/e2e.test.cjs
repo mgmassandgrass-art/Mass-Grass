@@ -36,8 +36,8 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
   { const { c, p, errs } = await ctx(1440, 900, false);
     await p.goto(B + '/shop', { waitUntil: 'load' }); await p.click('#shgrid .add >> nth=0'); await p.waitForTimeout(200);
     ok('bag counts one', (await p.textContent('[data-bagn]')) === '1');
-    ok('button says in your bag', /In your bag/.test(await p.textContent('#shgrid .add >> nth=0')));
-    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('dialog#view[open]'); await p.click('#vadd'); await p.waitForTimeout(200);
+    ok('button says in your bag', (await p.getAttribute('#shgrid .add >> nth=0', 'aria-pressed')) === 'true' && /In your bag/.test(await p.getAttribute('#shgrid .add >> nth=0', 'aria-label')));
+    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('dialog.peek[open]'); await p.click('dialog.peek [data-bb=add]'); await p.waitForTimeout(200);
     ok('painting added from its sheet', (await p.textContent('[data-bagn]')) === '2');
     await p.goto(B + '/shop/stickers', { waitUntil: 'load' }); for (let i = 0; i < 6; i++) await p.click(`#grid .sc >> nth=${i}`);
     await p.click('#pbAdd'); await p.waitForTimeout(300);
@@ -78,7 +78,7 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
     await p.goto(B + '/shop/more-designs', { waitUntil: 'load' }); await p.waitForSelector('.bk-leaf');
     ok('the designs page holds the book and its credit', /Najla Abdellatif/.test(await p.textContent('.bk-txt')));
     await p.goto(B + '/request-a-design', { waitUntil: 'load' });
-    await p.click('text=A design'); await p.fill('#cm-body', 'A small logo for our bakery, in watercolour.'); await p.fill('#cm-name', 'E2E'); await p.fill('#cm-email', 'e2e-req@example.com');
+    await p.click('#cmf label:has(input[value=design])'); await p.fill('#cm-body', 'A small logo for our bakery, in watercolour.'); await p.fill('#cm-name', 'E2E'); await p.fill('#cm-email', 'e2e-req@example.com');
     await p.click('#cmf [type=submit]'); await p.waitForTimeout(800); ok('the request is sent and thanked', /Thank you/.test(await p.textContent('#cmf')));
     ok('book and request had no errors', !errs.length, errs.join(' | '));
     await c.close(); }
