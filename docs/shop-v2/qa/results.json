@@ -1,0 +1,1268 @@
+{
+ "when": "2026-12-16T13:21:36.381Z",
+ "site": "http://localhost:8787",
+ "results": [
+  {
+   "area": "setup",
+   "name": "local admin signs in",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "setup",
+   "name": "TEST: postcard \"hero\" printed at €5, 5 copies, any stamp",
+   "pass": true,
+   "ev": "{\"ok\":true,\"id\":\"hero\"}"
+  },
+  {
+   "area": "setup",
+   "name": "TEST: stamp \"gaza\" €3, 4 copies, attachable",
+   "pass": true,
+   "ev": "{\"ok\":true,\"id\":\"gaza\"}"
+  },
+  {
+   "area": "setup",
+   "name": "TEST: shipping to the UAE €10",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "home loads",
+   "pass": true,
+   "ev": "desk-home.jpg"
+  },
+  {
+   "area": "desktop",
+   "name": "paintings: mockup shown by the cell button (keyboard Enter)",
+   "pass": true,
+   "ev": "desk-painting-cell-mock.jpg"
+  },
+  {
+   "area": "desktop",
+   "name": "paintings: quick view opens (keyboard)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "paintings: mockup view through the gallery (arrow keys)",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/desk-painting-peek-mock.jpg role=mock {\"loaded\":true,\"inside\":true,\"n\":1}"
+  },
+  {
+   "area": "desktop",
+   "name": "paintings: mockup whole inside its frame",
+   "pass": true,
+   "ev": "{\"loaded\":true,\"inside\":true,\"n\":1}"
+  },
+  {
+   "area": "desktop",
+   "name": "paintings: added to the bag from the buy box",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "postcards: front/back switch shows the back",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/desk-postcard-back.jpg role=back"
+  },
+  {
+   "area": "desktop",
+   "name": "postcards: buy box offers the printed card (TEST price)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "postcards: printed + stamp total is €8 (5 + 3)",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/desk-postcard-stamp.jpg total=€8"
+  },
+  {
+   "area": "desktop",
+   "name": "postcards: stamp never called postage",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "postcards: printed card with stamp in the bag",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "checkout: mixed bag asks for the address",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "checkout: UAE fee €10 and total 12 + 8 + 10 = €30",
+   "pass": true,
+   "ev": "fee=€10 total=€30"
+  },
+  {
+   "area": "desktop",
+   "name": "pay through the stand-in: order page shows the paid order",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/desk-order-done.jpg"
+  },
+  {
+   "area": "desktop",
+   "name": "order page: digital file downloads after payment",
+   "pass": true,
+   "ev": "files=1 status=200"
+  },
+  {
+   "area": "desktop",
+   "name": "order page: printed line shown with its shipping note and tracking link",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "bag empty after paying",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "digital-only bag: checkout asks no address",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "desktop",
+   "name": "checkout after a cancelled payment says so and keeps the bag",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "home loads",
+   "pass": true,
+   "ev": "mob-home.jpg"
+  },
+  {
+   "area": "mobile",
+   "name": "paintings: mockup shown by the cell button (tap)",
+   "pass": true,
+   "ev": "mob-painting-cell-mock.jpg"
+  },
+  {
+   "area": "mobile",
+   "name": "paintings: quick view opens (tap)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "paintings: mockup view through the gallery (tap)",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/mob-painting-peek-mock.jpg role=mock {\"loaded\":true,\"inside\":true,\"n\":1}"
+  },
+  {
+   "area": "mobile",
+   "name": "paintings: mockup whole inside its frame",
+   "pass": true,
+   "ev": "{\"loaded\":true,\"inside\":true,\"n\":1}"
+  },
+  {
+   "area": "mobile",
+   "name": "paintings: added to the bag from the buy box",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "postcards: front/back switch shows the back",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/mob-postcard-back.jpg role=back"
+  },
+  {
+   "area": "mobile",
+   "name": "postcards: buy box offers the printed card (TEST price)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "postcards: printed + stamp total is €8 (5 + 3)",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/mob-postcard-stamp.jpg total=€8"
+  },
+  {
+   "area": "mobile",
+   "name": "postcards: stamp never called postage",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "postcards: printed card with stamp in the bag",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "checkout: mixed bag asks for the address",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "checkout: UAE fee €10 and total 12 + 8 + 10 = €30",
+   "pass": true,
+   "ev": "fee=€10 total=€30"
+  },
+  {
+   "area": "mobile",
+   "name": "pay through the stand-in: order page shows the paid order",
+   "pass": true,
+   "ev": "docs/shop-v2/qa/mob-order-done.jpg"
+  },
+  {
+   "area": "mobile",
+   "name": "order page: digital file downloads after payment",
+   "pass": true,
+   "ev": "files=1 status=200"
+  },
+  {
+   "area": "mobile",
+   "name": "order page: printed line shown with its shipping note and tracking link",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "bag empty after paying",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "digital-only bag: checkout asks no address",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "mobile",
+   "name": "checkout after a cancelled payment says so and keeps the bag",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "store",
+   "name": "server prices every line (browser prices ignored): 8 + 12 + 10 shipping",
+   "pass": true,
+   "ev": "{\"id\":\"MG-C293F51C\",\"access\":\"daacb9c8e7e0644d8ade37345a4ecd2a\",\"total\":30,\"approve\":\"http://localhost:8899/approve?id=PPCZ2RUU3HC0\"}"
+  },
+  {
+   "area": "store",
+   "name": "unpaid order: no files (402)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "store",
+   "name": "unpaid order: stock unchanged",
+   "pass": true,
+   "ev": "[[5,4],[5,4]]"
+  },
+  {
+   "area": "store",
+   "name": "cancelled order cannot be captured, no files",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "store",
+   "name": "cancelled order: stock unchanged",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "store",
+   "name": "stock taken once on payment, not again on repeat capture / admin check",
+   "pass": true,
+   "ev": "[[5,4],[4,4],[4,4]]"
+  },
+  {
+   "area": "store",
+   "name": "more printed copies than in stock are refused",
+   "pass": true,
+   "ev": "{\"error\":\"out_of_stock\",\"k\":\"hero\",\"kind\":\"postcard\",\"left\":4}"
+  },
+  {
+   "area": "store",
+   "name": "digital-only order needs no address",
+   "pass": true,
+   "ev": "{\"id\":\"MG-BD7D2D7F\",\"access\":\"3311ba4f3838619142b6db9e8284b904\",\"total\":12,\"approve\":\"http://localhost:8899/approve?id=PP0CTUKLQ754\"}"
+  },
+  {
+   "area": "accounts",
+   "name": "customer A signs up (UI)",
+   "pass": true,
+   "ev": "{\"user\":{\"id\":\"f52586bc-94b7-409f-9ce0-af6b4291e71d\",\"name\":\"QA Alia\",\"email\":\"qa-a-1797427265767@example.com\",\"photo\":null,\"phone\":\"\",\"addr\":{},\"via\":\"email\",\"role\":\"customer\",\"twofa\":false,\"twofa_me"
+  },
+  {
+   "area": "accounts",
+   "name": "A's paid order has its file",
+   "pass": true,
+   "ev": "jar=74"
+  },
+  {
+   "area": "accounts",
+   "name": "A's profile lists the order",
+   "pass": true,
+   "ev": "jar=__Host-mg=ca order=MG-E0B5B928 api={\"orders\":[{\"id\":\"MG-E0B5B928\",\"email\":\"qa-a-1797427265767@example.com\",\"name\":\"\",\"items\":[{\"k\":\"hero\",\"kind\":\"painting\",\"t\":\"Gaza Coast\",\"ta\":\"ساحل غزة\",\"cents"
+  },
+  {
+   "area": "accounts",
+   "name": "B cannot see A's orders",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "accounts",
+   "name": "B cannot download A's file without its secret",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "accounts",
+   "name": "a customer gets 404 on admin APIs",
+   "pass": true,
+   "ev": "5/5"
+  },
+  {
+   "area": "accounts",
+   "name": "sign out",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "accounts",
+   "name": "forgot password gives a local dev token",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "accounts",
+   "name": "reset the password (UI) and sign in with the new one",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "accounts",
+   "name": "old password refused",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "admin tabs open without errors (desk)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "edit a painting title and price (API)",
+   "pass": true,
+   "ev": "{\"ok\":true,\"id\":\"hill\"}"
+  },
+  {
+   "area": "admin",
+   "name": "the shop page shows the new title and price",
+   "pass": true,
+   "ev": " +Add In a room Hill & Boat QA€14Khan Younis"
+  },
+  {
+   "area": "admin",
+   "name": "story draft saved",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "public story unchanged before publishing",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "preview=1 shows nothing to a visitor",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "the admin's preview shows the draft",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "story published",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "admin",
+   "name": "public story shows it after publishing",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "analytics",
+   "name": "insights answer with funnel, entry and exit pages",
+   "pass": true,
+   "ev": "test,from,to,days,period,previous,visits,entry,exit,pages,funnel,byDay,top,buyers,map,split,enough,other_side"
+  },
+  {
+   "area": "admin",
+   "name": "overview counts parcels to ship",
+   "pass": true,
+   "ev": "toShip=3"
+  },
+  {
+   "area": "admin",
+   "name": "admin tabs open without errors (mob)",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/paintings: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/paintings: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/paintings: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/paintings: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/postcards: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/postcards: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/postcards: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/postcards: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/stickers: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/stickers: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/stickers: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/stickers: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/things-kept-in-bottles-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/things-kept-in-bottles-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/things-kept-in-bottles-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/things-kept-in-bottles-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/palestine-a-journey-through-time-and-space-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/palestine-a-journey-through-time-and-space-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/palestine-a-journey-through-time-and-space-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/palestine-a-journey-through-time-and-space-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/places-in-gaza-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/places-in-gaza-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/places-in-gaza-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /calendars/places-in-gaza-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/more-designs: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/more-designs: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/more-designs: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop/more-designs: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /farahs-story: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /farahs-story: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /farahs-story: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /farahs-story: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /shop: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /help: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /help: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /help: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /help: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "desk /track: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /track: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /track: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "desk /track: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/paintings: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/paintings: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/paintings: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/paintings: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/postcards: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/postcards: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/postcards: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/postcards: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/stickers: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/stickers: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/stickers: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/stickers: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/things-kept-in-bottles-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/things-kept-in-bottles-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/things-kept-in-bottles-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/things-kept-in-bottles-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/palestine-a-journey-through-time-and-space-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/palestine-a-journey-through-time-and-space-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/palestine-a-journey-through-time-and-space-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/palestine-a-journey-through-time-and-space-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/places-in-gaza-2027: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/places-in-gaza-2027: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/places-in-gaza-2027: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /calendars/places-in-gaza-2027: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/more-designs: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/more-designs: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/more-designs: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop/more-designs: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /farahs-story: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /farahs-story: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /farahs-story: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /farahs-story: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /shop: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /help: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /help: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /help: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /help: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  },
+  {
+   "area": "pages",
+   "name": "mob /track: no console errors",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /track: no failed requests",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /track: no broken images",
+   "pass": true,
+   "ev": ""
+  },
+  {
+   "area": "pages",
+   "name": "mob /track: no sideways scroll",
+   "pass": true,
+   "ev": "0px "
+  }
+ ],
+ "pages": {
+  "desk /": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-home.jpg"
+  },
+  "desk /shop/paintings": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-paintings.jpg"
+  },
+  "desk /shop/postcards": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-postcards.jpg"
+  },
+  "desk /shop/stickers": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-stickers.jpg"
+  },
+  "desk /calendars/things-kept-in-bottles-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-calendar.jpg"
+  },
+  "desk /calendars/palestine-a-journey-through-time-and-space-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-palestine.jpg"
+  },
+  "desk /calendars/places-in-gaza-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-gaza.jpg"
+  },
+  "desk /shop/more-designs": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-designs.jpg"
+  },
+  "desk /farahs-story": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-story.jpg"
+  },
+  "desk /shop": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-shop.jpg"
+  },
+  "desk /help": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-help.jpg"
+  },
+  "desk /track": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/desk-track.jpg"
+  },
+  "mob /": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-home.jpg"
+  },
+  "mob /shop/paintings": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-paintings.jpg"
+  },
+  "mob /shop/postcards": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-postcards.jpg"
+  },
+  "mob /shop/stickers": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-stickers.jpg"
+  },
+  "mob /calendars/things-kept-in-bottles-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-calendar.jpg"
+  },
+  "mob /calendars/palestine-a-journey-through-time-and-space-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-palestine.jpg"
+  },
+  "mob /calendars/places-in-gaza-2027": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-gaza.jpg"
+  },
+  "mob /shop/more-designs": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-designs.jpg"
+  },
+  "mob /farahs-story": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-story.jpg"
+  },
+  "mob /shop": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-shop.jpg"
+  },
+  "mob /help": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-help.jpg"
+  },
+  "mob /track": {
+   "overflow": 0,
+   "wide": [],
+   "broken": [],
+   "console": [],
+   "failed": [],
+   "shot": "docs/shop-v2/qa/mob-track.jpg"
+  },
+  "admin-desk #overview": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-desk-overview.jpg"
+  },
+  "admin-desk #orders": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-desk-orders.jpg"
+  },
+  "admin-desk #products": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-desk-products.jpg"
+  },
+  "admin-desk #story": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-desk-story.jpg"
+  },
+  "admin-desk #settings": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-desk-settings.jpg"
+  },
+  "admin-mob #overview": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-mob-overview.jpg"
+  },
+  "admin-mob #orders": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-mob-orders.jpg"
+  },
+  "admin-mob #products": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-mob-products.jpg"
+  },
+  "admin-mob #story": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-mob-story.jpg"
+  },
+  "admin-mob #settings": {
+   "console": [],
+   "failed": [],
+   "overflow": 0,
+   "shot": "docs/shop-v2/qa/admin-mob-settings.jpg"
+  }
+ }
+}

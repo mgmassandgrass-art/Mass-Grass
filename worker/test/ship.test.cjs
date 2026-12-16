@@ -48,9 +48,9 @@ const AE = { country: 'AE', name: 'Test Buyer', phone: '+971 50 123 4567', line1
   r = await api('PUT', '/api/admin/orders/ship', { id, status: 'lost' }); ok('an unknown parcel state is refused', r.s === 400);
   // the visitor's side
   const b = await chromium.launch(), c = await b.newContext(), p = await c.newPage(), errs = []; p.on('pageerror', (x) => errs.push(x.message));
-  await p.goto(B + '/shop/paintings#waves', { waitUntil: 'load' }); await p.waitForSelector('dialog#view[open]');
-  ok('the painting sheet offers the printed copy', (await p.locator('#vprint .pbtn').count()) === 1 && /30 × 40/.test(await p.textContent('#vprint')));
-  await p.click('#vprint .pbtn'); await p.keyboard.press('Escape');
+  await p.goto(B + '/shop/paintings#waves', { waitUntil: 'load' }); await p.waitForSelector('dialog.peek[open] .bb');
+  ok('the painting sheet offers the printed copy', (await p.locator('dialog.peek[open] .bb input[value=print]').count()) === 1 && /30 × 40/.test(await p.textContent('dialog.peek[open] .bb')));
+  await p.check('dialog.peek[open] .bb input[value=print]'); await p.click('dialog.peek[open] .bb-add'); await p.keyboard.press('Escape');
   await p.goto(B + '/checkout', { waitUntil: 'load' }); await p.waitForSelector('#f');
   ok('checkout asks for the shipping address', (await p.locator('#sc').count()) === 1);
   await p.click('[data-q="0"][data-d="1"]');

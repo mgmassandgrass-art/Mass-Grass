@@ -104,7 +104,7 @@
     const mk = o.mock !== false && hasMock(kind, id, p), on = s.on && MG.bag.has(kind, id);
     const addAttrs = kind === 'calendar' ? `data-add="calendar" data-cal="${esc(id)}"` : `data-add="${kind}" data-id="${esc(id)}"`;
     const add = !s.on || o.add === false || (p && p.extra && p.extra.digital === false) ? ''
-      : `<button type="button" class="mxc-add add" ${addAttrs} aria-pressed="${on}" aria-label="${esc((on ? t('In your bag', 'في السلة') : t('Add to bag', 'أضيفوها إلى السلة')) + ': ' + name)}"><i aria-hidden="true">${on ? '✓' : '+'}</i><em aria-hidden="true">${on ? t('In bag', 'في السلة') : t('Add', 'أضيفوا')}</em></button>`;
+      : `<button type="button" class="mxc-add add" ${addAttrs} aria-pressed="${on}" aria-label="${esc((on ? t('In your bag', 'في السلة') : t('Add to bag', 'أضيفوها إلى السلة')) + ': ' + name)}"><i aria-hidden="true">${on ? '✓' : '+'}</i><em aria-hidden="true">${on ? t('In bag', 'في السلة') : MG.isFree(kind, id) ? t('Free download', 'حمّلوها مجانًا') : t('Add', 'أضيفوا')}</em></button>`;
     const shape = kind === 'sticker' && p && p.extra && p.extra.shape ? ' sh-' + esc(p.extra.shape) : '';
     return `<li class="mxc k-${kind}${shape}${o.cls ? ' ' + o.cls : ''}" data-kind="${kind}" data-id="${esc(id)}">
       <div class="mxc-im"><a class="mxc-pic" href="${esc(href)}"${pk} tabindex="-1" aria-hidden="true">${imgTag(im, o.alt || name, 'art', o.eager)}</a>${mk ? `<div class="mxc-mk" aria-hidden="true"></div>` : ''}${o.badge ? `<span class="mxc-bd">${esc(o.badge)}</span>` : ''}${add}
@@ -129,7 +129,7 @@
   MG.page((why) => { if (why !== 'bag' && why !== 'user') return;
     $$('.mxc-add').forEach((b) => { const c = b.closest('.mxc'), on = MG.bag.has(c.dataset.kind, c.dataset.id), name = c.querySelector('h3').textContent;
       b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? t('In your bag', 'في السلة') : t('Add to bag', 'أضيفوها إلى السلة')) + ': ' + name);
-      b.querySelector('i').textContent = on ? '✓' : '+'; b.querySelector('em').textContent = on ? t('In bag', 'في السلة') : t('Add', 'أضيفوا'); }); });
+      b.querySelector('i').textContent = on ? '✓' : '+'; b.querySelector('em').textContent = on ? t('In bag', 'في السلة') : MG.isFree(c.dataset.kind, c.dataset.id) ? t('Free download', 'حمّلوها مجانًا') : t('Add', 'أضيفوا'); }); });
   /* a list that is loading, empty or could not load */
   MG.state = (el, kind, msg) => { if (!el) return; el.innerHTML = `<li class="mx-state ${kind}" role="${kind === 'error' ? 'alert' : 'status'}">${kind === 'loading' ? '<span class="sp" aria-hidden="true"></span>' : ''}<p>${esc(msg || (kind === 'loading' ? t('Loading…', 'جارٍ التحميل…') : kind === 'error' ? t('This list could not load. Please try again.', 'تعذّر تحميل القائمة. حاولوا مرة أخرى.') : t('Nothing here yet.', 'لا شيء هنا بعد.')))}</p></li>`; };
 

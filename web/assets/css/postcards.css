@@ -253,3 +253,5 @@ main>section.stx>.wrap{padding-bottom:var(--sec)}
 .peek .pk-html .pcback{position:absolute;inset:0;container-type:inline-size}
 .peek .pk-html .pcback .fc.back.still{position:absolute;inset:0;transform:none;backface-visibility:visible;box-shadow:0 12px 22px -12px rgba(0,0,0,.35)}
 .peek .pk-write{min-height:var(--hit)}
+/* QA (Dec 2026): hold the cards' room until the script fills the grid, so the stamps below do not jump (CLS 0.25 measured) */
+.js #cards2:empty{min-height:100vh}

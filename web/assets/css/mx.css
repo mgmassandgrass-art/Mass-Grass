@@ -307,6 +307,7 @@ dialog.peek[open]{animation:mxFade .25s ease both}
 .peek .pk-z{position:absolute;z-index:2;bottom:8px;inset-inline-end:8px;display:grid;place-items:center;width:var(--hit);height:var(--hit);border:1px solid var(--tile-line);background:var(--glass);color:var(--ink);cursor:pointer}
 .peek .pk-z svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .peek .pk-z[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.peek .pk-z[hidden]{display:none}
 @media(hover:hover) and (pointer:fine){.peek :is(.pk-ar,.pk-z):hover{border-color:var(--ink)}}
 .peek .pk-th{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:3px}
 .peek .pk-th button{flex:none;width:76px;height:76px;padding:0;border:1px solid var(--tile-line);border-radius:0;background:var(--tile);cursor:pointer;overflow:hidden}
