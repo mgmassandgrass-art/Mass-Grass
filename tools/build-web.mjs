@@ -2,7 +2,7 @@
 // Builds the site's pages: web/_src/pages/<name>.html (a JSON comment on the first line, then the page's <main>)
 // set into web/_src/layout.html → web/<name>.html. No inline scripts or styles blocks: pages name their css/js files.
 //   node tools/build-web.mjs
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,8 +58,11 @@ for (const f of readdirSync(join(web, '_src/pages')).filter((x) => x.endsWith('.
   if (!m) throw new Error(`${f}: the first line must be <!--{"title":…}-->`);
   const meta = JSON.parse(m[1]), main = src.slice(m[0].length).trim();
   if (/<script\b(?![^>]*\bsrc=)/i.test(main) || /<style\b/i.test(main)) throw new Error(`${f}: no inline <script> or <style>; put it in assets/`);
-  const css = ((meta.css || [])).concat(['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
-  const js = (meta.js || []).map((c) => `\n<script src="assets/js/${c}.js?v=${v}" defer></script>`).join('');
+  // shared parts other lanes add (the buy box, the funnel events): loaded on every page once their files exist
+  const has = (p) => existsSync(join(web, p));
+  const shCss = ['buybox'].filter((c) => has(`assets/css/${c}.css`)), shJs = ['buybox', 'ev'].filter((c) => has(`assets/js/${c}.js`));
+  const css = ((meta.css || [])).concat(shCss, ['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
+  const js = shJs.concat(meta.js || []).map((c) => `\n<script src="assets/js/${c}.js?v=${v}" defer></script>`).join('');
   // indexable pages carry their full, keyword-rich title in the meta; the others get the shop's name added
   const title = meta.seo ? meta.title : `${meta.title} · Mass & Grass`;
   if (!meta.noindex && !routes[f]) throw new Error(`${f}: an indexable page needs a path in web/routes.json`);
