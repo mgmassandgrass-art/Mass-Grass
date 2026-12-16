@@ -201,3 +201,11 @@ html[data-hand]:not(.ar-on) .cd-files small{font:500 13px var(--f);color:var(--s
   .co-ls .th,.co-ls li:nth-child(even) .th{width:80px;height:80px}
   .cd-l{border-inline-end:0;border-bottom:var(--frame) solid var(--ink)}
 }
+/* order done, phones (QA Dec 2026): one item per row, picture beside the words, notes in sentence case */
+@media(max-width:860px){
+  .cd-its{grid-template-columns:minmax(0,1fr);gap:16px}
+  .cd-its li{grid-template-columns:72px minmax(0,1fr);column-gap:16px;row-gap:2px;align-items:start}
+  .cd-its li>.cd-pr{grid-row:1/span 4;width:72px}
+  .cd-its li>:not(.cd-pr){grid-column:2}
+  .cd-its small,.cd-its li>:not(.cd-pr):not(.cd-nm){letter-spacing:0!important;text-transform:none!important;font-size:14px!important;line-height:1.4}
+}

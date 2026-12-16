@@ -225,7 +225,7 @@ window.MG_IMG = {
     "pmoonsleep": {"gallery":[{"src":"assets/pmoonsleep.webp","alt_en":"Moon Sleeper, sticker","alt_ar":"نائمة على القمر، ملصق","role":"art"}]}
   },
   "stamp": {
-    "stamp-gaza": {"gallery":[{"src":"assets/stamp-gaza-front.webp","alt_en":"Gaza stamp, decorative","alt_ar":"طابع غزة، للزينة","role":"front"},{"src":"assets/stamp-gaza-detail.webp","alt_en":"Gaza stamp, the perforated edge up close","alt_ar":"طابع غزة، الحافة المثقبة عن قرب","role":"detail"}]}
+    "gaza": {"gallery":[{"src":"assets/stamp-gaza-front.webp","alt_en":"Gaza stamp, decorative","alt_ar":"طابع غزة، للزينة","role":"front"},{"src":"assets/stamp-gaza-detail.webp","alt_en":"Gaza stamp, the perforated edge up close","alt_ar":"طابع غزة، الحافة المثقبة عن قرب","role":"detail"}]}
   }
 };
 (function () {

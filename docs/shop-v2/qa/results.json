@@ -1,5 +1,5 @@
 {
- "when": "2026-12-16T13:21:36.381Z",
+ "when": "2026-12-16T13:31:04.280Z",
  "site": "http://localhost:8787",
  "results": [
   {
@@ -258,7 +258,7 @@
    "area": "store",
    "name": "server prices every line (browser prices ignored): 8 + 12 + 10 shipping",
    "pass": true,
-   "ev": "{\"id\":\"MG-C293F51C\",\"access\":\"daacb9c8e7e0644d8ade37345a4ecd2a\",\"total\":30,\"approve\":\"http://localhost:8899/approve?id=PPCZ2RUU3HC0\"}"
+   "ev": "{\"id\":\"MG-4BC05DEB\",\"access\":\"9346f5e97760f5c60ade189afb8a3a45\",\"total\":30,\"approve\":\"http://localhost:8899/approve?id=PPENQ2S3NGC6\"}"
   },
   {
    "area": "store",
@@ -300,13 +300,13 @@
    "area": "store",
    "name": "digital-only order needs no address",
    "pass": true,
-   "ev": "{\"id\":\"MG-BD7D2D7F\",\"access\":\"3311ba4f3838619142b6db9e8284b904\",\"total\":12,\"approve\":\"http://localhost:8899/approve?id=PP0CTUKLQ754\"}"
+   "ev": "{\"id\":\"MG-815287FA\",\"access\":\"adba23bd421065dc545f416bea7839bc\",\"total\":12,\"approve\":\"http://localhost:8899/approve?id=PP9N2WBX1SBN\"}"
   },
   {
    "area": "accounts",
    "name": "customer A signs up (UI)",
    "pass": true,
-   "ev": "{\"user\":{\"id\":\"f52586bc-94b7-409f-9ce0-af6b4291e71d\",\"name\":\"QA Alia\",\"email\":\"qa-a-1797427265767@example.com\",\"photo\":null,\"phone\":\"\",\"addr\":{},\"via\":\"email\",\"role\":\"customer\",\"twofa\":false,\"twofa_me"
+   "ev": "{\"user\":{\"id\":\"16bb72cf-6244-4db4-833b-2ea407a24931\",\"name\":\"QA Alia\",\"email\":\"qa-a-1797427833634@example.com\",\"photo\":null,\"phone\":\"\",\"addr\":{},\"via\":\"email\",\"role\":\"customer\",\"twofa\":false,\"twofa_me"
   },
   {
    "area": "accounts",
@@ -318,7 +318,7 @@
    "area": "accounts",
    "name": "A's profile lists the order",
    "pass": true,
-   "ev": "jar=__Host-mg=ca order=MG-E0B5B928 api={\"orders\":[{\"id\":\"MG-E0B5B928\",\"email\":\"qa-a-1797427265767@example.com\",\"name\":\"\",\"items\":[{\"k\":\"hero\",\"kind\":\"painting\",\"t\":\"Gaza Coast\",\"ta\":\"ساحل غزة\",\"cents"
+   "ev": "jar=__Host-mg=8c order=MG-162DACCC api={\"orders\":[{\"id\":\"MG-162DACCC\",\"email\":\"qa-a-1797427833634@example.com\",\"name\":\"\",\"items\":[{\"k\":\"hero\",\"kind\":\"painting\",\"t\":\"Gaza Coast\",\"ta\":\"ساحل غزة\",\"cents"
   },
   {
    "area": "accounts",

@@ -249,6 +249,7 @@
     $$(RV).forEach((el) => { if (el._rv) return; el._rv = 1;
       const r = el.getBoundingClientRect(), inView = r.top < innerHeight && r.bottom > 0;
       if (booted && inView) return; /* redrawn in place (the bag changed): it is already there */
+      if (inView && el.matches('.mxg>li')) return; /* products already on screen show at once (the first row is the page's main picture) */
       const sib = el.parentNode ? [...el.parentNode.children].indexOf(el) : 0; el.style.setProperty('--rvd', Math.min(sib, 7) * 70 + 'ms'); el.classList.add('rv'); io.observe(el); });
     booted = true;
   }

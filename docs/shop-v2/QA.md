@@ -117,3 +117,18 @@ LCP on the paintings/postcards pages is now a grid tile picture (`img.art`) that
    `mob-order-done.jpg`).
 5. **Low, paintings**: CLS 0.024 on desktop (the footer moves as the grid fills); this is within the "good" range.
 6. **Test tooling**: `security.test.mjs` assumes PayPal is off; documented above, not changed.
+
+## Follow-up by the lead (16 Dec 2026, after lane E)
+
+| # | item | new result | evidence |
+|---|---|---|---|
+| 40 | performance (LCP) | PASS | products already on screen skip the scroll reveal; empty grids keep the footer below the fold. Static server, no throttling, median of 2: paintings LCP 132 ms desktop / 120 ms phone (was 1160 / 972), postcards 192 / 164 (was 1172 / 972), CLS ≤ 0.001 (`tools/qa/perf.cjs`) |
+| 26, 31, 32 | product editor UI: print, stock, digital, stamps per card, stamp price/stock/attachable/cards, gallery | PASS (UI opened and filled, no page errors) | Playwright against the local Worker as admin, postcard `hero` and stamp `gaza` sheets; two fixes: stamp thumbnail path in the admin (`pimg`), the sticker-cut field now only on stickers |
+| — | buy box: chosen radio invisible on the dark row | FIXED | custom radio in `buybox.css`; stamp choice now shows the stamp's picture |
+| — | order done page on phones: two cramped columns, stamp line in spaced capitals | FIXED | one item per row, picture beside the words (`checkout.css`), `mob-order-done.jpg` |
+| — | seeded stamp alt text said "by Farah Al-Helou" while its picture is a Canva sample | FIXED | 0017 seed alt text neutral; the stamp stays unpriced, not for sale |
+| 6b, 29 (bulk UI), 30 | sticker-on-object, bulk upload screen, image library | NOT VERIFIED | not driven by any test |
+| — | the chosen stamp drawn on the postcard back | OPEN (low) | the back shows an empty stamp box |
+
+Reruns after these fixes, each on a fresh local database: `npm test` all 7 suites pass; `e2e.test.cjs` all passed;
+`stamp.test.cjs` all passed; `tools/qa/flows.cjs` 168 passed, 0 failed.
