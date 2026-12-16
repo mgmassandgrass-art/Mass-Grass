@@ -701,3 +701,17 @@ main>section.older>.wrap{padding-bottom:var(--sec)}
 @media(max-width:900px){.cd-block{padding-top:96px}}
 .ps26 .psb[aria-pressed=true]{background:var(--pc)}
 main>section.cspec:last-child>.wrap{padding-bottom:var(--sec)}
+
+/* Shop v2 (Dec 2026): the calendars on white. No colour blocks: the pages and photographs carry their own colours,
+   a light rule frames each picture, the chosen month is marked by the ink frame */
+main,main.ps26,main.gz27{--pc:#fff}
+main .cd-block{background:var(--tile);border:1px solid var(--tile-line)}
+.bts-blk{background:var(--tile);border:var(--frame) solid var(--ink)}
+.btb:hover,.ps26 .psb:hover{background:#F6F6F4}
+.btb[aria-pressed=true],.ps26 .psb[aria-pressed=true]{background:var(--tile);box-shadow:inset 0 0 0 var(--frame) var(--ink)}
+.cfl-pages li,.cfl-pages .cfl-cover,.gz27 .cfl-pages .cfl-cover{background:var(--tile);border:1px solid var(--tile-line)}
+.gzqr .qr-im{background:var(--tile);border:var(--frame) solid var(--ink)}
+main .ol-ac .mx-card .pic,main .ol-ac .mx-card[href*=palestine] .pic,.ol-ac .mx-card[href*=gaza] .pic{--c:var(--tile);border:1px solid var(--tile-line)}
+.cfull,.cf-film{background:#fff}
+@media(max-width:900px){.cf-bar{background:#fff}}
+@media(max-width:900px){main .cd-block{border-inline:0}.cd-stamp{width:72px;height:72px;top:16px}}

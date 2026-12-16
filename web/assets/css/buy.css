@@ -146,3 +146,8 @@ main>section.pgx-buy+section.cspec{margin-top:0}
 }
 .by-main img.ph{width:100%;height:auto;max-height:100%;background:#fff;box-shadow:0 1px 2px rgba(29,30,33,.14),0 22px 36px -16px rgba(29,30,33,.4)}
 main>section.pgx-buy>.wrap{padding-bottom:0}
+/* Shop v2 (Dec 2026): the order page on white, the gallery framed by a light rule */
+main .by-main{background:var(--tile);border:1px solid var(--tile-line)}
+.by-th button{background:var(--tile);box-shadow:inset 0 0 0 1px var(--tile-line)}
+.by-th button:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.by-th button[aria-pressed=true]{box-shadow:inset 0 0 0 var(--frame) var(--ink)}
