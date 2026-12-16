@@ -103,10 +103,13 @@ function render(){const box=$('pf');const a=(me&&me.addr)||{};
   if($('tfOff'))$('tfOff').onsubmit=async e=>{e.preventDefault();const r=await U.api('POST','/api/me/2fa/email/disable',{password:$('tfPw').value});if(!r.ok)return tsay(err(r));
     me.twofa=false;me.twofa_method=null;U.set(me);render();S.toast(T('Two-step sign-in is off.','أُوقف التحقق بخطوتين.'))};
   $('out').onclick=async()=>{await U.out();location.href='index.html'};
-  $('del').onclick=()=>{$('delD').showModal()}}
+  $('del').onclick=()=>{const d=$('delD');let f=$('delPw');
+    // an account with a password confirms it before it is deleted (the server asks for it too)
+    if(me&&me.password&&!f){const l=document.createElement('label');l.className='f';l.innerHTML=`<span>${esc(T('Your password','كلمة المرور'))}</span><input type="password" id="delPw" autocomplete="current-password" required>`;d.querySelector('.acts').before(l);f=$('delPw')}
+    if(f){f.value='';f.closest('label').hidden=!(me&&me.password)}d.showModal();if(f&&me&&me.password)f.focus()}}
 async function loadSessions(){const r=await U.api('GET','/api/me/sessions');sessions=r.ok?r.data.sessions:[];render()}
 $('delNo').onclick=()=>$('delD').close();
-$('delYes').onclick=async()=>{const r=await U.api('DELETE','/api/me');if(r.ok){U.set(null);location.href='index.html'}else{$('delD').close();S.toast(err(r))}};
+$('delYes').onclick=async()=>{const pw=$('delPw');if(me&&me.password&&pw&&!pw.value){pw.focus();return}const r=await U.api('DELETE','/api/me',me&&me.password&&pw?{password:pw.value}:undefined);if(r.ok){U.set(null);location.href='index.html'}else{$('delD').close();S.toast(err(r))}};
 U.api('GET','/api/me').then(async r=>{if(r.offline){offline=true;me=null;render();return}
   me=r.data&&r.data.user;U.set(me||null);if(!me){location.replace('account.html?next=profile.html');return}
   render();

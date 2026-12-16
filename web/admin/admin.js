@@ -66,17 +66,26 @@
   /* =====================================================================
      1 · Overview
      ===================================================================== */
-  let ovDays = 30;
+  /* the range the overview reads: the last 7 / 30 / 90 days, or two dates; the real figures, or the test ones (kept apart) */
+  let ovR = { days: 30 }, ovTest = false;
+  const ovQ = () => (ovR.from ? `from=${ovR.from}&to=${ovR.to}` : `days=${ovR.days}`) + (ovTest ? '&test=1' : '');
+  const STEP = { view: ['زيارة', 'Visits'], product: ['فتحوا قطعة', 'Opened a piece'], bag: ['وضعوا في السلة', 'Put in the bag'], checkout: ['فتحوا صفحة الدفع', 'Opened checkout'], pay: ['ذهبوا للدفع', 'Went to pay'], paid: ['دفعوا', 'Paid'] };
+  const enough = (msg) => `<div class="empty thin">${msg}</div>`;
   async function overview() {
+    const ymd = (d) => d.toISOString().slice(0, 10), today = ymd(new Date());
     head(t('نظرة عامة', 'Overview'), new Date().toLocaleDateString(AR ? 'ar-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-      `<div class="seg" id="ovd">${[7, 30, 90, 365].map((d) => `<button type="button" data-d="${d}" aria-pressed="${d === ovDays}">${d === 365 ? t('سنة', 'Year') : d + ' ' + t('يومًا', 'days')}</button>`).join('')}</div>`);
+      `<div class="seg" id="ovd">${[7, 30, 90].map((d) => `<button type="button" data-d="${d}" aria-pressed="${!ovR.from && d === ovR.days}">${d} ${t('يومًا', 'days')}</button>`).join('')}<button type="button" data-d="custom" aria-pressed="${!!ovR.from}">${t('فترة أخرى', 'Custom')}</button></div>
+      <button type="button" class="btn sm${ovTest ? ' on' : ''}" id="ovTest" aria-pressed="${ovTest}">${ovTest ? t('عودوا إلى الأرقام الحقيقية', 'Back to the real figures') : t('بيانات التجربة', 'Test data')}</button>`);
     loading();
-    const [r, me] = await Promise.all([api('GET', '/api/admin/overview?days=' + ovDays), api('GET', '/api/me')]); if (!r.ok) return (view.innerHTML = `<div class="empty">${why(r)}</div>`);
-    const o = r.data; o.twofa = !!(me.data.user && me.data.user.twofa); badge('messages', o.unread); badge('requests', o.newRequests || 0); badge('security', o.alerts); badge('orders', o.toShip || 0);
-    const delta = (now, prev, money) => { if (!prev && !now) return `<span class="d">${t('لا مبيعات بعد', 'No sales yet')}</span>`; if (!prev) return `<span class="d up">${t('أول مبيعات في هذه الفترة', 'First sales in this period')}</span>`; const p = Math.round(((now - prev) / prev) * 100); return `<span class="d ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '+' : ''}${p}% ${t('عن الفترة السابقة', 'on the period before')} (${money ? eur(prev) : num(prev)})</span>`; };
+    const [r, me, ov] = await Promise.all([api('GET', '/api/admin/insights?' + ovQ()), api('GET', '/api/me'), api('GET', '/api/admin/overview?days=30')]);
+    if (!r.ok) return (view.innerHTML = `<div class="empty">${why(r)}</div>`);
+    const I = r.data, o = ov.ok ? ov.data : { noFile: [], recent: [], totals: {}, buyers: [] }; o.twofa = !!(me.data.user && me.data.user.twofa);
+    badge('messages', o.unread); badge('requests', o.newRequests || 0); badge('security', o.alerts); badge('orders', o.toShip || 0);
     const todo = [
       [o.payments === 'live', t('الدفع', 'Payments'), o.payments === 'live' ? t('PayPal يعمل بأموال حقيقية.', 'PayPal is live.') : o.payments === 'sandbox' ? t('PayPal في وضع التجربة (Sandbox). ضعوا مفاتيح Live عند الإطلاق.', 'PayPal is in sandbox. Put the live keys in before launch.') : t('لم تُضف مفاتيح PayPal بعد، فالطلبات تُسجَّل دون دفع.', 'No PayPal keys yet: orders are recorded but cannot be paid.')],
       ...(o.toShip ? [[false, t('طرود للشحن', 'Parcels to send'), `${num(o.toShip)} ${t('طلب مدفوع ينتظر الطباعة والشحن.', 'paid orders wait to be printed and shipped.')}`, '#orders']] : []),
+      ...(o.flagged ? [[false, t('طلبات تحتاج استردادًا', 'Orders to refund'), `${num(o.flagged)} ${t('طلب مدفوع لم يكفه المخزون: استردّوا المبلغ أو أكملوه يدويًا.', 'paid orders the stock could not fill: refund them or fill them by hand.')}`, '#orders']] : []),
+      ...((o.lowStock || []).length ? [[false, t('مخزون قليل', 'Low stock'), o.lowStock.slice(0, 6).map((x) => `${esc(AR ? x.title_ar || x.title_en : x.title_en || x.id)} (${+x.stock ? num(x.stock) + ' ' + t('متبقٍّ', 'left') : t('نفد', 'sold out')})`).join(t('، ', ', ')) + (o.lowStock.length > 6 ? ` +${o.lowStock.length - 6}` : ''), '#products']] : []),
       [!o.noFile.length && o.calendarFile, t('ملفات البيع', 'Files to deliver'), !o.noFile.length && o.calendarFile ? t('كل قطعة معروضة لها ملف.', 'Every piece on sale has a file.') : `${o.noFile.length + (o.calendarFile ? 0 : 1)} ${t('قطعة معروضة بلا ملف يُسلَّم للمشتري.', 'pieces on sale have no file for the buyer.')}`, '#products'],
       [!!o.bookFile, t('الكتاب', 'The book'), o.bookFile ? t('ملف الكتاب مرفوع.', 'The book’s PDF is uploaded.') : t('ارفعوا ملف الكتاب من المنتجات ثم «الكتاب».', 'Upload the book’s PDF in Products, then Book.'), '#products'],
       ...(o.newRequests ? [[false, t('طلبات تصميم', 'Design requests'), `${num(o.newRequests)} ${t('طلب جديد ينتظر الرد.', 'new requests wait for an answer.')}`, '#requests']] : []),
@@ -85,82 +94,96 @@
       [!o.soon, t('الموقع', 'The site'), o.soon ? t('صفحة «قريبًا» ظاهرة للزوار. أنتم فقط ترون الموقع.', 'Visitors see the coming-soon page. Only you see the site.') : t('الموقع مفتوح للزوار.', 'The site is open to visitors.')],
       [o.google, t('الدخول بحساب Google', 'Google sign-in'), o.google ? t('يعمل.', 'Working.') : t('غير مفعّل (اختياري).', 'Not set up (optional).')],
     ];
-    /* the dashboard (owner, 25 Nov 2026, after the two references): figure cards in the calendar's soft tints, the sales line with
-       a reading under the pointer, best sellers and recent orders with their pictures, top buyers, digital against printed, and
-       where the parcels go; then the before-launch list and the shop's numbers */
     const pct = (now, prev) => (!prev ? (now ? null : 0) : Math.round(((now - prev) / prev) * 100));
     const chip = (now, prev) => { const v = pct(now, prev); return v === null ? `<span class="chip up">${t('جديد', 'New')}</span>` : `<span class="chip ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '▲' : v < 0 ? '▼' : '•'} ${Math.abs(v)}%</span>`; };
-    const V = o.visits || { period: 0, views: 0, previous: 0, countries: [], pages: [], sources: [], devices: [] };
+    const V = I.visits, P = I.period, Pv = I.previous;
     const conv = (a, b) => (b ? (Math.round((a / b) * 1000) / 10).toLocaleString('en') + '%' : '—');
-    const avg = o.period.orders ? o.period.revenue / o.period.orders : 0, pavg = o.previous.orders ? o.previous.revenue / o.previous.orders : 0;
+    const avg = P.orders ? P.revenue / P.orders : 0, pavg = Pv.orders ? Pv.revenue / Pv.orders : 0;
+    const range = I.from === I.to ? day(I.from) : `${day(I.from)} – ${day(I.to)}`;
     const cards = [
-      ['rose', t('المبيعات', 'Revenue'), eur(o.period.revenue), chip(o.period.revenue, o.previous.revenue), `${t('السابقة', 'Before')} ${eur(o.previous.revenue)}`, '#orders'],
-      ['sage', t('طلبات مدفوعة', 'Paid orders'), num(o.period.orders), chip(o.period.orders, o.previous.orders), `${t('الإجمالي', 'All time')} ${num(o.totals.orders)}`, '#orders'],
-      ['sand', t('متوسط الطلب', 'Average order'), eur(avg), chip(avg, pavg), `${t('السابقة', 'Before')} ${eur(pavg)}`, '#orders'],
-      ['blue', t('الزيارات', 'Visits'), num(V.period), chip(V.period, V.previous), `${num(V.views)} ${t('صفحة شوهدت', 'pages seen')}`, '#overview'],
-      ['lilac', t('نسبة الشراء', 'Conversion'), conv(o.period.orders, V.period), chip(V.period ? o.period.orders / V.period : 0, V.previous ? o.previous.orders / V.previous : 0), t('طلبات مدفوعة من كل 100 زيارة', 'paid orders per 100 visits'), '#overview'],
-      ['sand2', t('عملاء جدد', 'New customers'), num(o.newUsers), '', `${t('الكل', 'In all')} ${num(o.users)}`, '#customers'],
+      ['rose', t('المبيعات', 'Revenue'), eur(P.revenue), chip(P.revenue, Pv.revenue), `${t('الفترة السابقة', 'Period before')} ${eur(Pv.revenue)}`, '#orders'],
+      ['sage', t('طلبات مدفوعة', 'Paid orders'), num(P.orders), chip(P.orders, Pv.orders), `${num(P.started)} ${t('طلب بدأ', 'started')}${P.free ? `, ${num(P.free)} ${t('تنزيل مجاني', 'free')}` : ''}`, '#orders'],
+      ['sand', t('متوسط الطلب', 'Average order'), eur(avg), chip(avg, pavg), `${t('الفترة السابقة', 'Period before')} ${eur(pavg)}`, '#orders'],
+      ['blue', t('الزيارات', 'Visits'), num(V.n), chip(V.n, Pv.visits), `${num(V.views)} ${t('صفحة شوهدت', 'pages seen')}`, '#overview'],
+      ['lilac', t('نسبة الشراء', 'Conversion'), V.n >= 10 ? conv(P.orders, V.n) : '—', V.n >= 10 ? chip(V.n ? P.orders / V.n : 0, Pv.visits ? Pv.orders / Pv.visits : 0) : '', V.n >= 10 ? t('طلبات مدفوعة من كل 100 زيارة', 'paid orders per 100 visits') : t('تحتاج 10 زيارات على الأقل', 'Needs at least 10 visits'), '#overview'],
     ];
-    /* the sales line: revenue (rose, filled) and orders (ink, thin), on one scale each */
-    const D = o.byDay, n = D.length, maxR = Math.max(1, ...D.map((d) => d.revenue)), maxO = Math.max(1, ...D.map((d) => d.orders)), X = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
+    const D = I.byDay, n = D.length, maxR = Math.max(1, ...D.map((d) => d.revenue)), maxO = Math.max(1, ...D.map((d) => d.orders)), X = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
     const line = (f, mx) => D.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)},${(96 - (f(d) / mx) * 86).toFixed(2)}`).join(' ');
     const rev = line((d) => d.revenue, maxR), ord = line((d) => d.orders, maxO), maxV = Math.max(1, ...D.map((d) => d.visits || 0)), vis = line((d) => d.visits || 0, maxV);
     const thumb = (kind, id) => kind === 'calendar' ? `../assets/${id === 'palestine-2027' ? 't-ps-00' : id === 'gaza-2027' ? 't-gz-00' : 't-v2-00'}.webp` : kind === 'book' ? '../assets/book/pg-01.webp' : `../assets/t-${id}.webp`;
     const pic = (kind, id) => `<span class="pic"><img src="${esc(thumb(kind, id))}" alt="" loading="lazy"></span>`;
-    const sp = o.split || { digital: { n: 0, revenue: 0 }, printed: { n: 0, revenue: 0 } }, spT = sp.digital.n + sp.printed.n, spD = spT ? sp.digital.n / spT : 0;
+    const sp = I.split, spT = sp.digital.n + sp.printed.n, spD = spT ? sp.digital.n / spT : 0;
     const ring = `<svg viewBox="0 0 42 42" class="ring" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--ring-b)" stroke-width="5"/>${spT ? `<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--kraft)" stroke-width="5" stroke-dasharray="${(spD * 100).toFixed(1)} ${(100 - spD * 100).toFixed(1)}" stroke-dashoffset="25"/>` : ''}<text x="21" y="23" text-anchor="middle">${spT ? Math.round(spD * 100) + '%' : '—'}</text></svg>`;
-    const F = o.funnel || { visits: 0, calendar: 0, checkout: 0, started: 0, paid: 0 };
-    const funnel = [[t('زيارات', 'Visits'), F.visits], [t('فتحوا صفحة الدفع', 'Opened checkout'), F.checkout], [t('بدأوا طلبًا', 'Started an order'), F.started], [t('دفعوا', 'Paid'), F.paid]];
-    const fMax = Math.max(1, ...funnel.map((x) => x[1])), devT = V.devices.reduce((a, x) => a + x.n, 0);
+    const F = I.funnel, f0 = F[0].n, fMax = Math.max(1, ...F.map((x) => x.n)), devT = V.devices.reduce((a, x) => a + x.n, 0);
+    const bars = (L, key, label) => `<ul class="cbars">${L.map((x) => `<li><span>${esc(label(x))}</span><span class="bar"><i style="width:${Math.round((x.n / L[0].n) * 100)}%"></i></span><b class="num">${num(x.n)}</b></li>`).join('')}</ul>`;
+    const pagesBox = (L, none) => (L.length ? bars(L, 'page', (x) => pageName(x.page)) : enough(none));
+    const act = D.filter((d) => d.visits || d.views || d.orders).slice().reverse();
     view.innerHTML = `
-      <p class="hello">${t('أهلًا بكم في دفتر المتجر', 'Welcome back to the shop’s book')}<span>${t('هذا ما جرى في آخر', 'Here is what happened in the last')} ${o.days} ${t('يومًا', 'days')}</span></p>
+      ${I.test ? `<p class="testbar" role="status"><b>${t('بيانات التجربة', 'Test data')}</b> ${t('زيارات وطلبات من نسخة محلية أو من سكربتات الاختبار. لا تُضاف أبدًا إلى الأرقام الحقيقية.', 'Visits and orders from a local copy or the test scripts. They are never added to the real figures.')}</p>`
+        : I.other_side.orders || I.other_side.visits ? `<p class="note side">${t('في هذه الفترة أيضًا', 'Also in this period:')} ${num(I.other_side.orders)} ${t('طلب تجريبي و', 'test orders and')} ${num(I.other_side.visits)} ${t('زيارة تجريبية، معروضة على حدة.', 'test visits, shown apart.')}</p>` : ''}
+      <p class="hello">${range}<span>${num(I.days)} ${t('يومًا', 'days')}</span></p>
+      <div class="custom" id="ovC"${ovR.from || ovR.custom ? '' : ' hidden'}><label>${t('من', 'From')} <input type="date" id="ovF" value="${esc(ovR.from || I.from)}" max="${today}"></label><label>${t('إلى', 'To')} <input type="date" id="ovT" value="${esc(ovR.to || I.to)}" max="${today}"></label><button type="button" class="btn sm go" id="ovGo">${t('اعرضوا', 'Show')}</button></div>
       <section class="kcards" aria-label="${t('الأرقام', 'Figures')}">${cards.map(([c, k, v, ch, d, href]) => `<a class="kc ${c}" href="${href}"><span class="k">${k}</span><span class="v num">${v}</span><span class="f">${ch}<small>${d}</small></span></a>`).join('')}</section>
       <div class="dgrid">
-        <section class="leaf span2"><div class="hd"><h2>${t('المبيعات', 'Sales')}</h2><span class="lg"><i class="r"></i>${t('الإيراد', 'Revenue')}<i class="o"></i>${t('الطلبات', 'Orders')}<i class="v"></i>${t('الزيارات', 'Visits')}</span></div>
-          <div class="sline" id="sline"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <section class="leaf span2"><div class="hd"><h2>${t('المبيعات والزيارات', 'Sales and visits')}</h2>${I.enough.chart ? `<span class="lg"><i class="r"></i>${t('الإيراد', 'Revenue')}<i class="o"></i>${t('الطلبات', 'Orders')}<i class="v"></i>${t('الزيارات', 'Visits')}</span>` : ''}</div>
+          ${I.enough.chart ? `<div class="sline" id="sline"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             ${[0, 1, 2, 3].map((g) => `<line class="g" x1="0" x2="100" y1="${10 + g * 28.7}" y2="${10 + g * 28.7}"/>`).join('')}
             <path class="ra" d="${rev} L100,100 L0,100 Z"/><path class="rl" d="${rev}"/><path class="vl" d="${vis}"/><path class="ol" d="${ord}"/><line class="cur" id="scur" x1="0" x2="0" y1="0" y2="100"/></svg>
             <div class="tip" id="stip" hidden></div>
-            <div class="ax"><span class="num">${D[0].date}</span><span class="num">${D[Math.floor((n - 1) / 2)].date}</span><span class="num">${D[n - 1].date}</span></div></div></section>
+            <div class="ax"><span class="num">${D[0].date}</span><span class="num">${D[Math.floor((n - 1) / 2)].date}</span><span class="num">${D[n - 1].date}</span></div></div>`
+            : enough(t('لا تكفي البيانات لرسم الخط بعد: يلزم يومان على الأقل فيهما زيارات أو مبيعات.', 'Not enough data to draw the line yet: it needs at least two days with visits or sales.'))}</section>
         <section class="leaf"><div class="hd"><h2>${t('رقمي أم مطبوع', 'Digital or printed')}</h2></div>
-          <div class="split">${ring}<ul><li><i class="dg"></i><span>${t('رقمي PDF', 'Digital PDF')}</span><b class="num">${num(sp.digital.n)}</b><small>${eur(sp.digital.revenue)}</small></li><li><i class="pr"></i><span>${t('مطبوع ومشحون', 'Printed and shipped')}</span><b class="num">${num(sp.printed.n)}</b><small>${eur(sp.printed.revenue)}</small></li></ul></div></section>
+          ${spT ? `<div class="split">${ring}<ul><li><i class="dg"></i><span>${t('رقمي PDF', 'Digital PDF')}</span><b class="num">${num(sp.digital.n)}</b><small>${eur(sp.digital.revenue)}</small></li><li><i class="pr"></i><span>${t('مطبوع ومشحون', 'Printed and shipped')}</span><b class="num">${num(sp.printed.n)}</b><small>${eur(sp.printed.revenue)}</small></li></ul></div>` : enough(t('يظهر بعد أول طلب مدفوع في الفترة.', 'Shows after the first paid order in the period.'))}</section>
         <section class="leaf span3 wmap"><div class="hd"><h2>${t('من أين يشترون ويزورون', 'Where buyers and visitors are')}</h2>
           <div class="seg" id="mapSeg">${[['orders', 'المشترون', 'Buyers'], ['visits', 'الزوار', 'Visitors']].map(([k, a, e]) => `<button type="button" data-m="${k}" aria-pressed="${k === mapBy}">${t(a, e)}</button>`).join('')}</div></div>
           <div class="wm"><div class="wm-map" id="wmMap"><div class="wm-tip" id="wmTip" hidden></div></div><div class="wm-side"><div class="wm-sum" id="wmSum"></div><ul class="cbars" id="wmList"></ul>
-          <p class="wm-key"><span>${t('أقل', 'Fewer')}</span><i></i><i></i><i></i><i></i><i></i><span>${t('أكثر', 'More')}</span></p></div></div></section>
-        <section class="leaf"><div class="hd"><h2>${t('من الزيارة إلى الشراء', 'From a visit to a sale')}</h2></div>
-          <ol class="fun">${funnel.map(([k, v], i) => `<li><span>${k}</span><span class="bar"><i style="width:${Math.max(v ? 2 : 0, Math.round((v / fMax) * 100))}%"></i></span><b class="num">${num(v)}</b><small class="num">${i ? conv(v, funnel[0][1]) : ''}</small></li>`).join('')}</ol>
-          <p class="note">${t('الزيارة أول صفحة يفتحها الزائر. لا نحفظ عنوانًا ولا اسمًا، أرقامًا فقط.', 'A visit is the first page a visitor opens. Only counts are kept, no address or name.')}</p></section>
+          <p class="wm-key"><span>${t('أقل', 'Fewer')}</span><i></i><i></i><i></i><i></i><i></i><span>${t('أكثر', 'More')}</span></p>
+          <p class="note">${t('البلد فقط، لا مدينة ولا عنوان. البلدان التي زارها أقل من 3 زوار تُجمع معًا.', 'Country only, never a city or address. Countries with fewer than 3 visits are grouped together.')}</p></div></div></section>
+        <section class="leaf span2"><div class="hd"><h2>${t('من الزيارة إلى الشراء', 'From a visit to a sale')}</h2></div>
+          ${f0 ? `<ol class="fun">${F.map((x, i) => `<li><span>${t(...STEP[x.step])}</span><span class="bar"><i style="width:${Math.max(x.n ? 2 : 0, Math.round((x.n / fMax) * 100))}%"></i></span><b class="num">${num(x.n)}</b><small class="num">${i && f0 >= 10 ? conv(x.n, f0) : ''}</small></li>`).join('')}</ol>
+            ${f0 < 10 ? `<p class="note">${t('أقل من 10 زيارات: النسب لا تُقرأ بعد.', 'Fewer than 10 visits: the percentages mean nothing yet.')}</p>` : ''}` : enough(t('يظهر المسار بعد أول زيارة في الفترة.', 'The path shows after the first visit in the period.'))}</section>
         <section class="leaf"><div class="hd"><h2>${t('من أين يأتون', 'Where visits come from')}</h2></div>
-          ${V.sources.length ? `<ul class="cbars">${V.sources.map((x) => `<li><span>${esc(srcName(x.name))}</span><span class="bar"><i style="width:${Math.round((x.n / V.sources[0].n) * 100)}%"></i></span><b class="num">${num(x.n)}</b></li>`).join('')}</ul>` : `<div class="empty">${t('تظهر المصادر بعد أول زيارة.', 'Sources show after the first visit.')}</div>`}
+          ${V.sources.length ? bars(V.sources, 'name', (x) => srcName(x.name)) : enough(t('تظهر المصادر بعد أول زيارة.', 'Sources show after the first visit.'))}
           ${V.devices.length ? `<p class="devs">${V.devices.map((x) => `<span><b class="num">${conv(x.n, devT)}</b>${t(...({ mobile: ['هاتف', 'Phone'], desktop: ['حاسوب', 'Computer'], tablet: ['لوحي', 'Tablet'] }[x.name] || [x.name, x.name]))}</span>`).join('')}</p>` : ''}</section>
-        <section class="leaf"><div class="hd"><h2>${t('أكثر الصفحات زيارة', 'Most viewed pages')}</h2></div>
-          ${V.pages.length ? `<ul class="cbars">${V.pages.map((x) => `<li><span>${esc(pageName(x.path))}</span><span class="bar"><i style="width:${Math.round((x.views / V.pages[0].views) * 100)}%"></i></span><b class="num">${num(x.views)}</b></li>`).join('')}</ul>` : `<div class="empty">${t('تظهر الصفحات بعد أول زيارة.', 'Pages show after the first visit.')}</div>`}</section>
-        <section class="leaf span2"><div class="hd"><h2>${t('آخر الطلبات', 'Recent orders')}</h2><a class="btn sm" href="#orders">${t('كل الطلبات', 'View all')}</a></div>
-          ${o.recent.length ? `<div class="scroll"><table class="rows ro"><thead><tr><th>${t('القطعة', 'Piece')}</th><th>${t('العميل', 'Customer')}</th><th>${t('الطلب', 'Order')}</th><th>${t('التاريخ', 'Date')}</th><th>${t('الحالة', 'Status')}</th><th class="end">${t('المبلغ', 'Amount')}</th></tr></thead><tbody>${o.recent.map((x) => { const i0 = x.items[0] || {}; return `<tr data-open="${esc(x.id)}"><td><span class="pr-c">${pic(i0.kind, i0.k)}<span>${esc(AR ? i0.ta || i0.t : i0.t || '')}${x.items.length > 1 ? ` <small>+${x.items.length - 1}</small>` : ''}<small>${x.ship ? t('مطبوع', 'Printed') : t('رقمي', 'Digital')}</small></span></span></td><td>${esc(x.name || '')}<small dir="ltr">${esc(x.email)}</small></td><td class="num">${esc(x.id)}</td><td class="num">${day(x.date)}</td><td><span class="pill ${x.status === 'paid' && x.ship_status === 'sent' ? 'sent' : x.status}">${x.status === 'paid' && x.ship ? shipWord(x.ship_status) : t(...(STATUS[x.status] || [x.status, x.status]))}</span></td><td class="end num"><b>${price(x.total)}</b></td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty">${t('لا طلبات بعد. ستظهر هنا فور وصول أول طلب.', 'No orders yet. The first one will show here.')}</div>`}</section>
+        <section class="leaf"><div class="hd"><h2>${t('صفحات الدخول', 'Entry pages')}</h2></div>${pagesBox(I.entry, t('تظهر بعد أول زيارة.', 'Shows after the first visit.'))}</section>
+        <section class="leaf"><div class="hd"><h2>${t('صفحات الخروج', 'Exit pages')}</h2></div>${pagesBox(I.exit, t('تظهر بعد أن يغادر أول زائر.', 'Shows once a visitor has left.'))}</section>
+        <section class="leaf"><div class="hd"><h2>${t('أكثر الصفحات مشاهدة', 'Most viewed pages')}</h2></div>${pagesBox(I.pages, t('تظهر بعد أول زيارة.', 'Shows after the first visit.'))}</section>
         <section class="leaf"><div class="hd"><h2>${t('الأكثر مبيعًا', 'Best sellers')}</h2></div>
-          ${o.top.length ? `<ul class="bs">${o.top.slice(0, 5).map((x) => `<li>${pic(x.kind, x.id)}<span>${esc(AR ? x.title_ar || x.title : x.title || x.id)}<small>${kind(x.kind)}</small></span><b class="num">${num(x.n)}<small>${t('مبيع', 'sold')}</small></b></li>`).join('')}</ul>` : `<div class="empty">${t('تظهر القائمة بعد أول بيع.', 'This fills in after the first sale.')}</div>`}</section>
+          ${I.top.length ? `<ul class="bs">${I.top.slice(0, 6).map((x) => `<li>${pic(x.kind, x.id)}<span>${esc(AR ? x.title_ar || x.title : x.title || x.id)}<small>${kind(x.kind)}</small></span><b class="num">${num(x.n)}<small>${eur(x.revenue)}</small></b></li>`).join('')}</ul>` : enough(t('تظهر القائمة بعد أول بيع في الفترة.', 'This fills in after the first sale in the period.'))}</section>
         <section class="leaf"><div class="hd"><h2>${t('أكثر العملاء شراءً', 'Top customers')}</h2></div>
-          ${(o.buyers || []).length ? `<ul class="bs">${o.buyers.map((c) => `<li><span class="av">${esc(((c.name || c.email || '?').trim()[0] || '?').toUpperCase())}</span><span>${esc(c.name || c.email)}<small dir="ltr">${esc(c.email)}</small></span><b class="num">${eur(c.revenue)}<small>${num(c.n)} ${t('طلب', 'orders')}</small></b></li>`).join('')}</ul>` : `<div class="empty">${t('يظهر العملاء هنا بعد أول طلب مدفوع.', 'Buyers show here after the first paid order.')}</div>`}</section>
+          ${I.buyers.length ? `<ul class="bs">${I.buyers.map((c) => `<li><span class="av">${esc(((c.name || c.email || '?').trim()[0] || '?').toUpperCase())}</span><span>${esc(c.name || c.email)}<small dir="ltr">${esc(c.email)}</small></span><b class="num">${eur(c.revenue)}<small>${num(c.n)} ${t('طلب', 'orders')}</small></b></li>`).join('')}</ul>` : enough(t('يظهر العملاء بعد أول طلب مدفوع في الفترة.', 'Buyers show after the first paid order in the period.'))}</section>
+        <section class="leaf span2"><div class="hd"><h2>${t('نشاط الزوار', 'Visitor activity')}</h2><a class="btn sm" href="#security">${t('سجل الإدارة', 'Admin log')}</a></div>
+          ${act.length ? `<div class="scroll"><table class="rows"><thead><tr><th>${t('اليوم', 'Day')}</th><th class="end">${t('زيارات', 'Visits')}</th><th class="end">${t('صفحات', 'Pages')}</th><th class="end">${t('طلبات مدفوعة', 'Paid orders')}</th><th class="end">${t('الإيراد', 'Revenue')}</th></tr></thead><tbody>${act.slice(0, 14).map((d) => `<tr><td>${day(d.date)}</td><td class="end num">${num(d.visits)}</td><td class="end num">${num(d.views)}</td><td class="end num">${num(d.orders)}</td><td class="end num">${eur(d.revenue)}</td></tr>`).join('')}</tbody></table></div>` : enough(t('لا نشاط في هذه الفترة.', 'No activity in this period.'))}
+          <p class="note">${t('أرقام الزوار وحدها هنا. ما تفعله الإدارة (دخول، تعديل، حذف) في سجل الإدارة تحت «الحماية».', 'Only visitor figures here. What the admin does (sign-ins, edits, deletions) is in the admin log under Security.')}</p></section>
+        <section class="leaf"><div class="hd"><h2>${t('ما الذي يُعدّ', 'What is counted')}</h2></div>
+          <div class="in prose"><p>${t('الزيارة أول صفحة يفتحها متصفح في جلسة. نحفظ أرقامًا يومية فقط: الصفحة، والبلد (من Cloudflare)، والمصدر، ونوع الجهاز، وخطوات الشراء.', 'A visit is the first page a browser opens in a session. Only daily counts are kept: the page, the country (from Cloudflare), the source, the kind of device and the steps to a sale.')}</p>
+          <p>${t('لا نحفظ عنوان IP ولا معرّفًا ولا بصمة جهاز، ولا تُرسل أي بيانات إلى طرف آخر. لا تُعدّ زيارات الإدارة ولا الروبوتات. زيارات وطلبات النسخ المحلية والاختبارات تُحفظ على حدة.', 'No IP address, no id and no device fingerprint is kept, and nothing goes to anyone else. The admin and bots are not counted. Local copies and tests are kept apart.')}</p></div></section>
+        <section class="leaf span2"><div class="hd"><h2>${t('آخر الطلبات', 'Recent orders')}</h2><a class="btn sm" href="#orders">${t('كل الطلبات', 'View all')}</a></div>
+          ${(o.recent || []).length ? `<div class="scroll"><table class="rows ro"><thead><tr><th>${t('القطعة', 'Piece')}</th><th>${t('الطلب', 'Order')}</th><th>${t('التاريخ', 'Date')}</th><th>${t('الحالة', 'Status')}</th><th class="end">${t('المبلغ', 'Amount')}</th></tr></thead><tbody>${o.recent.map((x) => { const i0 = x.items[0] || {}; return `<tr data-open="${esc(x.id)}"><td><span class="pr-c">${pic(i0.kind, i0.k)}<span>${esc(AR ? i0.ta || i0.t : i0.t || '')}${x.items.length > 1 ? ` <small>+${x.items.length - 1}</small>` : ''}</span></span></td><td class="num" dir="ltr">${esc(x.id)}</td><td>${day(x.date)}</td><td>${stamp(x.status)}</td><td class="end num">${eur(x.total)}</td></tr>`; }).join('')}</tbody></table></div>` : enough(t('لا طلبات بعد.', 'No orders yet.'))}</section>
         <section class="leaf"><div class="hd"><h2>${t('قبل الإطلاق', 'Before launch')}</h2></div><ul class="todo">${todo.map((x) => `<li class="${x[0] ? 'ok' : 'no'}"><span class="m" aria-hidden="true"></span><div><b>${x[1]}</b><span>${x[2]}</span></div>${x[3] && !x[0] ? `<a class="btn sm" href="${x[3]}">${t('افتحوا', 'Open')}</a>` : '<span></span>'}</li>`).join('')}</ul></section>
         <section class="leaf"><div class="hd"><h2>${t('المتجر الآن', 'The shop now')}</h2></div><table class="rows"><tbody>
-            <tr><td>${t('قطع معروضة', 'Pieces on sale')}</td><td class="end num"><b>${num(o.products - o.hidden)}</b></td></tr>
-            <tr><td>${t('ملفات مرفوعة', 'Files uploaded')}</td><td class="end num"><b>${num(o.files)}</b> <small>${size(o.fileBytes)}</small></td></tr>
+            <tr><td>${t('قطع معروضة', 'Pieces on sale')}</td><td class="end num"><b>${num((o.products || 0) - (o.hidden || 0))}</b></td></tr>
+            <tr><td>${t('ملفات مرفوعة', 'Files uploaded')}</td><td class="end num"><b>${num(o.files)}</b> <small>${size(o.fileBytes || 0)}</small></td></tr>
             <tr><td>${t('طرود للشحن', 'Parcels to send')}</td><td class="end num"><b>${num(o.toShip || 0)}</b></td></tr>
             <tr><td>${t('بانتظار الدفع (7 أيام)', 'Awaiting payment (7 days)')}</td><td class="end num"><b>${num(o.pending)}</b></td></tr>
+            <tr><td>${t('العملاء', 'Customers')}</td><td class="end num"><b>${num(o.users)}</b></td></tr>
             <tr><td>${t('مشتركو البريد', 'Subscribers')}</td><td class="end num"><b>${num(o.subscribers)}</b></td></tr>
-            <tr><td>${t('رسائل غير مقروءة', 'Unread messages')}</td><td class="end num"><b>${num(o.unread)}</b></td></tr>
-            <tr><td>${t('الإجمالي منذ البداية', 'All time')}</td><td class="end num"><b>${eur(o.totals.revenue)}</b></td></tr></tbody></table></section>
+            <tr><td>${t('الإجمالي منذ البداية', 'All time')}</td><td class="end num"><b>${eur((o.totals && o.totals.revenue) || 0)}</b></td></tr></tbody></table></section>
       </div>`;
-    /* the reading under the pointer: that day's revenue and orders */
-    const sl = $('#sline'), tip = $('#stip'), cur = $('#scur');
-    sl.addEventListener('pointermove', (e) => { const r = sl.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), i = Math.round(f * (n - 1)), d = D[i], x = X(i);
-      cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.style.opacity = 1; tip.hidden = false; tip.innerHTML = `<b class="num">${eur(d.revenue)}</b><span>${num(d.orders)} ${t('طلب', 'orders')}</span><span>${num(d.visits || 0)} ${t('زيارة', 'visits')}</span><small class="num">${d.date}</small>`;
-      tip.style.left = Math.min(r.width - 120, Math.max(0, (x / 100) * r.width - 60)) + 'px'; });
-    sl.addEventListener('pointerleave', () => { tip.hidden = true; cur.style.opacity = 0; });
-    $('#ovd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ovDays = +b.dataset.d; overview(); } });
-    drawMap(o, V);
-    $('#mapSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mapBy = b.dataset.m; $$('#mapSeg button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawMap(o, V); });
+    const sl = $('#sline');
+    if (sl) { const tip = $('#stip'), cur = $('#scur');
+      sl.addEventListener('pointermove', (e) => { const r = sl.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), i = Math.round(f * (n - 1)), d = D[i], x = X(i);
+        cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.style.opacity = 1; tip.hidden = false; tip.innerHTML = `<b class="num">${eur(d.revenue)}</b><span>${num(d.orders)} ${t('طلب', 'orders')}</span><span>${num(d.visits || 0)} ${t('زيارة', 'visits')}</span><small class="num">${d.date}</small>`;
+        tip.style.left = Math.min(r.width - 120, Math.max(0, (x / 100) * r.width - 60)) + 'px'; });
+      sl.addEventListener('pointerleave', () => { tip.hidden = true; cur.style.opacity = 0; }); }
+    $('#ovd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.d === 'custom') { ovR.custom = true; $('#ovC').hidden = false; $$('#ovd button').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('#ovF').focus(); return; }
+      ovR = { days: +b.dataset.d }; overview(); });
+    $('#ovGo').addEventListener('click', () => { const f = $('#ovF').value, to = $('#ovT').value; if (!f || !to || f > to) return toast(t('اختاروا تاريخين، الأول قبل الثاني.', 'Pick two dates, the first before the second.'), true); ovR = { from: f, to }; overview(); });
+    $('#ovTest').addEventListener('click', () => { ovTest = !ovTest; overview(); });
+    const M = { map: I.map }, VV = { countries: I.visits.countries.concat(I.visits.other ? [{ country: '', n: I.visits.other }] : []) };
+    drawMap(M, VV);
+    $('#mapSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; mapBy = b.dataset.m; $$('#mapSeg button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawMap(M, VV); });
     view.addEventListener('click', openOrderRow);
   }
   /* the world map: countries tinted by how many bought (or visited) from them in the period; the list beside it, the reading under
@@ -189,7 +212,7 @@
   }
   const SRCN = { direct: ['مباشرة أو رابط محفوظ', 'Direct or a saved link'] };
   const srcName = (n) => t(...(SRCN[n] || [n, n]));
-  const pageName = (p) => ({ index: t('الرئيسية', 'Home'), calendar: t('التقويم', 'Calendar'), checkout: t('الدفع', 'Checkout'), account: t('الحساب', 'Account'), profile: t('الملف الشخصي', 'Profile'), track: t('تتبع الطلب', 'Track order'), later: t('قريبًا', 'Opening soon'), help: t('المساعدة', 'Help'), terms: t('الشروط', 'Terms'), palestine: t('تقويم فلسطين', 'Palestine calendar'), gaza: t('تقويم أماكن من غزة', 'Places in Gaza calendar'), 'story-month': t('حكايات التقويم', 'Calendar stories') }[p] || p);
+  const pageName = (p) => ({ index: t('الرئيسية', 'Home'), calendar: t('التقويم', 'Calendar'), checkout: t('الدفع', 'Checkout'), account: t('الحساب', 'Account'), profile: t('الملف الشخصي', 'Profile'), track: t('تتبع الطلب', 'Track order'), later: t('قريبًا', 'Opening soon'), help: t('المساعدة', 'Help'), terms: t('الشروط', 'Terms'), palestine: t('تقويم فلسطين', 'Palestine calendar'), gaza: t('تقويم أماكن من غزة', 'Places in Gaza calendar'), 'story-month': t('حكايات التقويم', 'Calendar stories'), shop: t('المتجر', 'Shop'), paintings: t('اللوحات', 'Paintings'), postcards: t('البطاقات البريدية', 'Postcards'), stickers: t('الملصقات', 'Stickers'), designs: t('تصاميم متنوعة', 'More designs'), book: t('الكتاب', 'The book'), commission: t('اطلبوا تصميمًا', 'Request a design'), story: t('حكاية فرح', 'Farah’s story'), buy: t('طلب التقويم', 'Calendar order'), 404: t('صفحة غير موجودة', 'Page not found') }[p] || p);
   async function drawMap(o, V) {
     const box = $('#wmMap'); if (!box) return;
     if (!WORLD) { try { const r = await fetch('world.svg', { credentials: 'same-origin' }); WORLD = r.ok ? await r.text() : ''; } catch (e) { WORLD = ''; } }
@@ -208,7 +231,7 @@
         tip.hidden = false; tip.innerHTML = `<b>${esc(cname(c))}</b><span class="num">${r ? (mapBy === 'orders' ? `${num(r.n)} ${t('طلب', 'orders')}, ${eur(r.revenue)}` : `${num(r.n)} ${t('زيارة', 'visits')}`) : t('لا شيء بعد', 'Nothing yet')}</span>`;
         tip.style.left = Math.min(bx.width - 170, Math.max(0, e.clientX - bx.left + 12)) + 'px'; tip.style.top = Math.max(0, e.clientY - bx.top - 50) + 'px'; });
       svg.addEventListener('pointerleave', () => { tip.hidden = true; }); }
-    $('#wmSum').innerHTML = `<b class="num">${num(total + unknown)}</b><span>${mapBy === 'orders' ? t('طلب مدفوع', 'paid orders') : t('زيارة', 'visits')} ${t('من', 'from')} <b class="num">${num(rows.length)}</b> ${t('بلد', 'countries')}</span>${unknown ? `<small>${num(unknown)} ${t('بلا بلد معروف', 'with no known country')}</small>` : ''}`;
+    $('#wmSum').innerHTML = `<b class="num">${num(total + unknown)}</b><span>${mapBy === 'orders' ? t('طلب مدفوع', 'paid orders') : t('زيارة', 'visits')} ${t('من', 'from')} <b class="num">${num(rows.length)}</b> ${t('بلد', 'countries')}</span>${unknown ? `<small>${num(unknown)} ${mapBy === 'orders' ? t('بلا بلد معروف', 'with no known country') : t('في بلدان أخرى أو غير معروفة', 'elsewhere or unknown')}</small>` : ''}`;
     $('#wmList').innerHTML = rows.length ? rows.slice(0, 8).map((x) => `<li><span>${esc(cname(x.country))}</span><span class="bar"><i style="width:${Math.round((x.n / mx) * 100)}%"></i></span><b class="num">${num(x.n)}${mapBy === 'orders' ? `<small>${eur(x.revenue)}</small>` : ''}</b></li>`).join('')
       : `<li class="none">${mapBy === 'orders' ? t('تظهر البلدان بعد أول طلب مدفوع.', 'Countries show after the first paid order.') : t('تظهر البلدان بعد أول زيارة.', 'Countries show after the first visit.')}</li>`;
   }
@@ -687,9 +710,102 @@
     const off = $('#tfOff'); if (off) off.addEventListener('submit', async (e) => { e.preventDefault(); if (!sure(t('إيقاف التحقق بخطوتين يضعف حماية حساب الإدارة. متأكدون؟', 'Turning two-step off weakens the admin account. Sure?'))) return; if (done(await api('POST', '/api/me/2fa/disable', { password: e.target.pw.value, code: e.target.code.value }), t('أُوقف التحقق بخطوتين.', 'Two-step sign-in is off.'))) security(); });
   }
 
+  /* =====================================================================
+     The story page (صفحة القصة): every step of Farah's story, in both languages, with its photos and their alt text.
+     The draft is saved here; "Preview" shows it on the real page to you alone; "Publish" makes it what visitors see.
+     ===================================================================== */
+  const MOOD = { calm: ['هادئة', 'Calm'], happy: ['سعيدة', 'Happy'], joy: ['فرِحة', 'Joyful'], worried: ['قلقة', 'Worried'], sad: ['حزينة', 'Sad'] };
+  let ST = null, stDirty = false;
+  async function story() {
+    loading();
+    const r = await api('GET', '/api/admin/story'); if (!r.ok) return (view.innerHTML = `<div class="empty">${why(r)}</div>`);
+    ST = r.data; stDirty = false; stPaint();
+  }
+  function stHead() {
+    const d = ST, sub = d.live ? `${t('منشورة منذ', 'Live since')} ${when(d.published_at)}${d.changed ? t('، وفي المسودة تغييرات لم تُنشر', ', the draft has changes not yet published') : ''}` : t('لم يُنشر شيء بعد: الزوار يرون النص المكتوب في الصفحة نفسها.', 'Nothing published yet: visitors see the text built into the page.');
+    head(t('صفحة القصة', 'Story page'), stDirty ? t('تغييرات لم تُحفظ', 'Unsaved changes') : sub,
+      `<button type="button" class="btn" id="stSave"${stDirty ? '' : ' disabled'}>${t('احفظوا المسودة', 'Save the draft')}</button><button type="button" class="btn" id="stPrev">${t('معاينة', 'Preview')}</button><button type="button" class="btn go" id="stPub">${t('انشروا', 'Publish')}</button>`);
+    $('#stSave').onclick = stSave; $('#stPrev').onclick = stPreview; $('#stPub').onclick = stPublish;
+  }
+  const stIn = (i, k, lang, v, area) => { const dir = lang === 'ar' ? 'rtl' : 'ltr', lab = lang === 'ar' ? t('بالعربية', 'Arabic') : t('بالإنجليزية', 'English');
+    return `<label class="f">${lab}${area ? `<textarea rows="4" dir="${dir}" lang="${lang}" data-i="${i}" data-k="${k}" data-l="${lang}">${esc(v)}</textarea>` : `<input type="text" dir="${dir}" lang="${lang}" data-i="${i}" data-k="${k}" data-l="${lang}" value="${esc(v)}">`}</label>`; };
+  function stPaint() {
+    stHead();
+    const S = ST.draft.steps, P = ST.places || [], pn = (id) => { const p = P.find((x) => x.id === id); return p ? (AR ? p.ar : p.en) || id : id; };
+    view.innerHTML = `
+      ${S.length ? '' : `<div class="empty">${t('لا خطوات بعد. أضيفوا أول خطوة.', 'No steps yet. Add the first one.')}</div>`}
+      <ol class="st-list">${S.map((s, i) => `<li class="leaf st" id="st-${i}">
+        <div class="hd"><h2><span class="num">${String(i + 1).padStart(2, '0')}</span> ${esc((AR ? s.title.ar : s.title.en) || s.title.en || s.title.ar || t('خطوة بلا عنوان', 'Untitled step'))}</h2>
+          <span class="st-a"><button type="button" class="btn sm" data-mv="-1" data-i="${i}"${i ? '' : ' disabled'} aria-label="${t('إلى الأعلى', 'Move up')}">↑</button><button type="button" class="btn sm" data-mv="1" data-i="${i}"${i < S.length - 1 ? '' : ' disabled'} aria-label="${t('إلى الأسفل', 'Move down')}">↓</button><button type="button" class="btn sm warn" data-rm="${i}">${t('احذفوا', 'Remove')}</button></span></div>
+        <div class="in st-g">
+          <fieldset><legend>${t('العنوان', 'Title')}</legend>${stIn(i, 'title', 'ar', s.title.ar)}${stIn(i, 'title', 'en', s.title.en)}</fieldset>
+          <fieldset><legend>${t('سطر المكان أو الزمان', 'Place or time line')}</legend>${stIn(i, 'tag', 'ar', s.tag.ar)}${stIn(i, 'tag', 'en', s.tag.en)}</fieldset>
+          <fieldset class="wide"><legend>${t('النص', 'Text')}</legend>${stIn(i, 'text', 'ar', s.text.ar, 1)}${stIn(i, 'text', 'en', s.text.en, 1)}</fieldset>
+          <fieldset><legend>${t('على الخريطة', 'On the map')}</legend>
+            <label class="f">${t('أين فرح', 'Where Farah is')}<select data-i="${i}" data-map="f"><option value="">${t('حيث كانت في الخطوة السابقة', 'Where she was in the step before')}</option>${P.map((p) => `<option value="${esc(p.id)}"${s.map && s.map.f[0] === p.id ? ' selected' : ''}>${esc(AR ? p.ar : p.en)}</option>`).join('')}</select></label>
+            ${s.map && s.map.f.length > 1 ? `<p class="hint">${t('وتمرّ أيضًا بـ', 'Also passes')} ${s.map.f.slice(1).map(pn).map(esc).join(t('، ', ', '))}</p>` : ''}
+            <label class="f">${t('وجهها', 'Her face')}<select data-i="${i}" data-map="mood"${s.map ? '' : ' disabled'}>${Object.keys(MOOD).map((m) => `<option value="${m}"${s.map && s.map.mood === m ? ' selected' : ''}>${t(...MOOD[m])}</option>`).join('')}</select></label></fieldset>
+          <fieldset class="wide"><legend>${t('الصور', 'Photos')}</legend>
+            <div class="st-ph">${s.photos.map((p, k) => `<div class="st-p"><span class="thumb"><img src="../${esc(p.src)}" alt="" loading="lazy"></span>
+              <div>${stIn(i, 'alt_ar:' + k, 'ar', p.alt_ar)}${stIn(i, 'alt_en:' + k, 'en', p.alt_en)}<p class="hint">${t('وصف الصورة لمن لا يراها.', 'Describes the photo for people who cannot see it.')}</p></div>
+              <button type="button" class="btn sm warn" data-rmp="${i}:${k}">${t('أزيلوا', 'Remove')}</button></div>`).join('')}</div>
+            <div class="bar"><button type="button" class="btn sm" data-lib="${i}">${t('من مكتبة الصور', 'From the image library')}</button><label class="btn sm" style="cursor:pointer">${t('ارفعوا صورة', 'Upload a photo')}<input type="file" accept="image/*" data-up="${i}" hidden></label></div></fieldset>
+        </div></li>`).join('')}</ol>
+      <div class="bar"><button type="button" class="btn" id="stAdd">${t('أضيفوا خطوة', 'Add a step')}</button></div>
+      <section class="leaf"><div class="hd"><h2>${t('النسخ المنشورة', 'Published versions')}</h2></div>
+        ${ST.versions.length ? `<table class="rows"><tbody>${ST.versions.map((v) => `<tr><td>${when(v.at)}</td><td dir="ltr">${esc(v.by)}</td><td class="num">${num(v.n)} ${t('خطوة', 'steps')}</td><td class="end"><button type="button" class="btn sm" data-ver="${v.id}">${t('أعيدوها إلى المسودة', 'Bring back to the draft')}</button></td></tr>`).join('')}</tbody></table>
+          <p class="note">${t('تُحفظ آخر 10 نسخ منشورة. النسخة المعادة تصير مسودة، ثم انشروها لتظهر.', 'The last 10 published versions are kept. A version brought back becomes the draft; publish it to show it.')}</p>` : enough(t('تظهر هنا كل نسخة تنشرونها.', 'Each version you publish shows here.'))}
+        <div class="bar in">${ST.saved ? `<button type="button" class="btn sm" id="stDrop">${t('تخلّصوا من المسودة', 'Throw the draft away')}</button>` : ''}${ST.live ? `<button type="button" class="btn sm warn" id="stOff">${t('أعيدوا نص الصفحة الأصلي', 'Go back to the page’s own text')}</button>` : ''}</div></section>`;
+    view.oninput = (e) => { const x = e.target; if (x.dataset.i == null || !x.dataset.k) return; const s = S[+x.dataset.i], [k, pi] = x.dataset.k.split(':');
+      if (pi != null) s.photos[+pi][k] = x.value; else s[k][x.dataset.l] = x.value; stTouch(); };
+    view.onchange = async (e) => { const x = e.target;
+      if (x.dataset.map) { const s = S[+x.dataset.i];
+        if (x.dataset.map === 'f') { if (!x.value) s.map = null; else s.map = { f: [x.value], mood: (s.map && s.map.mood) || 'calm', dark: (s.map && s.map.dark) || 0, bombed: null }; stTouch(); stPaint(); }
+        else if (s.map) { s.map.mood = x.value; stTouch(); } return; }
+      if (x.dataset.up != null) { const f = x.files[0]; if (!f) return; let b; try { b = await toWebp(f); } catch (er) { return toast(t('الصورة كبيرة جدًا أو لا تُقرأ.', 'The image is too big or unreadable.'), true); }
+        const r = await api('POST', '/api/admin/image?name=' + encodeURIComponent(f.name), null, { body: b, type: 'image/webp' }); if (!r.ok) return toast(why(r), true);
+        S[+x.dataset.up].photos.push({ src: `assets/${r.data.key}.webp`, alt_en: '', alt_ar: '' }); stTouch(); stPaint(); toast(t('رُفعت الصورة. اكتبوا وصفها.', 'Uploaded. Write what it shows.')); } };
+    view.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.mv) { const i = +b.dataset.i, j = i + +b.dataset.mv; [S[i], S[j]] = [S[j], S[i]]; stTouch(); stPaint(); $(`#st-${j}`).scrollIntoView({ block: 'nearest' }); return; }
+      if (b.dataset.rm != null) { if (!sure(t('حذف هذه الخطوة من المسودة؟', 'Remove this step from the draft?'))) return; S.splice(+b.dataset.rm, 1); stTouch(); stPaint(); return; }
+      if (b.dataset.rmp) { const [i, k] = b.dataset.rmp.split(':').map(Number); S[i].photos.splice(k, 1); stTouch(); stPaint(); return; }
+      if (b.dataset.lib != null) return stLibrary(+b.dataset.lib);
+      if (b.id === 'stAdd') { S.push({ id: 's' + Date.now().toString(36), title: { en: '', ar: '' }, tag: { en: '', ar: '' }, text: { en: '', ar: '' }, photos: [], map: null }); stTouch(); stPaint(); const l = $(`#st-${S.length - 1}`); l.scrollIntoView(); $('input', l).focus(); return; }
+      if (b.dataset.ver) { if (stDirty && !sure(t('ستُستبدل المسودة الحالية. متابعة؟', 'The current draft will be replaced. Go on?'))) return; if (done(await api('POST', '/api/admin/story/restore', { id: +b.dataset.ver }), t('عادت النسخة إلى المسودة.', 'The version is back in the draft.'))) story(); return; }
+      if (b.id === 'stDrop') { if (sure(t('التخلّص من المسودة والعودة إلى المنشور؟', 'Throw the draft away and go back to what is live?')) && done(await api('DELETE', '/api/admin/story/draft'), t('أُزيلت المسودة.', 'Draft thrown away.'))) story(); return; }
+      if (b.id === 'stOff') { if (sure(t('سيرى الزوار نص الصفحة الأصلي بدل المنشور. النسخ تبقى محفوظة. متابعة؟', 'Visitors will see the page’s own text instead. The versions are kept. Go on?')) && done(await api('DELETE', '/api/admin/story/live'), t('عادت الصفحة إلى نصها الأصلي.', 'The page shows its own text again.'))) story(); } };
+  }
+  function stTouch() { if (!stDirty) { stDirty = true; stHead(); } }
+  async function stLibrary(i) {
+    const r = await api('GET', '/api/admin/library'); if (!r.ok) return toast(why(r), true);
+    const L = r.data.images.filter((x) => /\.(webp|jpg|png)$/.test(x.file));
+    sheet(t('اختاروا صورة', 'Choose a photo'), `<input type="search" id="slQ" placeholder="${t('ابحثوا باسم الملف', 'Search by file name')}"><div class="lib" id="slL"></div>`);
+    const paint = () => { const q = $('#slQ').value.trim().toLowerCase(); $('#slL').innerHTML = L.filter((x) => !q || x.file.toLowerCase().includes(q)).slice(0, 200).map((x) => `<button type="button" class="pc" data-f="${esc(x.file)}"><span class="im"><img src="..${esc(x.url)}" alt="" loading="lazy"></span><span class="tx"><b dir="ltr">${esc(x.file)}</b></span></button>`).join('') || `<div class="empty">${t('لا شيء.', 'Nothing found.')}</div>`; };
+    paint(); $('#slQ').oninput = paint;
+    $('#slL').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; const x = L.find((y) => y.file === b.dataset.f); ST.draft.steps[i].photos.push({ src: x.url.replace(/^\/+/, '').split('?')[0], alt_en: '', alt_ar: '' }); dlg.close(); stTouch(); stPaint(); };
+  }
+  async function stSave() {
+    const r = await api('PUT', '/api/admin/story', { steps: ST.draft.steps });
+    if (!r.ok) { toast(r.data.error === 'bad_story' ? t('كل خطوة تحتاج عنوانًا أو نصًا، والصور من مكتبة الموقع فقط.', 'Each step needs a title or a text, and photos must come from the site’s library.') : why(r), true); return false; }
+    ST.draft = r.data.draft; ST.saved = true; ST.changed = true; stDirty = false; stHead(); toast(t('حُفظت المسودة.', 'Draft saved.')); return true;
+  }
+  async function stPreview() {
+    const w = window.open('about:blank', '_blank');
+    if (stDirty && !(await stSave())) { if (w) w.close(); return; }
+    if (!ST.saved) { const r = await api('PUT', '/api/admin/story', { steps: ST.draft.steps }); if (!r.ok) { if (w) w.close(); return toast(why(r), true); } ST.saved = true; }
+    const u = '../farahs-story?preview=1'; if (w) w.location = u; else location.href = u;
+  }
+  async function stPublish() {
+    if (stDirty && !(await stSave())) return;
+    if (!ST.saved) { const r = await api('PUT', '/api/admin/story', { steps: ST.draft.steps }); if (!r.ok) return toast(why(r), true); }
+    if (!sure(t('نشر المسودة؟ سيراها كل الزوار الآن.', 'Publish the draft? Every visitor sees it from now.'))) return;
+    if (done(await api('POST', '/api/admin/story/publish'), t('نُشرت القصة.', 'The story is live.'))) story();
+  }
+  addEventListener('beforeunload', (e) => { if (stDirty) { e.preventDefault(); e.returnValue = ''; } });
+
   /* ---------- the index and the router ---------- */
   const NAV = [['overview', 'نظرة عامة', 'Overview', overview], ['orders', 'الطلبات', 'Orders', orders], ['products', 'المنتجات', 'Products', products], ['customers', 'العملاء', 'Customers', customers], ['subscribers', 'مشتركو البريد', 'Subscribers', subscribers], ['messages', 'الرسائل', 'Messages', messages], ['requests', 'طلبات التصميم', 'Design requests', requests], null,
-    ['pages', 'الصفحات', 'Pages', pages], ['images', 'مكتبة الصور', 'Image library', images], ['settings', 'الإعدادات', 'Settings', settings], ['security', 'الحماية', 'Security', security]];
+    ['pages', 'الصفحات', 'Pages', pages], ['story', 'صفحة القصة', 'Story page', story], ['images', 'مكتبة الصور', 'Image library', images], ['settings', 'الإعدادات', 'Settings', settings], ['security', 'الحماية', 'Security', security]];
   const counts = {};
   function badge(k, n) { counts[k] = n; const a = $(`#nav a[href="#${k}"] .n`); if (a) { a.textContent = n; a.hidden = !n; } }
   function nav() {
@@ -700,7 +816,10 @@
   }
   function route() {
     const h = location.hash.slice(1).split('/')[0] || 'overview', n = NAV.find((x) => x && x[0] === h) || NAV[0];
-    if (dlg.open) dlg.close(); view.onclick = null; view.onchange = null; nav(); $('#index').classList.remove('open'); $('#menuB').setAttribute('aria-expanded', 'false'); n[3](); view.focus({ preventScroll: true }); scrollTo(0, 0);
+    if (stDirty && h !== 'story' && !sure(t('في صفحة القصة تغييرات لم تُحفظ. تتركونها؟', 'The story page has unsaved changes. Leave them?'))) { history.replaceState(null, '', '#story'); return; }
+    if (h === 'story' && stDirty && ST) { nav(); stPaint(); return; }
+    stDirty = false;
+    if (dlg.open) dlg.close(); view.onclick = null; view.onchange = null; view.oninput = null; nav(); $('#index').classList.remove('open'); $('#menuB').setAttribute('aria-expanded', 'false'); n[3](); view.focus({ preventScroll: true }); scrollTo(0, 0);
   }
   addEventListener('hashchange', route);
   $('#langB').addEventListener('click', () => { AR = !AR; try { localStorage.mgAdminLang = AR ? 'ar' : 'en'; } catch (e) {} route(); });

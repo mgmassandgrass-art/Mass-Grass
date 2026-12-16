@@ -1,6 +1,6 @@
 // The profile's details and photo, two-step sign-in by e-mail and remembered devices, against the local Worker
 // (sh test/local.sh; DEV_CODES in wrangler.local.toml hands the e-mailed code back on localhost only). Run: node test/profile.test.mjs
-const B = 'http://localhost:8787';
+const B = process.env.API || 'http://localhost:8787';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x ?? ''); if (!c) bad++; };
 const req = (m, p, body, jar = '', type = 'application/json') => fetch(B + p, { method: m, redirect: 'manual',
   headers: { 'content-type': type, origin: B, 'cf-connecting-ip': '10.9.9.9', // its own address, so the shared per-address sign-in limit stays for the other tests

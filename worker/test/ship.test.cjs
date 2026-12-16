@@ -1,7 +1,7 @@
 // Printed pieces shipped to the UAE and Denmark, against the local Worker with the stand-in PayPal
 // (sh test/local.sh paypal). Run: node test/ship.test.cjs
 const { chromium } = require('playwright');
-const B = 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x || ''); if (!c) bad++; };
 let jar = '';
 const api = async (m, p, body, noCookie) => { const r = await fetch(B + p, { method: m, redirect: 'manual', headers: { origin: B, cookie: noCookie ? '' : jar, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });

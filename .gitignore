@@ -4,6 +4,7 @@ __pycache__/
 drafts/collage/.wstate/
 worker/.dryrun/
 worker/.state/
+worker/.state-*/
 .claude/worktrees/
 drafts/upload/
 
