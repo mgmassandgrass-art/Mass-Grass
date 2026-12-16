@@ -70,29 +70,22 @@
 
   /* ---------- 4 · just in ---------- */
   const JUST = [['painting', 'bikeride'], ['painting', 'snowglobe'], ['painting', 'boatman'], ['painting', 'deirbalah'], ['postcard', 'waves'], ['postcard', 'house'], ['sticker', 's-pomegranate'], ['sticker', 's-jaffa']];
+  /* the shop's own product cell (MG.cell in mock.js): the piece whole on white, a photograph on hover or the button, add to bag */
   const fresh = () => {
-    $('#hxFresh').innerHTML = JUST.map(([k, id]) => {
-      const p = MG.product(k, id); if (!p) return '';
-      const on = MG.bag.has(k, id), name = MG.title(p), free = MG.isFree(k, id);
-      const src = k === 'sticker' ? MG.thumb(id, p) : MG.img(id, p);
-      const lab = on ? t('In your bag', 'في السلة') : free ? t('Free', 'مجانًا') : t('Add to bag', 'أضيفوها إلى السلة');
-      return `<li class="hx-tile hx-rv in" data-kind="${k}"><a class="pic" href="${MG.PAGE[k]}" aria-label="${esc(name)}"><img src="${esc(src)}" alt="${esc(name)}" loading="lazy"></a>` +
-        `<button class="hx-add" type="button" data-add="${k}" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${esc(lab + ', ' + name)}"><i aria-hidden="true">${on ? '✓' : '+'}</i><span>${esc(lab)}</span></button>` +
-        `<div class="meta"><h3>${esc(name)}</h3><span class="price">${MG.fmt(MG.price(k, id))}</span><span class="kind">${esc(MG.kindLabel(k))}</span></div></li>`;
-    }).join('');
+    $('#hxFresh').innerHTML = JUST.map(([k, id]) => { const p = MG.product(k, id); return p ? MG.cell({ kind: k, id, p, sub: MG.kindLabel(k), href: MG.PAGE[k] + '#' + id }) : ''; }).join('');
   };
 
   /* ---------- the rest: buy buttons, "from" prices, the stamp, the story picture ---------- */
   const STAMP = ['Painted in Gaza ● Calendars 2027 ●', 'رُسمت في غزة  ●  تقاويم 2027  ●  '];
-  const paint = () => {
+  const paint = (why) => {
     $('#hxBuy').innerHTML = `<button class="hx-btn ink" type="button" data-add="calendar" data-cal="${esc(C.id)}"><span>${t('Digital PDF', 'ملف PDF')}</span><b>${MG.fmt(MG.price('calendar'))}</b></button>` + MG.printBtn('calendar', C.id, 'hx-btn ghost');
     $$('[data-from]').forEach((e) => { const k = e.dataset.from; e.textContent = t('From ', 'من ') + MG.fmt(k === 'calendar' ? MG.price('calendar') : MG.price(k)); });
     const tp = $('#hxStamp'); tp.textContent = STAMP[MG.ar ? 1 : 0]; if (MG.ar) tp.removeAttribute('textLength'); else tp.setAttribute('textLength', '318');
     const fa = $('.hx-story-card img'); if (fa) fa.alt = fa.dataset[MG.ar ? 'arAlt' : 'alt'];
-    fresh();
+    if (why !== 'bag' && why !== 'user') fresh();
   };
 
-  MG.page((why) => { slideText(); monthText(); paint(); });
+  MG.page((why) => { slideText(); monthText(); paint(why); });
 
   /* reveal on scroll (everything reads without scripts) */
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });

@@ -128,3 +128,9 @@ main>section.hx-story{padding:var(--sec) 0}
   .hx-add span{display:none}
   .hx-srow{gap:48px}
 }
+/* Shop v2 (Dec 2026): nothing of the hero spills past the page; the month stage on white like the calendar pages;
+   "just in" uses the shop's product cell */
+.hx-hero{overflow-x:clip}
+.hx-stage{background:var(--tile);border:1px solid var(--tile-line)}
+.hx-grid.mxg{margin:0 auto;padding:0 var(--mx-side);gap:var(--gap-xl) var(--gap-l)}
+@media(max-width:760px){.hx-grid.mxg{gap:var(--gap-l) var(--gap-m)}}
