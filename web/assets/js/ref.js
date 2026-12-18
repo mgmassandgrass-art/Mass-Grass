@@ -276,63 +276,145 @@
     if (!reduced) setInterval(function () { if (vis && !document.hidden && !hs.matches(':hover')) go(cur + 1); }, 4200);
   }
 
-  /* ---------- calendars ---------- */
+  /* ---------- calendars (round 2): the wheel, two decks, the journey, the photographs ---------- */
   var cal = $('caldata') ? J('caldata') : null;
   if (cal) {
-    // the ring: one month lights up in turn (2.6s), or the one pressed
-    var ring = $('ring'), ri = 0, rVis = true;
-    var rings = $$('.rg-i', ring);
+    var seen = function (el, cb) {
+      if (!('IntersectionObserver' in window)) { cb(true); return; }
+      new IntersectionObserver(function (e) { cb(e[0].isIntersecting); }, { threshold: 0.2 }).observe(el);
+    };
+    var nm = function (d) { return EN ? d.n[1] : d.n[0]; };
+
+    // a deck of pages: the front one turns over the top (xcLeave), the rest move up one place
+    var makeDeck = function (stage, deckEl, list, paint) {
+      var cards = $$('.xc-card', deckEl), N = cards.length, cur = 0, busy = 0;
+      var place = function () {
+        cards.forEach(function (c, j) {
+          var k = (j - cur + N) % N;
+          c.style.setProperty('--k', Math.min(k, 5));
+          c.style.zIndex = 40 - k;
+          c.classList.toggle('is-gone', k > 5);
+          c.tabIndex = k ? -1 : 0;
+          if (k) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+        });
+        stage.style.setProperty('--tone', list[cur].tone);
+        paint(cur);
+      };
+      var clear = function (c, cls) {
+        var done = function () { c.classList.remove(cls); c.removeEventListener('animationend', done); };
+        c.addEventListener('animationend', done);
+        setTimeout(done, 1300);
+      };
+      var go = function (i) {
+        i = (i + N) % N;
+        if (i === cur) return;
+        var d = (i - cur + N) % N;
+        if (reduced) { cur = i; place(); return; }
+        if (d === 1) {                       // next: the front page leaves over the top
+          var f = cards[cur]; f.classList.add('is-leaving'); clear(f, 'is-leaving');
+          cur = i; place();
+        } else if (d === N - 1) {            // back: the page comes down again
+          cur = i; var b = cards[cur]; b.classList.add('is-back'); clear(b, 'is-back'); place();
+        } else {                             // a jump: the deck fades, swaps, comes back
+          var my = ++busy;
+          deckEl.classList.add('is-jump');
+          setTimeout(function () {
+            if (my !== busy) return;
+            deckEl.classList.add('no-tr'); cur = i; place(); void deckEl.offsetWidth;
+            deckEl.classList.remove('no-tr'); deckEl.classList.remove('is-jump');
+          }, 260);
+        }
+      };
+      stage.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-d]'); if (b) { go(cur + (+b.dataset.d)); return; }
+        var c = e.target.closest('.xc-card'); if (c) go(cur + 1);
+      });
+      stage.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        var fwd = (e.key === 'ArrowLeft') === !EN; e.preventDefault(); go(cur + (fwd ? 1 : -1));
+      });
+      var sx = null;
+      stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+      stage.addEventListener('pointerup', function (e) {
+        if (sx === null) return; var dx = e.clientX - sx; sx = null;
+        if (Math.abs(dx) > 40) go(cur + ((dx < 0) === !EN ? 1 : -1));
+      });
+      var vis = false;
+      seen(stage, function (v) { vis = v; });
+      if (!reduced) setInterval(function () {
+        if (vis && !document.hidden && !stage.matches(':hover') && !stage.contains(document.activeElement)) go(cur + 1);
+      }, 3600);
+      place();
+      return { go: go, at: function () { return cur; }, place: place };
+    };
+
+    // 01 the desk
+    var dks = $('dks'), rails = $$('.xc-rail-i'), dkw = $('dkw'), wordT;
+    var desk = makeDeck(dks, $('dkd'), cal.desk, function (i) {
+      var d = cal.desk[i];
+      $('dkn').textContent = pad(i + 1); $('dkm').textContent = nm(d);
+      $('dkq').textContent = EN ? d.q[1] : d.q[0];
+      if (dkw.textContent !== nm(d)) {
+        if (reduced) dkw.textContent = nm(d);
+        else { dkw.classList.add('is-swap'); clearTimeout(wordT); wordT = setTimeout(function () { dkw.textContent = nm(d); dkw.classList.remove('is-swap'); }, 420); }
+      }
+      rails.forEach(function (b, j) { b.classList.toggle('is-on', j === i); b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    });
+    $('dkrow').addEventListener('click', function (e) { var b = e.target.closest('.xc-rail-i'); if (b) desk.go(+b.dataset.i); });
+
+    // the hero wheel: one month steps to the top every 3s (the ring turns -30deg), or the one pressed
+    var ring = $('ring'), hst = $('hst'), slots = $$('.xc-slot', ring), ri = 0, rot = 0, rVis = true;
     var paintRing = function () {
-      rings.forEach(function (b, j) { b.classList.toggle('on', j === ri); });
+      ring.style.setProperty('--rot', rot + 'deg');
+      slots.forEach(function (b, j) { b.classList.toggle('is-on', j === ri); b.setAttribute('aria-pressed', j === ri ? 'true' : 'false'); });
       var d = cal.desk[ri];
-      $('rgm').textContent = EN ? d.n[1] : d.n[0];
+      hst.style.setProperty('--tone', d.tone);
+      $('rgm').textContent = nm(d);
       $('rgq').textContent = EN ? d.q[1] : d.q[0];
     };
-    ring.addEventListener('click', function (e) { var b = e.target.closest('.rg-i'); if (b) { ri = +b.dataset.i; paintRing(); showDesk(ri); } });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { rVis = e[0].isIntersecting; }).observe(ring);
-    if (!reduced) setInterval(function () { if (rVis && !document.hidden && !ring.matches(':hover')) { ri = (ri + 1) % 12; paintRing(); } }, 2600);
-    paintRing(); hooks.push(paintRing);
-
-    // the desk calendar: big page, arrows, and the row of twelve
-    var di = 2;
-    var showDesk = function (i, quiet) {
-      di = (i + 12) % 12;
-      var d = cal.desk[di], img = $('dkimg');
-      $('dkn').textContent = pad(di + 1) + ' · ' + (EN ? d.n[1] : d.n[0]);
-      $('dkq').textContent = EN ? d.q[1] : d.q[0];
-      $$('.dk-t').forEach(function (b, j) { b.classList.toggle('on', j === di); });
-      if (img.getAttribute('src') !== d.src) {
-        if (reduced || quiet) img.src = d.src;
-        else { img.classList.add('out'); setTimeout(function () { img.src = d.src; img.onload = function () { img.classList.remove('out'); }; }, 220); }
-      }
+    var turnTo = function (i) {
+      var d = ((i - ri) % 12 + 12) % 12; if (d > 6) d -= 12;
+      ri = (i + 12) % 12; rot -= d * 30; paintRing();
     };
-    $('desk').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) showDesk(di + (+b.dataset.d)); });
-    $('dkrow').addEventListener('click', function (e) { var b = e.target.closest('.dk-t'); if (b) showDesk(+b.dataset.i); });
-    hooks.push(function () { showDesk(di, true); });
-
-    // places in Gaza: the list beside the page
-    var gi = 0;
-    var showGaza = function (i, quiet) {
-      gi = (i + 12) % 12;
-      var d = cal.gaza[gi], img = $('gzimg');
-      $('gzn').textContent = pad(gi + 1) + ' · ' + (EN ? d.n[1] : d.n[0]);
-      $('gzq').textContent = EN ? d.q[1] : d.q[0];
-      $$('.gl-i').forEach(function (b, j) { b.classList.toggle('on', j === gi); b.setAttribute('aria-current', j === gi); });
-      if (reduced || quiet) img.src = d.src;
-      else { img.classList.add('out'); setTimeout(function () { img.src = d.src; img.onload = function () { img.classList.remove('out'); }; }, 220); }
-    };
-    $('gzlist').addEventListener('click', function (e) { var b = e.target.closest('.gl-i'); if (b) showGaza(+b.dataset.i); });
-    document.addEventListener('click', function (e) { var b = e.target.closest('[data-gd]'); if (b) showGaza(gi + (+b.dataset.gd)); });
-    hooks.push(function () { showGaza(gi, true); });
-
-    // Palestine: choose a photograph
-    $('psw').addEventListener('click', function (e) {
-      var b = e.target.closest('.sw'); if (!b) return;
-      $$('.sw', $('psw')).forEach(function (x) { x.classList.toggle('on', x === b); });
-      var img = $('psimg');
-      if (reduced) img.src = b.dataset.src;
-      else { img.classList.add('out'); setTimeout(function () { img.src = b.dataset.src; img.onload = function () { img.classList.remove('out'); }; }, 220); }
+    ring.addEventListener('click', function (e) {
+      var b = e.target.closest('.xc-slot'); if (!b) return;
+      turnTo(+b.dataset.i); desk.go(+b.dataset.i);
     });
+    seen(hst, function (v) {
+      rVis = v;
+      var hd = $('hd'); if (hd) hd.classList.toggle('is-past', !v && hst.getBoundingClientRect().top < 0);
+    });
+    if (!reduced) setInterval(function () { if (rVis && !document.hidden && !hst.matches(':hover')) turnTo(ri + 1); }, 3000);
+    paintRing();
+
+    // 03 places in Gaza: the deck and the journey line
+    var stops = $$('.xc-stop'), bar = $('gzbar');
+    var gaza = makeDeck($('gzs'), $('gzd'), cal.gaza, function (i) {
+      var d = cal.gaza[i];
+      $('gzn').textContent = pad(i + 1); $('gzm').textContent = nm(d);
+      $('gzq').textContent = EN ? d.q[1] : d.q[0];
+      stops.forEach(function (b, j) {
+        b.classList.toggle('is-on', j === i); b.classList.toggle('is-past', j < i);
+        b.setAttribute('aria-current', j === i ? 'step' : 'false');
+      });
+      if (stops[i]) {
+        var li = stops[i].parentNode, ol = li.parentNode;
+        bar.style.setProperty('--fill', (li.offsetTop + li.offsetHeight / 2) / Math.max(1, ol.offsetHeight) * 100 + '%');
+      }
+    });
+    $('gzlist').addEventListener('click', function (e) { var b = e.target.closest('.xc-stop'); if (b) gaza.go(+b.dataset.i); });
+
+    // 04 Palestine: the swatches cross-fade the photographs
+    var pst = $('pst'), cws = $$('.xc-cw', pst), sws = $$('.xc-swatch');
+    $('psw').addEventListener('click', function (e) {
+      var b = e.target.closest('.xc-swatch'); if (!b) return;
+      var i = +b.dataset.i;
+      sws.forEach(function (x, j) { x.classList.toggle('is-on', j === i); x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      cws.forEach(function (x, j) { x.classList.toggle('is-on', j === i); });
+      pst.style.setProperty('--tone', cal.pal[i]);
+    });
+
+    hooks.push(function () { paintRing(); desk.place(); gaza.place(); });
 
     // the compact header marks the section in view
     var links = $$('.xc-nav a');
