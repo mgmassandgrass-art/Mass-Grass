@@ -694,7 +694,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   peels, `.pl-l` = left corner (ref.js picks the corner nearer the pointer, and sets `--src` from the img's `currentSrc`).
   Try them on (`#try`, after the photos): the owner's own photos (laptop, phone, notebook, sticker sheet; she sent them on
   18 Dec with stickers on) cleaned of their stickers by `tools/stickers/clean_object.py` and cropped by `crop_and_measure.py`
-  into `tr-{laptop,phone,notebook,sheet}.webp`. Peel a sticker off the sheet and carry it (it tilts with the hand, grows to the
+  into `tr-{laptop,phone,notebook,sheet}.webp` (replaced 18 Dec by the owner's clean blank photos, sources in `drafts/mockups/stickers-try/`). Peel a sticker off the sheet and carry it (it tilts with the hand, grows to the
   object's scale), let go on the object and it slaps down (`.tr-on` is masked by the object's own cut-out); off the object it
   flies back. A tap or Enter sticks it on by itself; stuck ones: arrows move, Delete sends back. The bag button clicks the grid's
   own add buttons (four or more become a pack on the site).
