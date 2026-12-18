@@ -1,0 +1,990 @@
+#!/usr/bin/env python3
+"""Builds the reference-layout preview (step 3): every page shares one header, footer and script.
+
+    python3 drafts/ref-home/_src/build.py
+
+Writes the pages next to this folder (index.html, calendars.html, ...). Content comes from the shop's own
+catalog (web/assets/js/catalog.js), the story (content/story.json) and the Gaza stories. Nothing here talks to
+a server: the bag, support and payment are stand-ins.
+"""
+import html, json, os, subprocess, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.dirname(HERE)
+ROOT = os.path.abspath(os.path.join(OUT, '..', '..'))
+CAT = json.loads(subprocess.check_output(['node', os.path.join(HERE, 'catalog.cjs')]))
+STORY = json.load(open(os.path.join(ROOT, 'content', 'story.json')))
+PRICES = CAT['prices']
+PROD = CAT['products']
+KIND = {k: [p for p in PROD if p['kind'] == k] for k in ('painting', 'postcard', 'sticker')}
+ASSETS = os.path.join(ROOT, 'web', 'assets')
+
+
+def e(s):
+    return html.escape(s, quote=True)
+
+
+def t(ar, en, tag='span', cls='', extra=''):
+    """A bilingual run: Arabic in the page, English in data-en (swapped by ref.js)."""
+    c = f' class="{cls}"' if cls else ''
+    return f'<{tag}{c}{extra} data-en="{e(en)}">{ar}</{tag}>'
+
+
+def tt(ar, en):
+    """Bilingual text inside an element that already exists (returns the attribute + text)."""
+    return f' data-en="{e(en)}">{ar}'
+
+
+def has(path):
+    return os.path.exists(os.path.join(ASSETS, path))
+
+
+def pad(n):
+    return f'{n:02d}'
+
+
+def piece_url(kind, pid):
+    return f'piece-{kind}-{pid}.html'
+
+
+# ------------------------------------------------------------------ shared parts
+
+NAV = [
+    ('calendars', 'calendars.html', 'التقويم 2027', 'Calendar 2027', True),
+    ('paintings', 'paintings.html', 'اللوحات', 'Paintings', False),
+    ('stickers', 'stickers.html', 'الملصقات', 'Stickers', False),
+    ('postcards', 'postcards.html', 'البطاقات البريدية', 'Postcards', False),
+    ('palestine', 'calendars.html#palestine', 'تقويم فلسطين', 'Palestine calendar', False),
+    ('gaza', 'gaza.html', 'أماكن من غزة', 'Places in Gaza', False),
+    ('book', 'book.html', 'الكتاب', 'The book', False),
+    ('commission', '#', 'اطلبوا تصميمًا', 'Request a design', False),
+]
+
+SVG = {
+    'heart': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    'cup': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>',
+    'ig': '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/></svg>',
+    'fb': '<svg viewBox="0 0 24 24"><path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.5l.5-3h-3V9a1 1 0 0 1 1-1z"/></svg>',
+    'wa': '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"/></svg>',
+    'mail': '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/><path d="M4 7l8 6 8-6"/></svg>',
+    'prev': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+    'next': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+}
+
+
+def nav_link(item, cur, chip=False):
+    key, href, ar, en, dot = item
+    on = ' on' if key == cur else ''
+    soon = ' data-soon' if href == '#' else ''
+    aria = ' aria-current="page"' if key == cur else ''
+    if dot:
+        return f'<a href="{href}" class="{on.strip()}"{soon}{aria}><i class="dot" aria-hidden="true"></i>{t(ar, en)}</a>'
+    return f'<a href="{href}"{" class=on" if on else ""}{soon}{aria} data-en="{e(en)}">{ar}</a>'
+
+
+def lang_btn():
+    return '<button type="button" class="lang" id="lang" aria-label="English">EN</button>'
+
+
+def header_full(cur):
+    nav = '\n      '.join(nav_link(i, cur) for i in NAV)
+    chips = '\n    '.join([f'<a href="index.html"{" class=on" if cur == "home" else ""} data-en="Home">الرئيسية</a>']
+                          + [nav_link(i, cur, True) for i in NAV]
+                          + [f'<a href="story.html"{" class=on" if cur == "story" else ""} data-en="The story">الحكاية</a>'])
+    return f'''<header class="hd" id="hd">
+  <div class="hd-row">
+    <a class="brand" href="index.html" aria-label="Mass &amp; Grass"><span class="logo" aria-hidden="true"></span></a>
+    <nav class="hd-nav" aria-label="الأقسام" data-en-label="Sections">
+      {nav}
+    </nav>
+    <div class="hd-cta">
+      <a href="story.html" class="hd-story{' on' if cur == 'story' else ''}" data-en="The story">الحكاية</a>
+      {lang_btn()}
+      <button type="button" class="btn ink sm bagb" id="bag" data-mock>{t('السلة', 'Bag')} <b id="bagn">0</b></button>
+    </div>
+  </div>
+  <div class="hd-bar">
+    <div class="hd-bar-in">
+      <div class="grp">
+        <span class="ulab" data-en="Support the studio">ادعموا المرسم</span>
+        <a href="#" class="upill up-coral" data-mock>{SVG['heart']}{t('تبرّعوا', 'Donate')}</a>
+        <a href="#" class="upill up-yellow" data-mock>{SVG['cup']}<span>Ko-fi</span></a>
+      </div>
+      <span class="vr" aria-hidden="true"></span>
+      <div class="grp">
+        <span class="ulab" data-en="Follow">تابعونا</span>
+        <a href="#" class="soc" data-mock aria-label="Instagram">{SVG['ig']}</a>
+        <a href="#" class="soc" data-mock aria-label="Facebook">{SVG['fb']}</a>
+        <a href="#" class="soc" data-mock aria-label="WhatsApp">{SVG['wa']}</a>
+        <a href="#" class="soc" data-mock aria-label="E-mail">{SVG['mail']}</a>
+      </div>
+    </div>
+  </div>
+  <nav class="chips" aria-label="الأقسام" data-en-label="Sections">
+    {chips}
+  </nav>
+</header>'''
+
+
+def ann():
+    """The thin bar above inner pages (reference: 45px, the limited edition and its countdown)."""
+    return f'''<div class="ann">
+  <a href="calendars.html" class="ann-in">
+    <span class="ann-chip" data-en="New">جديد</span>
+    <img src="assets/t-v2-00.webp" alt="" width="22" height="31">
+    <b data-en="The 2027 calendars">تقاويم 2027</b>
+    <span class="ann-sep" aria-hidden="true"></span>
+    <span class="ann-q" data-en="2027 begins in">تبدأ 2027 بعد</span>
+    <b class="ann-cd" data-cdt>00</b>
+    <span class="ann-go" data-en="See them">اكتشفوها</span>
+  </a>
+</div>'''
+
+
+def header_xc():
+    links = [('bottles', 'القوارير', 'Bottles'), ('three', 'التقاويم الثلاثة', 'The three'),
+             ('gaza', 'أماكن من غزة', 'Places in Gaza'), ('palestine', 'فلسطين', 'Palestine'),
+             ('more', 'ملصقات وبطاقات', 'Stickers and cards'), ('how', 'طريقة الطلب', 'How to order')]
+    nav = ''.join(f'<a href="#{k}" data-en="{e(en)}">{ar}</a>' for k, ar, en in links)
+    return f'''<header class="xc-top" id="hd">
+  <div class="xc-row">
+    <a class="brand" href="index.html" aria-label="Mass &amp; Grass"><span class="logo" aria-hidden="true"></span></a>
+    <nav class="xc-nav" aria-label="أقسام الصفحة" data-en-label="On this page">{nav}</nav>
+    <div class="xc-cta">
+      <span class="xc-cd"><i class="dot" aria-hidden="true"></i><b data-cdt>00</b></span>
+      {lang_btn()}
+      <a href="#order" class="btn ink sm" data-en="Order now">اطلبوا الآن</a>
+    </div>
+  </div>
+</header>'''
+
+
+def header_pc(back_href, back_ar, back_en):
+    return f'''<header class="pc-top" id="hd">
+  <div class="pc-row">
+    <a class="brand" href="index.html" aria-label="Mass &amp; Grass"><span class="logo" aria-hidden="true"></span></a>
+    <div class="pc-cta">
+      <a href="{back_href}" class="pc-back"><i aria-hidden="true">→</i>{t(back_ar, back_en)}</a>
+      {lang_btn().replace('class="lang"', 'class="lang wide"').replace('>EN<', ' data-full>English<')}
+    </div>
+  </div>
+</header>'''
+
+
+FOOT_LINKS = [('index.html#cols', 'المجموعات', 'Collections'), ('calendars.html', 'التقاويم', 'Calendars'),
+              ('paintings.html', 'اللوحات', 'Paintings'), ('stickers.html', 'الملصقات', 'Stickers'),
+              ('postcards.html', 'البطاقات البريدية', 'Postcards'), ('gaza.html', 'أماكن من غزة', 'Places in Gaza'),
+              ('book.html', 'الكتاب', 'The book'), ('story.html', 'الحكاية', 'The story')]
+
+
+def footer_full():
+    links = '\n        '.join(f'<a href="{h}" data-en="{e(en)}">{ar}</a>' for h, ar, en in FOOT_LINKS)
+    return f'''<footer class="ft">
+  <div class="ft-in">
+    <div class="ft-brand">
+      <span class="logo" aria-hidden="true"></span>
+      <p data-en="Watercolours painted in Gaza, and the stories they carry to the world.">ألوان مائية تُرسم في غزة، وحكايات تحملها إلى العالم.</p>
+    </div>
+    <div class="ft-links">
+      <div class="ft-col">
+        <h4 data-en="Browse">تصفّحوا</h4>
+        {links}
+      </div>
+      <div class="ft-col">
+        <h4 data-en="Support the studio">ادعموا المرسم</h4>
+        <p data-en="Your support, or a piece you take home, keeps the studio in Gaza painting.">دعمكم، أو قطعة تقتنونها، يبقي المرسم في غزة يرسم.</p>
+        <div class="ft-sup">
+          <a href="#" class="sup up-coral" data-mock><span class="smk">{SVG['heart']}</span><span class="sc"><strong data-en="Donate directly">تبرّعوا مباشرة</strong><span data-en="Coming soon">قريبًا</span></span><span class="sa" aria-hidden="true"></span></a>
+          <a href="#" class="sup up-yellow" data-mock><span class="smk">{SVG['cup']}</span><span class="sc"><strong data-en="Buy us a coffee">اشتروا لنا قهوة</strong><span>Ko-fi</span></span><span class="sa" aria-hidden="true"></span></a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4 data-en="Follow and write to us">تابعونا وراسلونا</h4>
+        <p data-en="See what is new, or write to us directly.">تابعوا الجديد، أو راسلونا مباشرة.</p>
+        <div class="ft-soc">
+          <a href="#" data-mock>{SVG['ig'].replace('<svg ', '<svg aria-hidden="true" ')}<span>Instagram</span></a>
+          <a href="#" data-mock>{SVG['fb'].replace('<svg ', '<svg aria-hidden="true" ')}<span>Facebook</span></a>
+          <a href="#" data-mock>{SVG['wa'].replace('<svg ', '<svg aria-hidden="true" ')}<span data-en="WhatsApp">واتساب</span></a>
+          <a href="#" data-mock>{SVG['mail'].replace('<svg ', '<svg aria-hidden="true" ')}<span data-en="E-mail">البريد</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft-bot"><span>© Mass &amp; Grass 2026</span><span data-en="Painted in Gaza, so the story stays alive">رُسمت في غزة، لتبقى الحكاية حيّة</span></div>
+</footer>'''
+
+
+def footer_small():
+    links = ''.join(f'<a href="{h}" data-en="{e(en)}">{ar}</a>' for h, ar, en in FOOT_LINKS[1:])
+    return f'''<footer class="ft-s">
+  <div class="ft-s-in">
+    <p data-en="Watercolours painted in Gaza, and the stories they carry to the world.">ألوان مائية تُرسم في غزة، وحكايات تحملها إلى العالم.</p>
+    <nav aria-label="الصفحات" data-en-label="Pages">{links}</nav>
+    <small>© Mass &amp; Grass 2026</small>
+  </div>
+</footer>'''
+
+
+def about(eye_ar, eye_en, h_ar, h_en, paras, idx=None):
+    """The two rows at the end of every page: about the collection, and an index of its pieces (or questions)."""
+    body = ''.join(f'<p data-en="{e(en)}">{ar}</p>' for ar, en in paras)
+    second = idx if idx else ''
+    return f'''<section class="about" aria-label="عن المجموعة" data-en-label="About the collection">
+  <details>
+    <summary><span class="ab-eye" data-en="{e(eye_en)}">{eye_ar}</span><b data-en="{e(h_en)}">{h_ar}</b><i class="pm" aria-hidden="true"></i></summary>
+    <div class="ab-body">{body}</div>
+  </details>
+  {second}
+</section>'''
+
+
+def index_row(items):
+    """'Everything on this page: N' with the list of names, linked to each piece page."""
+    li = ''.join(f'<li><a href="{h}" data-en="{e(en)}">{ar}</a></li>' for h, ar, en in items)
+    n = len(items)
+    return f'''<details>
+    <summary><span class="ab-eye" data-en="Index">الفهرس</span><b data-en="Every piece on this page: {n}">كل القطع في هذه الصفحة: {n}</b><i class="pm" aria-hidden="true"></i></summary>
+    <ul class="ab-idx">{li}</ul>
+  </details>'''
+
+
+def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, scripts=''):
+    if layout == 'full':
+        top = (ann() + '\n' if cur != 'home' else '') + header_full(cur)
+        foot = footer_full()
+    elif layout == 'xc':
+        top, foot = header_xc(), footer_small()
+    else:
+        top = ann() + '\n' + header_pc(*back)
+        foot = footer_small()
+    doc = f'''<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-page="{cur}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title_ar)}</title>
+<meta name="claude:search" content="{e(desc)}">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="pages.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-title-en="{e(title_en)}">
+<a class="skip" href="#main" data-en="Skip to content">انتقلوا إلى المحتوى</a>
+{top}
+<main id="main">
+{body}
+</main>
+{foot}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="إغلاق" data-en-label="Close"></button><figure><img alt=""><figcaption></figcaption></figure></div>
+<script src="ref.js" defer></script>
+</body>
+</html>
+'''
+    open(os.path.join(OUT, name), 'w').write(doc)
+    return name
+
+
+def btn_add(kind, pid, ar='أضيفوها إلى السلة', en='Add to bag', cls='btn ink'):
+    return f'<button type="button" class="{cls}" data-add="{kind}:{pid}" data-en="{e(en)}">{ar}</button>'
+
+
+def price(kind):
+    return f'€{PRICES[kind]}'
+
+
+# ------------------------------------------------------------------ home
+
+def build_home():
+    body = open(os.path.join(HERE, 'home.html')).read()
+    links = {
+        'See the calendars': 'calendars.html', 'Order it printed': 'calendars.html#order', 'All pieces': 'calendars.html',
+        'Request a design': '#', 'Read the whole story': 'story.html',
+    }
+    # point the stand-in links of step 2 at the new pages
+    hrefs = ['paintings.html', 'calendars.html#bottles', 'calendars.html#palestine', 'stickers.html',
+             'postcards.html', 'gaza.html', 'book.html']
+    cards = iter(hrefs)
+    body = re.sub(r'<a href="#" class="cc([^"]*)" data-soon', lambda m: f'<a href="{next(cards)}" class="cc{m.group(1)}"', body)
+    for en, href in links.items():
+        if href == '#':
+            continue
+        body = re.sub(r'<a href="#"([^>]*?) data-soon data-en="' + re.escape(en) + '"', f'<a href="{href}"\\1 data-en="{en}"', body)
+    body = body.replace('<a href="#" data-soon data-en="All pieces">', '<a href="calendars.html" data-en="All pieces">')
+    body = body.replace('<a href="#" class="hs-cap" data-soon>', '<a href="paintings.html" class="hs-cap" id="hscap">')
+    page('index.html', 'home', 'Mass & Grass · فن من غزة بالألوان المائية', 'Mass & Grass · watercolours from Gaza',
+         'A preview of the Mass & Grass home page rebuilt on a reference layout: a white shop page in Arabic and English for '
+         'watercolours painted in Gaza. It shows the 2027 calendars with a countdown, a turning row of collections, a grid '
+         'of seven collection cards, the artist\'s story, questions and a dark footer.', body)
+
+
+# ------------------------------------------------------------------ calendars (the reference's limited edition page)
+
+def build_calendars():
+    C, P, G = CAT['calendar'], CAT['palestine'], CAT['gaza']
+    cp = C['pages']
+    ring = ''.join(
+        f'<button type="button" class="rg-i" style="--i:{i}" data-i="{i}" aria-label="{e(cp[i+1]["n"][1])}">'
+        f'<img src="assets/t-v2-{pad(i+1)}.webp" alt="" width="220" height="309"></button>' for i in range(12))
+    months_ar = [p['n'][1] for p in cp[1:]]
+    months_en = [p['n'][0] for p in cp[1:]]
+    desk_thumbs = ''.join(
+        f'<button type="button" class="dk-t{" on" if i == 2 else ""}" data-i="{i}"><img src="assets/t-v2-{pad(i+1)}.webp" alt="" width="220" height="309">'
+        f'<b data-en="{e(months_en[i])}">{months_ar[i]}</b></button>' for i in range(12))
+    gp = G['pages']
+    gz_list = ''.join(
+        f'<li><button type="button" class="gl-i{" on" if i == 0 else ""}" data-i="{i}"><span class="gl-n">{pad(i+1)}</span>'
+        f'<b data-en="{e(gp[i+1]["n"][0])}">{gp[i+1]["n"][1]}</b></button></li>' for i in range(12))
+    pal_photos = [('pm-2', 'حزيران على حامله', 'June on its stand'), ('pm-3', 'شباط وأيار', 'February and May'),
+                  ('pm-4', 'تشرين الأول وكانون الأول', 'October and December')]
+    pal_chips = ''.join(
+        f'<button type="button" class="sw{" on" if i == 0 else ""}" data-src="assets/{k}.webp"><i style="--sw:{c}"></i>{t(ar, en)}</button>'
+        for i, ((k, ar, en), c) in enumerate(zip(pal_photos, ['var(--coral)', 'var(--sage)', 'var(--aqua)'])))
+    data = {
+        'desk': [{'src': f'assets/v2-{pad(i+1)}.webp', 'n': [cp[i+1]['n'][1], cp[i+1]['n'][0]], 'q': [cp[i+1]['q'][1], cp[i+1]['q'][0]]} for i in range(12)],
+        'gaza': [{'src': f'assets/gz-{pad(i+1)}.webp', 'n': [gp[i+1]['n'][1], gp[i+1]['n'][0]], 'q': [gp[i+1]['q'][1], gp[i+1]['q'][0]]} for i in range(12)],
+    }
+    chip = lambda ar, en: f'<span class="chip" data-en="{e(en)}">{ar}</span>'
+    body = f'''<script type="application/json" id="caldata">{json.dumps(data, ensure_ascii=False)}</script>
+
+<!-- hero: the twelve months in a ring round the year -->
+<section class="xc-hero" aria-labelledby="xch">
+  <div class="xc-hero-grid">
+    <div class="xc-txt">
+      <span class="eye"><i class="dot" aria-hidden="true"></i><span data-en="New · until the first day of 2027">جديد · حتى أول يوم في 2027</span></span>
+      <h1 class="disp xc-h" id="xch"><span class="xc-big" data-en="Calendar 2027">تقويم 2027</span><span class="xc-sub" data-en="A whole year of stories">سنةٌ كاملة من الحكايات</span></h1>
+      <p class="lead" data-en="Three calendars that Farah painted in Gaza: a desk calendar with a bottle for every month, Palestine through time and space, and a small calendar of places in Gaza. A high-resolution PDF, or printed on card and shipped with its stand.">ثلاثة تقاويم رسمتها فرح في غزة: تقويم مكتب بقارورة لكل شهر، وفلسطين عبر الزمان والمكان، وتقويم صغير لأماكن من غزة. ملف PDF عالي الدقة، أو مطبوعًا على كرتون ويصلكم مع حامله.</p>
+      <span class="cd-l" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
+      <div class="cd" data-cd role="timer" aria-live="off">
+        <span class="cd-c"><b data-k="d">00</b><small data-en="days">أيام</small></span>
+        <span class="cd-c"><b data-k="h">00</b><small data-en="hours">ساعات</small></span>
+        <span class="cd-c"><b data-k="m">00</b><small data-en="minutes">دقائق</small></span>
+        <span class="cd-c"><b data-k="s">00</b><small data-en="seconds">ثوانٍ</small></span>
+      </div>
+      <div class="ctas">
+        <a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a>
+        <a href="#bottles" class="btn ghost" data-en="See the pages">شوفوا الصفحات</a>
+      </div>
+      <div class="stats xc-stats">
+        <div><div class="num">3</div><div class="lab" data-en="calendars">تقاويم</div></div>
+        <div><div class="num">12</div><div class="lab" data-en="months in each">شهرًا في كل تقويم</div></div>
+        <div><div class="num">39</div><div class="lab" data-en="painted pages">صفحة مرسومة</div></div>
+        <div><div class="num">2</div><div class="lab" data-en="ways: PDF or printed">صيغتان: PDF ومطبوع</div></div>
+      </div>
+    </div>
+    <div class="xc-pic">
+      <div class="ring" id="ring">
+        <div class="rg-c"><b>2027</b><span class="rg-m" id="rgm">{months_ar[0]}</span><span class="rg-q" id="rgq">{cp[1]['q'][1]}</span></div>
+        {ring}
+      </div>
+      <p class="rg-cap" id="rgcap" data-en="Things kept in bottles, the 2027 desk calendar">أشياء نحفظها في قوارير، تقويم المكتب 2027</p>
+    </div>
+  </div>
+</section>
+
+<!-- 01 the desk calendar, month by month -->
+<section class="xc-sec" id="bottles" aria-labelledby="h01">
+  <div class="xc-desk-grid">
+    <div class="xc-copy reveal">
+      <span class="xc-no"><b>01</b>{t('تقويم المكتب · A5', 'Desk calendar · A5')}</span>
+      <h2 class="disp xc-h2" id="h01" data-en="Twelve months, and a bottle for every month">اثنا عشر شهرًا، وقارورة لكل شهر</h2>
+      <p class="xc-lead" data-en="Farah painted something we keep for every month of 2027: a star, a heart, the sea. The weeks start on Saturday, and the cover holds the whole year.">رسمت فرح لكل شهر من 2027 شيئًا نحفظه: نجمة، قلبًا، بحرًا. يبدأ الأسبوع يوم السبت، ويحمل الغلاف السنة كلها.</p>
+      <div class="chips-row">{chip('13 صفحة: الغلاف و12 شهرًا', '13 pages: the cover and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}{chip('كرتون مطفأ 300 غرام', '300 gsm matte card')}{chip('PDF أو مطبوع', 'PDF or printed')}</div>
+      <div class="ctas">{btn_add('calendar', 'calendar-2027', 'اطلبوا تقويم القوارير', 'Order the bottles calendar')}<span class="xc-price">{price('calendar')} PDF · €{PRICES['calendarPrint']} {t('مطبوعًا', 'printed')}</span></div>
+    </div>
+    <div class="xc-fig">
+      <div class="dk" id="desk" data-i="2">
+        <div class="dk-card"><img id="dkimg" src="assets/v2-03.webp" alt="" width="1100" height="1545"></div>
+        <div class="dk-bar">
+          <button type="button" class="arr" data-d="-1" aria-label="الشهر السابق" data-en-label="Previous month">{SVG['prev']}</button>
+          <p class="dk-cap"><b id="dkn">03 · {months_ar[2]}</b><span id="dkq">{cp[3]['q'][1]}</span></p>
+          <button type="button" class="arr" data-d="1" aria-label="الشهر التالي" data-en-label="Next month">{SVG['next']}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dk-row" id="dkrow">{desk_thumbs}</div>
+</section>
+
+<!-- 02 the three calendars, hanging side by side -->
+<section class="xc-sec" id="three" aria-labelledby="h02">
+  <div class="xc-head reveal">
+    <span class="xc-no"><b>02</b>{t('ثلاثة تقاويم · 2027', 'Three calendars · 2027')}</span>
+    <h2 class="disp xc-h2" id="h02" data-en="Three calendars, three stories">ثلاثة تقاويم، ثلاث حكايات</h2>
+    <p class="xc-lead" data-en="Things kept in a bottle, Palestine's crafts and places across time, and the places of Gaza that Farah passed through. Each one holds a whole year.">أشياء نحفظها في قارورة، وحِرف فلسطين وأماكنها عبر الزمان، وأماكن من غزة مرّت بها فرح. وكل تقويم يحمل سنة كاملة.</p>
+  </div>
+  <div class="hang reveal">
+    <a href="#bottles" class="hg"><span class="pin" aria-hidden="true"></span><img src="assets/v2-00.webp" alt="" width="1100" height="1545"><b data-en="Things kept in bottles">أشياء نحفظها في قوارير</b><small>A5 · 2027</small></a>
+    <a href="#palestine" class="hg mid"><span class="pin" aria-hidden="true"></span><img src="assets/ps-00.webp" alt="" width="1100" height="1561"><b data-en="Palestine, through time and space">فلسطين، عبر الزمان والمكان</b><small>A5 · 2027</small></a>
+    <a href="#gaza" class="hg"><span class="pin" aria-hidden="true"></span><img src="assets/gz-00.webp" alt="" width="628" height="1100"><b data-en="Places in Gaza">أماكن من غزة</b><small data-en="8 × 14 cm · 2027">8 × 14 سم · 2027</small></a>
+  </div>
+  <div class="chips-row c">{chip('3 تقاويم', '3 calendars')}{chip('الغلاف و12 شهرًا في كل تقويم', 'The cover and 12 months in each')}{chip('PDF عالي الدقة للطباعة', 'High-resolution PDF to print')}{chip('مطبوعًا مع حامله', 'Printed, with its stand')}</div>
+  <div class="ctas c"><a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a></div>
+</section>
+
+<!-- 03 places in Gaza: a list of the twelve places beside the page -->
+<section class="xc-sec" id="gaza" aria-labelledby="h03">
+  <div class="xc-head reveal">
+    <span class="xc-no"><b>03</b>{t('أماكن من غزة · تقويم صغير', 'Places in Gaza · small calendar')}</span>
+    <h2 class="disp xc-h2" id="h03" data-en="Twelve places, in one year">اثنا عشر مكانًا، في سنة واحدة</h2>
+    <p class="xc-lead" data-en="From the road to Deir al-Balah in January to the old house in December: each month a place in Gaza that Farah painted, and a QR code on every page that opens its story.">من الطريق إلى دير البلح في كانون الثاني إلى البيت القديم في كانون الأول: لكل شهر مكان من غزة رسمته فرح، وعلى كل صفحة رمز QR يفتح حكايته.</p>
+  </div>
+  <div class="gz-grid">
+    <ol class="gl" id="gzlist" aria-label="الأماكن" data-en-label="The places">{gz_list}</ol>
+    <div class="gz-fig">
+      <div class="gz-card"><img id="gzimg" src="assets/gz-01.webp" alt="" width="628" height="1100"></div>
+      <div class="dk-bar">
+        <button type="button" class="arr" data-gd="-1" aria-label="المكان السابق" data-en-label="Previous place">{SVG['prev']}</button>
+        <p class="dk-cap"><b id="gzn">01 · {gp[1]['n'][1]}</b><span id="gzq">{gp[1]['q'][1]}</span></p>
+        <button type="button" class="arr" data-gd="1" aria-label="المكان التالي" data-en-label="Next place">{SVG['next']}</button>
+      </div>
+    </div>
+  </div>
+  <div class="chips-row c">{chip('12 مكانًا، مكان لكل شهر', '12 places, one for each month')}{chip('مقاس 8 × 14 سم', '8 × 14 cm')}{chip('رمز QR لحكاية كل مكان', 'A QR code to each place\'s story')}</div>
+  <div class="ctas c">{btn_add('calendar', 'gaza-2027', 'اطلبوا أماكن من غزة', 'Order Places in Gaza')}<a href="gaza.html" class="btn ghost" data-en="Everything Farah painted of Gaza">كل ما رسمته فرح عن غزة</a></div>
+</section>
+
+<!-- 04 Palestine, in the owner's own photographs -->
+<section class="xc-sec" id="palestine" aria-labelledby="h04">
+  <div class="xc-pal-grid">
+    <div class="xc-copy reveal">
+      <span class="xc-no"><b>04</b>{t('فلسطين · A5', 'Palestine · A5')}</span>
+      <h2 class="disp xc-h2" id="h04" data-en="Palestine, through time and space">فلسطين، عبر الزمان والمكان</h2>
+      <p class="xc-lead" data-en="The taboon, the sabat's passage and the old crafts: a month for each, set for 2027 with its holidays. Choose a photograph to see it on its stand.">الطابون وممرّ الساباط والحِرف القديمة: شهر لكلٍّ منها، بتواريخ 2027 وأعيادها. اختاروا صورة لترَوه على حامله.</p>
+      <div class="sws" id="psw">{pal_chips}</div>
+      <div class="chips-row">{chip('14 صفحة: الغلاف والمقدمة و12 شهرًا', '14 pages: cover, intro and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}</div>
+      <div class="ctas">{btn_add('calendar', 'palestine-2027', 'اطلبوا تقويم فلسطين', 'Order the Palestine calendar')}</div>
+    </div>
+    <div class="xc-fig"><div class="ph-card"><img id="psimg" src="assets/pm-2.webp" alt="" width="1800" height="1200"></div></div>
+  </div>
+</section>
+
+<!-- 05 from the same story: stickers and postcards -->
+<section class="xc-sec" id="more" aria-labelledby="h05">
+  <div class="xc-head reveal">
+    <span class="xc-no"><b>05</b>{t('ملصقات وبطاقات', 'Stickers and postcards')}</span>
+    <h2 class="disp xc-h2" id="h05" data-en="Small stories, in two shapes">حكايات صغيرة، بشكلين</h2>
+    <p class="xc-lead" data-en="The lemons, the ka’ak and the clay jug as stickers cut along their edges, and the paintings as postcards with Farah’s note on the back.">الليمون والكعك وإبريق الفخار ملصقاتٍ مقصوصة على حوافها، واللوحات بطاقاتٍ بريدية وعلى ظهرها كلمة من فرح.</p>
+  </div>
+  <div class="two-shapes reveal">
+    <a href="stickers.html" class="sk-card" aria-label="الملصقات" data-en-label="Stickers">
+      <img src="assets/s-lemons.webp" alt="" width="577" height="984"><img src="assets/s-kaak.webp" alt=""><img src="assets/s-jug.webp" alt=""><img src="assets/s-olives.webp" alt="">
+    </a>
+    <a href="postcards.html" class="pc-fan" aria-label="البطاقات البريدية" data-en-label="Postcards">
+      <img src="assets/t-hero.webp" alt="" width="640" height="440"><img src="assets/t-waves.webp" alt=""><img src="assets/t-house.webp" alt=""><img src="assets/t-boatman.webp" alt="">
+    </a>
+  </div>
+  <div class="chips-row c">{chip('24 ملصقًا', '24 stickers')}{chip('15 بطاقة بريدية', '15 postcards')}{chip('PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line')}</div>
+  <div class="ctas c"><a href="stickers.html" class="btn ink" data-en="See the stickers">شوفوا الملصقات</a><a href="postcards.html" class="btn ghost" data-en="See the postcards">شوفوا البطاقات</a></div>
+</section>
+
+<!-- 06 how to order -->
+<section class="xc-sec" id="how" aria-labelledby="h06">
+  <div class="xc-head reveal">
+    <span class="xc-no"><b>06</b>{t('طريقة الطلب', 'How to order')}</span>
+    <h2 class="disp xc-h2" id="h06" data-en="Three steps, and your year is ready">ثلاث خطوات، وسنتكم جاهزة</h2>
+  </div>
+  <ol class="steps">
+    <li class="reveal"><b>01</b><h3 data-en="Choose your calendar">اختاروا تقويمكم</h3><p data-en="Bottles, Palestine or Places in Gaza: as a PDF to print, or printed and shipped with its stand.">القوارير أو فلسطين أو أماكن من غزة: ملفًا تطبعونه، أو مطبوعًا يصلكم مع حامله.</p></li>
+    <li class="reveal"><b>02</b><h3 data-en="Pay by card or PayPal">ادفعوا بالبطاقة أو PayPal</h3><p data-en="The price includes everything. Printed copies show the shipping to your country before you pay.">السعر شامل. وللنسخة المطبوعة يظهر الشحن إلى بلدكم قبل الدفع.</p></li>
+    <li class="reveal"><b>03</b><h3 data-en="Receive it">استلموه</h3><p data-en="The PDF reaches you at once, on the page and by e-mail; the printed calendar comes by post.">يصلكم الملف فورًا على الصفحة وبالبريد الإلكتروني، والمطبوع بالبريد.</p></li>
+  </ol>
+</section>
+
+<!-- the last call -->
+<section class="xc-final reveal" id="order" aria-labelledby="hfin">
+  <span class="eye" data-en="New · the 2027 calendars">جديد · تقاويم 2027</span>
+  <h2 class="disp xc-fin-h" id="hfin" data-en="Before the year begins">قبل أن تبدأ السنة</h2>
+  <span class="cd-l" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
+  <div class="cd" data-cd role="timer" aria-live="off">
+    <span class="cd-c"><b data-k="d">00</b><small data-en="days">أيام</small></span>
+    <span class="cd-c"><b data-k="h">00</b><small data-en="hours">ساعات</small></span>
+    <span class="cd-c"><b data-k="m">00</b><small data-en="minutes">دقائق</small></span>
+    <span class="cd-c"><b data-k="s">00</b><small data-en="seconds">ثوانٍ</small></span>
+  </div>
+  <div class="fin-pick">
+    {btn_add('calendar', 'calendar-2027', 'القوارير', 'Bottles', 'btn ink')}
+    {btn_add('calendar', 'palestine-2027', 'فلسطين', 'Palestine', 'btn ink')}
+    {btn_add('calendar', 'gaza-2027', 'أماكن من غزة', 'Places in Gaza', 'btn ink')}
+  </div>
+  <a href="index.html#cols" class="btn ghost" data-en="The rest of our work">باقي أعمالنا</a>
+</section>
+'''
+    page('calendars.html', 'calendars', 'تقاويم 2027 · Mass & Grass', 'The 2027 calendars · Mass & Grass',
+         'The three 2027 calendars painted by Farah in Gaza, on one page: the months in a ring with a countdown to 2027, '
+         'the desk calendar month by month, the three calendars hanging, twelve places in Gaza, the Palestine calendar '
+         'in photographs, stickers and postcards, how to order, and a last call.', body, layout='xc')
+
+
+# ------------------------------------------------------------------ paintings
+
+def build_paintings():
+    ps = KIND['painting']
+    n = len(ps)
+    cf = ''.join(
+        f'<a href="{piece_url("painting", p["id"])}" class="cf-i" data-i="{i}" draggable="false">'
+        f'<img src="assets/t-{p["id"]}.webp" alt="{e(p["title_ar"])}" data-en-alt="{e(p["title_en"])}" width="640" height="440" draggable="false"></a>'
+        for i, p in enumerate(ps))
+    thumbs = ''.join(f'<button type="button" class="cf-t{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}"><img src="assets/t-{p["id"]}.webp" alt=""></button>' for i, p in enumerate(ps))
+    data = [{'id': p['id'], 'n': [p['title_ar'], p['title_en']], 'u': piece_url('painting', p['id'])} for p in ps]
+
+    def mock(p, where):
+        i = p['id']
+        if where == 'wall':
+            for f in (f'pf-{i}-wall-l-600.webp', f'pf-{i}-wall-p-680.webp'):
+                if has(f):
+                    return f
+        else:
+            for f in (f'pf-{i}-mk-desk-600.webp', f'pf-{i}-mk-bench-1024.webp'):
+                if has(f):
+                    return f
+        return f't-{i}.webp'
+
+    def row(where, items):
+        cells = ''.join(f'<a href="{piece_url("painting", p["id"])}" class="mq-i"><img src="assets/{mock(p, where)}" alt="" loading="lazy">'
+                        f'<b data-en="{e(p["title_en"])}">{p["title_ar"]}</b></a>' for p in items)
+        dup = cells.replace('class="mq-i"', 'class="mq-i" aria-hidden="true" tabindex="-1"')
+        return f'<div class="mq"><div class="mq-in">{cells}{dup}</div></div>'
+
+    half = (n + 1) // 2
+    body = f'''<script type="application/json" id="cfdata">{json.dumps(data, ensure_ascii=False)}</script>
+
+<!-- head -->
+<section class="phead" aria-labelledby="ph">
+  <span class="eye" data-en="An open gallery · watercolour on paper">معرض مفتوح · ألوان مائية على ورق</span>
+  <h1 class="disp ph-h" id="ph"><span data-en="Gaza by the sea,">غزة على البحر،</span><br><span class="acc" data-en="painting by painting">لوحةً لوحة</span></h1>
+  <p class="ph-lead" data-en="Twenty-one watercolours: the sea, the alleys, home, and the girls who dream in them. Drag to walk the gallery, and press any painting to see it whole.">إحدى وعشرون لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها. اسحبوا لتتمشّوا في المعرض، واضغطوا على أي لوحة لتروها كاملة.</p>
+</section>
+
+<!-- the gallery: a turning row of paintings -->
+<section class="cfw" aria-label="المعرض" data-en-label="The gallery">
+  <div class="cf" id="cf" tabindex="0" aria-roledescription="carousel">{cf}</div>
+  <div class="cf-info">
+    <div class="cf-txt"><span class="cf-no" id="cfno">01 / {pad(n)}</span><h2 class="disp cf-h" id="cfn">{ps[0]['title_ar']}</h2><p id="cfl" data-en="Watercolour by Farah Al-Helou · a file to print up to A3">لوحة مائية لفرح الحلو · ملف للطباعة حتى A3</p></div>
+    <div class="cf-act">
+      <button type="button" class="btn ink" id="cfadd" data-add="painting:{ps[0]['id']}" data-en="Add to bag · {price('painting')}">أضيفوها إلى السلة · {price('painting')}</button>
+      <div class="cf-arr"><button type="button" class="arr" data-cfd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button><span class="cf-line" aria-hidden="true"><i id="cfbar"></i></span><button type="button" class="arr" data-cfd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button></div>
+    </div>
+  </div>
+  <div class="cf-ts" id="cfts">{thumbs}</div>
+</section>
+
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- the paintings at home: two rows that move by themselves -->
+<section class="athome" aria-labelledby="ah">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="The second gallery · {n} paintings">المعرض الثاني · {n} لوحة</span>
+    <h2 class="disp" id="ah" data-en="On the wall, and on the desk">على الحائط، وعلى المكتب</h2>
+    <p data-en="Every painting in a frame in a real room. The rows move by themselves: hold one with your finger or the mouse, and press a painting to open it.">كل لوحة في إطار داخل غرفة حقيقية. يتحرّك الشريطان وحدهما: أوقفوهما بالإصبع أو بالفأرة، واضغطوا على أي لوحة لتفتحوها.</p>
+    <div class="seg" data-tabs="ah" role="tablist"><button type="button" class="on" data-tab="wall" role="tab" aria-selected="true" data-en="On the wall">على الحائط</button><button type="button" data-tab="desk" role="tab" aria-selected="false" data-en="On the desk">على المكتب</button></div>
+  </div>
+  <div data-panel="ah:wall">{row('wall', ps[:half])}{row('wall', ps[half:])}</div>
+  <div data-panel="ah:desk" hidden>{row('desk', ps[:half])}{row('desk', ps[half:])}</div>
+</section>
+
+{about('عن المجموعة', 'About the collection', 'لوحات مائية رُسمت في غزة', 'Watercolours painted in Gaza', [
+        ('رسمت فرح هذه اللوحات بالألوان المائية في غزة: ساحل غزة وموجه، وأزقّتها، والبيت، وفتيات يحلمن بالقمر والحمام. بعضها من دفتر الرسم الذي رافقها في النزوح.', 'Farah painted these watercolours in Gaza: its coast and waves, its alleys, home, and girls who dream of the moon and the doves. Some come from the sketchbook that stayed with her through displacement.'),
+        ('كل لوحة ملف عالي الدقة (PDF وPNG بدقة 300 dpi) تطبعونه حتى مقاس A3، ويصلكم فور الدفع.', 'Each painting is a high-resolution file (PDF and PNG at 300 dpi) to print up to A3, and it reaches you as soon as you pay.')],
+        index_row([(piece_url('painting', p['id']), p['title_ar'], p['title_en']) for p in ps]))}
+'''
+    page('paintings.html', 'paintings', 'اللوحات · Mass & Grass', 'Paintings · Mass & Grass',
+         'Farah Al-Helou\'s watercolours from Gaza in a turning gallery you can drag, with a row of thumbnails, then the '
+         'same paintings framed in real rooms in two moving rows, and an index of all twenty-one.', body)
+
+
+# ------------------------------------------------------------------ stickers
+
+STK_GROUPS = [
+    ('kitchen', 'من المطبخ', 'From the kitchen', 'ليمون وزيتون وكعك وإبريق: ما على مائدة البيت.', 'Lemons, olives, ka’ak and a jug: what is on the table at home.',
+     ['s-lemons', 's-olives', 's-kaak', 's-jug', 's-jaffa', 's-pomegranate', 's-cactus']),
+    ('sea', 'من البحر', 'From the sea', 'صيادو غزة وساحلها، والموج والسمك.', 'Gaza’s fishers and its coast, the waves and the fish.',
+     ['s-fishers', 's-coast', 'waves', 'seafish', 'psea', 'boattop']),
+    ('dreams', 'أحلام', 'Dreams', 'القمر والشماريخ وفتاة الحمام: لوحات صارت ملصقات.', 'The moon, the sparklers and the dove girl: paintings turned into stickers.',
+     ['pmoon', 'pmoonsleep', 'sparklers', 'dovegirl', 'guitar', 'blueflowers']),
+    ('ride', 'مشاوير', 'Rides', 'دراجة وفيل وجذور: مشاوير صغيرة.', 'A bike, an elephant and roots: small journeys.',
+     ['s-whale', 'girl-bike', 's-family', 'house', 'pflower']),
+]
+
+
+def stk_img(p):
+    """Die-cut stickers have their own cut-out; the round and square ones are paintings (use the 640px copy)."""
+    i = p['id']
+    return f'{i}.webp' if i.startswith(('s-', 'girl')) else f't-{i}.webp'
+
+
+def build_stickers():
+    ss = KIND['sticker']
+    by = {p['id']: p for p in ss}
+    shape = lambda p: (p.get('extra') or {}).get('shape', 'die')
+
+    def stk(p, cls='g-i'):
+        return (f'<div class="{cls} sh-{shape(p)}"><a href="{piece_url("sticker", p["id"])}" class="g-pic"><img src="assets/{stk_img(p)}" alt="" loading="lazy"></a>'
+                f'<b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>{btn_add("sticker", p["id"], "أضيفوه إلى السلة", "Add to bag", "pill")}</div>')
+
+    grid = ''.join(stk(p) for p in ss)
+    tabs = ''.join(f'<button type="button" class="{"on" if i == 0 else ""}" data-tab="{k}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{t(ar, en)}<i>{len(ids)}</i></button>'
+                   for i, (k, ar, en, _, _, ids) in enumerate(STK_GROUPS))
+    panels = ''.join(
+        f'<div data-panel="sg:{k}"{" hidden" if i else ""}><p class="tp-eye">{t(f"مجموعة · {len(ids)} ملصقات", f"Collection · {len(ids)} stickers")}</p>'
+        f'<p class="tp-lead" data-en="{e(den)}">{dar}</p><div class="x-g">{"".join(stk(by[x], "g-i") for x in ids if x in by)}</div></div>'
+        for i, (k, ar, en, dar, den, ids) in enumerate(STK_GROUPS))
+    floaters = ['s-lemons', 's-pomegranate', 's-jaffa', 's-kaak', 's-olives', 's-jug']
+    fl = ''.join(f'<img class="fl f{i}" src="assets/{k}.webp" alt="">' for i, k in enumerate(floaters))
+    # the blank photos get a real sticker laid on the object (regions from web/assets/js/mock.js THING)
+    mocks = [('sh-sk.webp', 'ورقة ملصقات', 'A sticker sheet', None),
+             ('sk-laptop.webp', 'على الحاسوب', 'On a laptop', ('s-jaffa', .13, .15, .75, .70, .2, -6)),
+             ('sk-notebook.webp', 'على الدفتر', 'On a notebook', ('s-olives', .275, .05, .395, .905, .24, 5)),
+             ('sk-phone.webp', 'على الهاتف', 'On a phone', ('s-lemons', .35, .25, .31, .665, .2, -4))]
+    def mkfig(f, ar, en, st):
+        lay = ''
+        if st:
+            k, x, y, w, h, sz, rot = st
+            lay = (f'<img class="mk-st" src="assets/{k}.webp" alt="" loading="lazy" '
+                   f'style="left:{(x + w / 2) * 100:.1f}%;top:{(y + h / 2) * 100:.1f}%;width:{sz * 100:.0f}%;rotate:{rot}deg">')
+        return f'<figure class="mk reveal"><img src="assets/{f}" alt="" loading="lazy">{lay}<figcaption data-en="{e(en)}">{ar}</figcaption></figure>'
+    mk = ''.join(mkfig(*m) for m in mocks)
+    body = f'''<!-- hero: the words beside a scatter of stickers -->
+<section class="stk-hero" aria-labelledby="skh">
+  <div class="hero2-grid">
+    <div class="hero2-txt">
+      <span class="eye" data-en="The sticker collection">مجموعة الملصقات</span>
+      <h1 class="disp sk-h" id="skh"><span data-en="Stickers">ملصقات</span><br><span class="acc2" data-en="from home,">من البلاد،</span><br><span data-en="stuck">تُلصق</span> <span class="acc" data-en="everywhere">في كل مكان</span></h1>
+      <p class="lead2" data-en="{len(ss)} stickers that Farah painted: lemons, olives, the clay jug and the sea of Gaza. Choose one, and the file reaches you at once, ready to print and cut.">{len(ss)} ملصقًا رسمتها فرح: ليمون وزيتون وإبريق الفخار وبحر غزة. اختاروا ملصقًا، فيصلكم ملفه فورًا جاهزًا للطباعة والقص.</p>
+      <div class="ctas"><a href="#all" class="btn ink" data-en="See every sticker">شوفوا كل الملصقات</a><a href="#sets" class="btn ghost" data-en="The collections">المجموعات</a></div>
+    </div>
+    <div class="fls" aria-hidden="true">{fl}</div>
+  </div>
+</section>
+
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- in real life -->
+<section class="mocks" aria-labelledby="mkh">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="In real life">في الحياة اليومية</span>
+    <h2 class="disp" id="mkh" data-en="Stick them wherever you like">الصقوها أينما شئتم</h2>
+    <p data-en="On a notebook, a laptop, a water bottle or a phone: the stickers go wherever you go.">على الدفتر واللابتوب وقارورة الماء والهاتف: ترافقكم الملصقات أينما ذهبتم.</p>
+  </div>
+  <div class="mk-grid">{mk}</div>
+</section>
+
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- every sticker -->
+<section class="gallery" id="all" aria-labelledby="gh">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="The whole collection">المجموعة كاملة</span>
+    <h2 class="disp" id="gh" data-en="Every sticker">كل الملصقات</h2>
+    <p data-en="Pass over any sticker and add it to your bag. {price('sticker')} each.">مرّروا فوق أي ملصق وأضيفوه إلى السلة. {price('sticker')} للملصق.</p>
+  </div>
+  <div class="g-grid">{grid}</div>
+</section>
+
+<!-- the collections -->
+<section class="sets" id="sets" aria-labelledby="sth2">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="Collections · {len(STK_GROUPS)}">المجموعات · {len(STK_GROUPS)}</span>
+    <h2 class="disp" id="sth2" data-en="The sticker collections">مجموعات الملصقات</h2>
+    <div class="seg big" data-tabs="sg" role="tablist">{tabs}</div>
+  </div>
+  <div class="tp">{panels}</div>
+</section>
+
+{about('عن المجموعة', 'About the collection', 'ملصقات رسمتها فرح في غزة', 'Stickers Farah painted in Gaza', [
+        (f'{len(ss)} ملصقًا من رسوم فرح: أشياء من مطبخ البيت، وبحر غزة وصيّادوه، ولوحاتها مقصوصة في دوائر ومستطيلات.', f'{len(ss)} stickers from Farah’s drawings: things from the kitchen at home, the sea of Gaza and its fishers, and her paintings cut into circles and rectangles.'),
+        ('كل ملصق ملف PNG بخلفية شفافة وخط قص، تطبعونه على ورق ملصقات في البيت أو عند أي مطبعة.', 'Each sticker is a transparent PNG with a cut line, to print on sticker paper at home or at any print shop.')],
+        index_row([(piece_url('sticker', p['id']), p['title_ar'], p['title_en']) for p in ss]))}
+'''
+    page('stickers.html', 'stickers', 'الملصقات · Mass & Grass', 'Stickers · Mass & Grass',
+         'Farah\'s stickers from Gaza: a hero with floating stickers, the stickers on real things, a grid of every sticker '
+         'with an add-to-bag button, four collections in tabs, and an index.', body)
+
+
+# ------------------------------------------------------------------ postcards
+
+PC_GROUPS = [
+    ('sea', 'البحر', 'The sea', 'ساحل غزة وموجه وقواربه.', 'The coast of Gaza, its waves and boats.', ['hero', 'waves', 'boatman', 'boattop', 'hill', 'psea']),
+    ('home', 'البيت', 'Home', 'البيت والزقاق والزهرة الكبيرة.', 'Home, the alley and the big flower.', ['house', 'alley', 'pcartgirl', 'pflower']),
+    ('dreams', 'أحلام', 'Dreams', 'فتاة الحمام والجيتار والقمر.', 'The dove girl, the guitar and the moon.', ['dovegirl', 'blueflowers', 'guitar', 'sparklers', 'pmoonsleep']),
+]
+
+
+def build_postcards():
+    pcs = KIND['postcard']
+    by = {p['id']: p for p in pcs}
+    hero = ['hero', 'waves', 'dovegirl', 'house', 'boatman', 'guitar', 'pflower']
+    fan = ''.join(f'<a href="{piece_url("postcard", k)}" class="pf-i" style="--k:{i}"><img src="assets/t-{k}.webp" alt="" width="640" height="440"></a>' for i, k in enumerate(hero))
+
+    def card(p):
+        i = p['id']
+        return (f'<a href="{piece_url("postcard", i)}" class="fc"><span class="fc-in"><img class="fc-f" src="assets/t-{i}.webp" alt="" loading="lazy">'
+                f'<img class="fc-b" src="assets/pcb-{i}-1200.webp" alt="" loading="lazy"></span>'
+                f'<span class="fc-no">PC-{pad(pcs.index(p) + 1)}</span><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b></a>')
+
+    tabs = ''.join(f'<button type="button" class="{"on" if i == 0 else ""}" data-tab="{k}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{t(ar, en)}<i>{len(ids)}</i></button>'
+                   for i, (k, ar, en, _, _, ids) in enumerate(PC_GROUPS))
+    panels = ''.join(
+        f'<div data-panel="pg:{k}"{" hidden" if i else ""}><p class="tp-eye">{t(f"مجموعة · {len(ids)} بطاقات", f"Collection · {len(ids)} cards")}</p>'
+        f'<p class="tp-lead" data-en="{e(den)}">{dar}</p><div class="x-grid">{"".join(card(by[x]) for x in ids if x in by)}</div></div>'
+        for i, (k, ar, en, dar, den, ids) in enumerate(PC_GROUPS))
+    body = f'''<!-- hero -->
+<section class="x-hero" aria-labelledby="pch">
+  <span class="eye" data-en="Small things">أشياء صغيرة</span>
+  <h1 class="disp xh-h" id="pch" data-en="Postcards that stay with you">بطاقات تبقى معكم</h1>
+  <p class="xh-lead" data-en="{len(pcs)} paintings as postcards, with Farah's note, a stamp and a postmark on the back. Choose a card, and the file reaches you ready to print.">{len(pcs)} لوحة على بطاقات بريدية، وعلى ظهرها كلمة من فرح وطابع وختم بريد. اختاروا بطاقة، فيصلكم ملفها جاهزًا للطباعة.</p>
+  <div class="pfan" aria-label="بطاقات" data-en-label="Postcards">{fan}</div>
+</section>
+
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- every card, in its collections; pass over a card to turn it -->
+<section class="sets" aria-labelledby="pch2">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="Collections · {len(PC_GROUPS)}">المجموعات · {len(PC_GROUPS)}</span>
+    <h2 class="disp" id="pch2" data-en="Every postcard">كل البطاقات</h2>
+    <div class="seg big" data-tabs="pg" role="tablist">{tabs}</div>
+  </div>
+  <div class="tp">{panels}</div>
+</section>
+
+{about('عن المجموعة', 'About the collection', 'بطاقات بريدية من لوحات فرح', 'Postcards from Farah’s paintings', [
+        ('وجه كل بطاقة لوحة من لوحات فرح، وعلى ظهرها كلمة منها وطابع وختم بريد ومكان تكتبون فيه.', 'The front of each card is one of Farah’s paintings; the back has her note, a stamp, a postmark and room for your own words.'),
+        (f'كل بطاقة ملف PDF بمقاس البطاقة البريدية (10 × 15 سم) بوجهين، {price("postcard")} للبطاقة.', f'Each card is a two-sided PDF at postcard size (10 × 15 cm), {price("postcard")} a card.')],
+        index_row([(piece_url('postcard', p['id']), p['title_ar'], p['title_en']) for p in pcs]))}
+'''
+    page('postcards.html', 'postcards', 'البطاقات البريدية · Mass & Grass', 'Postcards · Mass & Grass',
+         'Farah\'s postcards: a fan of cards under a short headline, then every postcard in three collections, each card '
+         'turning to its back (note, stamp and postmark) under the pointer, and an index.', body)
+
+
+# ------------------------------------------------------------------ book (the reference's bold works page)
+
+def build_book():
+    B = CAT['book']
+    man = json.load(open(os.path.join(ASSETS, 'book', 'book.json')))
+    pages = [s.split('assets/')[-1] for s in man.get('imgs', [])] or [f'book/pg-{pad(i)}.webp' for i in range(1, 9)]
+    wall = ''.join(
+        f'<figure class="wl reveal" style="--r:{[-1.2, .8, -.6, 1.1][i % 4]}deg"><button type="button" class="wl-f" data-lb="assets/{src}" data-cap="{pad(i+1)}">'
+        f'<img src="assets/{src}" alt="" loading="lazy"></button><figcaption><span>{pad(i+1)}</span>{t("صفحة من المعاينة", "A preview page")}</figcaption></figure>'
+        for i, src in enumerate(pages))
+    body = f'''<!-- hero: the cover beside the words -->
+<section class="cx-hero" aria-labelledby="bkh">
+  <div class="cx-grid">
+    <div class="cx-txt">
+      <span class="eye" data-en="The book · 2026">الكتاب · 2026</span>
+      <h1 class="disp cx-h" id="bkh" data-en="{e(B['title'][0])}">{B['title'][1]}</h1>
+      <p class="cx-lead" data-en="{e(B['credit'][0])}. How our grandparents in Palestine wasted nothing: about {B['pages']} pages, as a PDF.">{B['credit'][1]}. كيف لم يُضِع أجدادنا في فلسطين شيئًا: نحو {B['pages']} صفحة، ملف PDF.</p>
+      <div class="ctas">{btn_add('book', B['id'], f'اطلبوا الكتاب · {price("book")}', f'Order the book · {price("book")}')}<a href="#wall" class="btn ghost" data-en="Look inside">تصفّحوا الصفحات</a></div>
+    </div>
+    <button type="button" class="cx-cover" data-lb="{B['cover']}" data-cap="{e(B['title'][1])}"><img src="{B['cover']}" alt="" width="900" height="1200"><span class="cx-z" data-en="Press to enlarge">اضغطوا للتكبير</span></button>
+  </div>
+</section>
+
+<!-- intro -->
+<section class="cx-intro reveal" aria-labelledby="bki">
+  <span class="eye" data-en="Inside the book">داخل الكتاب</span>
+  <h2 class="disp cx-h2" id="bki" data-en="Pages from the book">صفحات من الكتاب</h2>
+  <p data-en="Farah’s drawings beside Najla’s words. These preview pages are temporary until the final file arrives; press any page to see it whole.">رسوم فرح بجانب كلمات نجلاء. صفحات المعاينة هذه مؤقتة حتى يصل الملف النهائي، واضغطوا على أي صفحة لتروها كاملة.</p>
+</section>
+
+<!-- the wall of pages -->
+<div class="cx-wall" id="wall">{wall}</div>
+
+{about('عن الكتاب', 'About the book', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', [
+        ('كتاب نصّه لنجلاء عبد اللطيف ورسومه لفرح الحلو، عن عادات أجدادنا في فلسطين التي لم تُضِع شيئًا: من المطبخ إلى الثياب إلى الأرض.', 'A book with text by Najla Abdellatif and drawings by Farah Al-Helou, about the habits of our grandparents in Palestine that wasted nothing: from the kitchen to clothes to the land.'),
+        (f'ملف PDF واحد، نحو {B["pages"]} صفحة، {price("book")}. يصلكم فور الدفع.', f'One PDF, about {B["pages"]} pages, {price("book")}. It reaches you as soon as you pay.')])}
+'''
+    page('book.html', 'book', 'الكتاب · Mass & Grass', 'The book · Mass & Grass',
+         'The book Zero Waste & Our Palestinian Ancestors (text by Najla Abdellatif, drawings by Farah Al-Helou): the cover '
+         'beside the title and an order button, then a wall of preview pages that open large.', body)
+
+
+# ------------------------------------------------------------------ story
+
+def build_story():
+    S = {s['id']: s for s in STORY['steps']}
+    sup = STORY['support']
+    ways = ''.join(f'<span class="chip" data-en="{e(w["en"])}">{w["ar"]}</span>' for w in sup['ways'])
+    body = f'''<!-- opening -->
+<section class="sty-open" aria-labelledby="soh">
+  <span class="eye" data-en="The story">الحكاية</span>
+  <h1 class="sty-names" id="soh"><span class="nm"><b data-en="Farah">فرح</b><small data-en="the painter">الرسّامة</small></span><i aria-hidden="true">×</i><span class="nm"><b data-en="Gaza">غزة</b><small data-en="al-Jalaa">الجلاء</small></span></h1>
+  <p class="sty-sub" data-en="A painter from <em>Gaza</em>… and her watercolours.">رسّامة من <em>غزة</em>… وألوانها المائية.</p>
+  <a href="#t1" class="sty-more"><span data-en="Read on">تابعوا القراءة</span><i aria-hidden="true"></i></a>
+</section>
+
+<!-- thread 1 -->
+<div class="sty-thread" id="t1">
+  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['home']['title']['en'])}">{S['home']['title']['ar']}</span></h2>
+    <p data-en="{e(S['home']['text']['en'])}">{S['home']['text']['ar']}</p>
+    <p data-en="{e(S['calendars']['text']['en'])}">{S['calendars']['text']['ar']}</p>
+    <div class="st-nums"><div><b>14</b><span data-en="my age when I began to draw">عمري حين بدأت الرسم</span></div><div><b class="acc">2</b><span data-en="displacements: az-Zawayda, then Deir al-Balah">نزوحان: الزوايدة، ثم دير البلح</span></div><div><b>1</b><span data-en="calendar, every year">تقويم، كل سنة</span></div></div>
+  </article>
+  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['war']['title']['en'])}">{S['war']['title']['ar']}</span></h2>
+    <p data-en="{e(S['war']['text']['en'])}">{S['war']['text']['ar']}</p>
+    <div class="chips-row"><span class="chip" data-en="Sketchbook">دفتر الرسم</span><span class="chip" data-en="Watercolour">ألوان مائية</span><span class="chip" data-en="Photographs">صور</span></div>
+  </article>
+</div>
+
+<!-- pull quote -->
+<section class="sty-pull reveal"><p data-en="MASS&amp;GRASS is here to tell everything we have lived.">MASS&amp;GRASS هنا ليروي كل ما عشناه.</p></section>
+
+<!-- thread 2 -->
+<div class="sty-thread">
+  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['calendar']['title']['en'])}">{S['calendar']['title']['ar']}</span></h2>
+    <p data-en="{e(S['calendar']['text']['en'])}">{S['calendar']['text']['ar']}</p>
+    <blockquote data-en="{e(S['calendar']['quote']['en'])}">{S['calendar']['quote']['ar']}</blockquote>
+  </article>
+  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="Return, and a bombed home">العودة، وبيت مقصوف</span></h2>
+    <p data-en="{e(S['return']['text']['en'] + ' ' + S['again']['text']['en'] + ' ' + S['bombed']['text']['en'])}">{S['return']['text']['ar']} {S['again']['text']['ar']} {S['bombed']['text']['ar']}</p>
+    <div class="wish"><div class="w"><b data-en="al-Jalaa">الجلاء</b><span data-en="our home, bombed">بيتنا، مقصوفًا</span></div><div class="w"><b data-en="Deir al-Balah">دير البلح</b><span data-en="the second displacement">النزوح الثاني</span></div><div class="w on"><b data-en="Tel al-Hawa">تل الهوا</b><span data-en="a rented home in Gaza">بيت مستأجر في غزة</span></div></div>
+  </article>
+</div>
+
+<!-- the stamp -->
+<section class="sty-stamp reveal" aria-labelledby="sst">
+  <div class="stamp" aria-hidden="true"><div class="stamp-p"><div class="stamp-in"><span class="logo"></span><b>Mass &amp; Grass</b><span class="st-d">2025 · <span data-en="al-Saraya, Gaza">السرايا، غزة</span></span><span class="pm-mark">GAZA<br>2025</span></div></div></div>
+  <p id="sst" data-en="{e(S['office']['text']['en'])}">{S['office']['text']['ar']}</p>
+</section>
+
+<!-- the call -->
+<section class="sty-call reveal" aria-labelledby="scl">
+  <h2 class="disp" id="scl" data-en="Art does not bring back what was lost, but it helps us go on">الفنّ لا يعيد ما فُقد، لكنه يساعدنا على الاستمرار</h2>
+  <p data-en="{e(sup['text']['en'])}">{sup['text']['ar']}</p>
+  <div class="chips-row c">{ways}</div>
+  <div class="ctas c"><a href="#" class="btn ink" data-mock>{SVG['heart']}{t(sup['donate']['ar'], sup['donate']['en'])}</a><a href="#" class="btn ghost" data-mock>{SVG['cup']}{t(sup['kofi']['ar'], sup['kofi']['en'])}</a><a href="index.html#cols" class="btn ghost" data-en="Browse the collections">تصفّحوا المجموعات</a></div>
+  <p class="sig" data-en="Farah · Gaza">فرح · غزة</p>
+</section>
+'''
+    page('story.html', 'story', 'الحكاية · Mass & Grass', 'Our story · Mass & Grass',
+         'Farah\'s story in her own words: growing up in al-Jalaa, a calendar every year, the war and displacement, the '
+         'calendar she would not give up, a bombed home, and the small office at al-Saraya where Mass & Grass began, with a '
+         'pull quote, a stamp and a call to support the studio.', body)
+
+
+# ------------------------------------------------------------------ Gaza (the reference's category page)
+
+def build_gaza():
+    G = CAT['gaza']
+    gp = G['pages']
+    works = []
+    for i in range(1, 13):
+        works.append(('calendars.html#gaza', f'gz-{pad(i)}.webp', gp[i]['n'][1], gp[i]['n'][0], 'صفحة من أماكن من غزة', 'A page of Places in Gaza', 'tall'))
+    byp = {p['id']: p for p in KIND['painting']}
+    for pid in ('hero', 'deirbalah', 'boatman', 'waves'):
+        p = byp[pid]
+        works.append((piece_url('painting', pid), f't-{pid}.webp', p['title_ar'], p['title_en'], 'لوحة مائية', 'Watercolour', ''))
+    bys = {p['id']: p for p in KIND['sticker']}
+    for sid in ('s-fishers', 's-coast'):
+        p = bys[sid]
+        works.append((piece_url('sticker', sid), f'{sid}.webp', p['title_ar'], p['title_en'], 'ملصق', 'Sticker', 'cut'))
+    cells = ''.join(f'<a href="{h}" class="gw reveal {c}"><span class="gw-pic"><img src="assets/{img}" alt="" loading="lazy"></span>'
+                    f'<b data-en="{e(en)}">{ar}</b><small data-en="{e(ken)}">{kar}</small></a>' for h, img, ar, en, kar, ken, c in works)
+    body = f'''<div class="pc-wrap">
+  <nav class="pc-crumbs" aria-label="المسار" data-en-label="Breadcrumb"><a href="index.html">Mass &amp; Grass</a><span aria-hidden="true">/</span><span data-en="Places in Gaza">أماكن من غزة</span></nav>
+  <span class="pc-cat" data-en="Painted in Gaza">رُسمت في غزة</span>
+  <h1 class="pc-h1" data-en="Gaza, as Farah paints it">غزة، كما ترسمها فرح</h1>
+  <p class="gz-lead" data-en="Here is everything Farah painted of Gaza itself: the twelve places of her small 2027 calendar, from the road to Deir al-Balah to the old house, the coast and its waves, and the fishers who go out to sea.">هنا كل ما رسمته فرح عن غزة نفسها: الأماكن الاثنا عشر في تقويمها الصغير لسنة 2027، من الطريق إلى دير البلح إلى البيت القديم، والساحل وموجه، والصيّادون الذين يخرجون إلى البحر.</p>
+  <p class="gz-lead" data-en="She paints it from inside, as she knows it. Every piece is a high-resolution file, or a printed calendar.">ترسمها من داخلها، كما تعرفها. كل قطعة ملف عالي الدقة، أو تقويم مطبوع.</p>
+  <section class="pc-more gz-works" aria-labelledby="gzw">
+    <h2 class="pc-h2" id="gzw" data-en="{len(works)} works of Gaza">{len(works)} عملًا عن غزة</h2>
+    <div class="gw-grid">{cells}</div>
+  </section>
+</div>
+'''
+    page('gaza.html', 'gaza', 'غزة، كما ترسمها فرح · Mass & Grass', 'Gaza, as Farah paints it · Mass & Grass',
+         'A category page of everything Farah painted of Gaza itself: the twelve places of the Places in Gaza calendar, '
+         'paintings of the coast and Deir al-Balah, and stickers of the fishers, in a grid of framed cells.', body,
+         layout='pc', back=('index.html', 'الرئيسية', 'Home'))
+
+
+# ------------------------------------------------------------------ one page per piece (the reference's /work/ pages)
+
+KINDS = {
+    'painting': ('اللوحات', 'Paintings', 'paintings.html', 'لوحة', 'Painting', 'PT',
+                 'لوحة مائية · ملف رقمي للطباعة', 'Watercolour · a digital file to print',
+                 'لوحة مائية رسمتها فرح الحلو في غزة، بملف عالي الدقة تطبعونه وتؤطّرونه.', 'A watercolour Farah Al-Helou painted in Gaza, as a high-resolution file to print and frame.',
+                 'PDF وPNG بدقة 300 dpi، للطباعة حتى A3', 'PDF and PNG at 300 dpi, to print up to A3', 'أضيفوا اللوحة إلى السلة', 'Add the painting to the bag'),
+    'postcard': ('البطاقات البريدية', 'Postcards', 'postcards.html', 'بطاقة', 'Postcard', 'PC',
+                 'بطاقة بريدية · ملف بوجهين', 'Postcard · a two-sided file',
+                 'لوحة من لوحات فرح على بطاقة بريدية، وعلى ظهرها كلمة منها وطابع وختم بريد.', 'One of Farah’s paintings as a postcard, with her note, a stamp and a postmark on the back.',
+                 'PDF بوجهين، 10 × 15 سم', 'Two-sided PDF, 10 × 15 cm', 'أضيفوا البطاقة إلى السلة', 'Add the card to the bag'),
+    'sticker': ('الملصقات', 'Stickers', 'stickers.html', 'ملصق', 'Sticker', 'ST',
+                'ملصق · ملف رقمي جاهز للطباعة', 'Sticker · a digital file ready to print',
+                'ملصق من رسوم فرح، بحافة بيضاء جاهزة للقص.', 'A sticker from Farah’s drawings, with a white edge ready to cut.',
+                'PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line', 'أضيفوا الملصق إلى السلة', 'Add the sticker to the bag'),
+}
+
+
+def piece_img(p):
+    return stk_img(p) if p['kind'] == 'sticker' else f"{p['id']}.webp"
+
+
+def build_pieces():
+    made = []
+    for kind, items in KIND.items():
+        K = KINDS[kind]
+        n = len(items)
+        for idx, p in enumerate(items):
+            prev, nxt = items[idx - 1], items[(idx + 1) % n]
+            same = [items[(idx + j) % n] for j in range(1, 7)]
+            more = ''.join(f'<a href="{piece_url(kind, q["id"])}" class="pm-i"><span class="pm-pic k-{kind}"><img src="assets/{stk_img(q) if kind == "sticker" else "t-" + q["id"] + ".webp"}" alt="" loading="lazy"></span>'
+                           f'<b data-en="{e(q["title_en"])}">{q["title_ar"]}</b></a>' for q in same)
+            ex = p.get('extra') or {}
+            extra_img = ''
+            if kind == 'postcard' and ex.get('back'):
+                extra_img = f'<img class="pc-back-img" src="{ex["back"]}" alt="" loading="lazy">'
+            code = f'{K[5]}-{pad(idx + 1)}'
+            body = f'''<div class="pc-wrap">
+  <div class="pc-main">
+    <figure class="pc-fig k-{kind}"><img src="assets/{piece_img(p)}" alt="{e(p['title_ar'])}" data-en-alt="{e(p['title_en'])}">{extra_img}</figure>
+    <div class="pc-body">
+      <nav class="pc-crumbs" aria-label="المسار" data-en-label="Breadcrumb"><a href="index.html">Mass &amp; Grass</a><span aria-hidden="true">/</span><a href="{K[2]}" data-en="{e(K[1])}">{K[0]}</a></nav>
+      <span class="pc-code">{code}</span>
+      <h1 class="pc-h1">{p['title_ar']}</h1>
+      <p class="pc-en">{e(p['title_en'])}</p>
+      <p class="pc-kind" data-en="{e(K[7])}">{K[6]}</p>
+      <p class="pc-desc" data-en="{e(K[9])}">{K[8]}</p>
+      <dl class="pc-tbl">
+        <div><dt data-en="Collection">المجموعة</dt><dd><a href="{K[2]}" data-en="{e(K[1])}">{K[0]}</a></dd></div>
+        <div><dt data-en="Format">الصيغة</dt><dd data-en="{e(K[11])}">{K[10]}</dd></div>
+        <div><dt data-en="Price">السعر</dt><dd>{price(kind)}</dd></div>
+        <div><dt data-en="Made in">صُنعت في</dt><dd data-en="Gaza, Palestine">غزة، فلسطين</dd></div>
+      </dl>
+      {btn_add(kind, p['id'], K[12], K[13], 'btn ink pc-buy')}
+      <p class="pc-note" data-en="After you pay, the download links appear on the page and a copy reaches your e-mail. Payment is not connected in this preview.">بعد الدفع تظهر روابط التحميل في الصفحة وتصل نسخة إلى بريدكم. الدفع غير موصول في هذه المعاينة.</p>
+      <nav class="pc-step" aria-label="التنقل" data-en-label="Previous and next">
+        <a href="{piece_url(kind, prev['id'])}"><small data-en="Previous">السابقة</small><span data-en="{e(prev['title_en'])}">{prev['title_ar']}</span></a>
+        <a href="{piece_url(kind, nxt['id'])}"><small data-en="Next">التالية</small><span data-en="{e(nxt['title_en'])}">{nxt['title_ar']}</span></a>
+      </nav>
+    </div>
+  </div>
+  <section class="pc-more" aria-labelledby="pmh">
+    <h2 class="pc-h2" id="pmh" data-en="From the same collection">من المجموعة نفسها</h2>
+    <div class="pm-grid">{more}</div>
+    <a href="{K[2]}" class="pc-all" data-en="See all {e(K[1].lower())}">شوفوا كل {K[0]}</a>
+  </section>
+</div>
+'''
+            made.append(page(piece_url(kind, p['id']), kind + 's' if kind != 'postcard' else 'postcards',
+                             f'{p["title_ar"]} · {K[0]} · Mass & Grass', f'{p["title_en"]} · {K[1]} · Mass & Grass',
+                             f'One {K[4].lower()} by Farah Al-Helou, "{p["title_en"]}": the picture beside its name, format, price and an '
+                             f'add-to-bag button, previous and next, and more from the same collection.', body,
+                             layout='pc', back=(K[2], K[0], K[1])))
+    return made
+
+
+if __name__ == '__main__':
+    build_home()
+    build_calendars()
+    build_paintings()
+    build_stickers()
+    build_postcards()
+    build_book()
+    build_story()
+    build_gaza()
+    n = build_pieces()
+    print('pages:', 8 + len(n))

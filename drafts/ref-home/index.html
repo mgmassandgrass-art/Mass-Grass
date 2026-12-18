@@ -1,36 +1,33 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mass &amp; Grass · فن من غزة بالألوان المائية</title>
-<meta name="claude:search" content="A preview of the Mass &amp; Grass home page rebuilt on a reference layout: a white shop page in Arabic and English for watercolours painted in Gaza. It shows the 2027 calendars with a countdown, a turning row of collections, a grid of seven collection cards, the artist's story, questions and a dark footer.">
+<meta name="claude:search" content="A preview of the Mass &amp; Grass home page rebuilt on a reference layout: a white shop page in Arabic and English for watercolours painted in Gaza. It shows the 2027 calendars with a countdown, a turning row of collections, a grid of seven collection cards, the artist&#x27;s story, questions and a dark footer.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="pages.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body data-title-en="Mass &amp; Grass · watercolours from Gaza">
 <a class="skip" href="#main" data-en="Skip to content">انتقلوا إلى المحتوى</a>
-
-<!-- header: two rows on desktop, three on phones (the sections become chips) -->
 <header class="hd" id="hd">
   <div class="hd-row">
-    <a class="brand" href="#" aria-label="Mass &amp; Grass">
-      <span class="logo" aria-hidden="true"></span>
-    </a>
+    <a class="brand" href="index.html" aria-label="Mass &amp; Grass"><span class="logo" aria-hidden="true"></span></a>
     <nav class="hd-nav" aria-label="الأقسام" data-en-label="Sections">
-      <a href="#" class="on" data-soon><i class="dot" aria-hidden="true"></i><span data-en="Calendar 2027">التقويم 2027</span></a>
-      <a href="#" data-soon data-en="Paintings">اللوحات</a>
-      <a href="#" data-soon data-en="Stickers">الملصقات</a>
-      <a href="#" data-soon data-en="Postcards">البطاقات البريدية</a>
-      <a href="#" data-soon data-en="Palestine calendar">تقويم فلسطين</a>
-      <a href="#" data-soon data-en="Places in Gaza">أماكن من غزة</a>
-      <a href="#" data-soon data-en="The book">الكتاب</a>
+      <a href="calendars.html" class=""><i class="dot" aria-hidden="true"></i><span data-en="Calendar 2027">التقويم 2027</span></a>
+      <a href="paintings.html" data-en="Paintings">اللوحات</a>
+      <a href="stickers.html" data-en="Stickers">الملصقات</a>
+      <a href="postcards.html" data-en="Postcards">البطاقات البريدية</a>
+      <a href="calendars.html#palestine" data-en="Palestine calendar">تقويم فلسطين</a>
+      <a href="gaza.html" data-en="Places in Gaza">أماكن من غزة</a>
+      <a href="book.html" data-en="The book">الكتاب</a>
       <a href="#" data-soon data-en="Request a design">اطلبوا تصميمًا</a>
     </nav>
     <div class="hd-cta">
-      <a href="#" class="hd-story" data-soon data-en="The story">الحكاية</a>
+      <a href="story.html" class="hd-story" data-en="The story">الحكاية</a>
       <button type="button" class="lang" id="lang" aria-label="English">EN</button>
       <button type="button" class="btn ink sm bagb" id="bag" data-mock><span data-en="Bag">السلة</span> <b id="bagn">0</b></button>
     </div>
@@ -53,19 +50,18 @@
     </div>
   </div>
   <nav class="chips" aria-label="الأقسام" data-en-label="Sections">
-    <a href="#" class="on" data-en="Home">الرئيسية</a>
-    <a href="#" data-soon><i class="dot" aria-hidden="true"></i><span data-en="Calendar 2027">التقويم 2027</span></a>
-    <a href="#" data-soon data-en="Paintings">اللوحات</a>
-    <a href="#" data-soon data-en="Stickers">الملصقات</a>
-    <a href="#" data-soon data-en="Postcards">البطاقات البريدية</a>
-    <a href="#" data-soon data-en="Palestine calendar">تقويم فلسطين</a>
-    <a href="#" data-soon data-en="Places in Gaza">أماكن من غزة</a>
-    <a href="#" data-soon data-en="The book">الكتاب</a>
+    <a href="index.html" class=on data-en="Home">الرئيسية</a>
+    <a href="calendars.html" class=""><i class="dot" aria-hidden="true"></i><span data-en="Calendar 2027">التقويم 2027</span></a>
+    <a href="paintings.html" data-en="Paintings">اللوحات</a>
+    <a href="stickers.html" data-en="Stickers">الملصقات</a>
+    <a href="postcards.html" data-en="Postcards">البطاقات البريدية</a>
+    <a href="calendars.html#palestine" data-en="Palestine calendar">تقويم فلسطين</a>
+    <a href="gaza.html" data-en="Places in Gaza">أماكن من غزة</a>
+    <a href="book.html" data-en="The book">الكتاب</a>
     <a href="#" data-soon data-en="Request a design">اطلبوا تصميمًا</a>
-    <a href="#" data-soon data-en="The story">الحكاية</a>
+    <a href="story.html" data-en="The story">الحكاية</a>
   </nav>
 </header>
-
 <main id="main">
 
 <!-- 1. the calendar, first -->
@@ -83,8 +79,8 @@
         <span class="cd-c"><b data-k="s">00</b><small data-en="seconds">ثوانٍ</small></span>
       </div>
       <div class="ctas">
-        <a href="#" class="btn ink" data-soon data-en="See the calendars">اكتشفوا التقاويم</a>
-        <a href="#" class="btn ghost" data-soon data-en="Order it printed">اطلبوه مطبوعًا</a>
+        <a href="calendars.html" class="btn ink" data-en="See the calendars">اكتشفوا التقاويم</a>
+        <a href="calendars.html#order" class="btn ghost" data-en="Order it printed">اطلبوه مطبوعًا</a>
       </div>
     </div>
     <div class="cal1-pic">
@@ -93,7 +89,7 @@
         <img class="stk st-a" src="assets/s-jaffa.webp" alt="" width="717" height="892">
         <img class="stk st-b" src="assets/s-lemons.webp" alt="" width="577" height="984">
       </div>
-      <p class="cap"><span class="cap-t" id="captxt">تقويم المكتب A5 · أشياء نحفظها في قوارير</span><a href="#" data-soon data-en="All pieces">كل القطع</a></p>
+      <p class="cap"><span class="cap-t" id="captxt">تقويم المكتب A5 · أشياء نحفظها في قوارير</span><a href="calendars.html" data-en="All pieces">كل القطع</a></p>
     </div>
   </div>
 </section>
@@ -118,7 +114,7 @@
     <div class="hs" id="hs">
       <div class="hs-stage" id="hsstage"></div>
       <div class="hs-bar">
-        <a href="#" class="hs-cap" data-soon><span class="hs-eye" data-en="From the collections">من المجموعات</span><b id="hsname">اللوحات</b><i id="hscount">21 لوحة</i><em data-en="See the collection">شوفوا المجموعة</em></a>
+        <a href="paintings.html" class="hs-cap" id="hscap"><span class="hs-eye" data-en="From the collections">من المجموعات</span><b id="hsname">اللوحات</b><i id="hscount">21 لوحة</i><em data-en="See the collection">شوفوا المجموعة</em></a>
         <div class="hs-dots" id="hsdots" role="tablist" aria-label="المجموعات"></div>
       </div>
     </div>
@@ -135,37 +131,37 @@
     <p data-en="Seven collections, each in its own colour: from paintings to calendars and the book.">سبع مجموعات، لكلٍّ منها لونها: من اللوحات إلى التقاويم والكتاب.</p>
   </div>
   <div class="cgrid">
-    <a href="#" class="cc big reveal" data-soon style="--bk:var(--yellow)">
+    <a href="paintings.html" class="cc big reveal" style="--bk:var(--yellow)">
       <div class="cc-pic"><div class="fan3">
         <img src="assets/t-waves.webp" alt="" class="pr l"><img src="assets/t-hero.webp" alt="" class="pr c"><img src="assets/t-house.webp" alt="" class="pr r">
       </div></div>
       <div class="cc-body"><span class="cc-no">01</span><span class="cc-k" data-en="Paintings">لوحات</span><h3 data-en="Paintings to print and frame">لوحات للطباعة والتأطير</h3><p data-en="Twenty-one watercolours of the sea, the alleys and home, as high-resolution files.">إحدى وعشرون لوحة مائية للبحر والأزقة والبيت، بملفات عالية الدقة.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc reveal" data-soon style="--bk:var(--aqua)">
+    <a href="calendars.html#bottles" class="cc reveal" style="--bk:var(--aqua)">
       <div class="cc-pic"><div class="fan3 cut">
         <img src="assets/cdp-04.webp" alt="" class="l"><img src="assets/cdp-01.webp" alt="" class="c"><img src="assets/cdp-07.webp" alt="" class="r">
       </div></div>
       <div class="cc-body"><span class="cc-no">02</span><span class="cc-k" data-en="Calendar">تقويم</span><h3 data-en="Things kept in bottles">أشياء نحفظها في قوارير</h3><p data-en="The 2027 desk calendar: a bottle for every month.">تقويم المكتب لسنة 2027: قارورة لكل شهر.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc reveal" data-soon style="--bk:var(--coral)">
+    <a href="calendars.html#palestine" class="cc reveal" style="--bk:var(--coral)">
       <div class="cc-pic"><div class="one cut"><img src="assets/pdp-01.webp" alt=""></div></div>
       <div class="cc-body"><span class="cc-no">03</span><span class="cc-k" data-en="Calendar">تقويم</span><h3 data-en="Palestine through time">فلسطين عبر الزمان</h3><p data-en="Twelve places and their crafts, one for each month.">اثنا عشر مكانًا وحرفته، مكان لكل شهر.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc reveal" data-soon style="--bk:var(--sage)">
+    <a href="stickers.html" class="cc reveal" style="--bk:var(--sage)">
       <div class="cc-pic"><div class="scatter">
         <img src="assets/s-pomegranate.webp" alt=""><img src="assets/s-kaak.webp" alt=""><img src="assets/s-olives.webp" alt=""><img src="assets/s-jug.webp" alt=""><img src="assets/s-cactus.webp" alt=""><img src="assets/s-lemons.webp" alt="">
       </div></div>
       <div class="cc-body"><span class="cc-no">04</span><span class="cc-k" data-en="Stickers">ملصقات</span><h3 data-en="Stickers from home">ملصقات من البلاد</h3><p data-en="Lemons, ka’ak, olives and the clay jug, cut along their edges.">ليمون وكعك وزيتون وإبريق الفخار، مقصوصة على حوافها.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc reveal" data-soon style="--bk:var(--grey)">
+    <a href="postcards.html" class="cc reveal" style="--bk:var(--grey)">
       <div class="cc-pic photo"><img src="assets/sh-pc.webp" alt=""></div>
       <div class="cc-body"><span class="cc-no">05</span><span class="cc-k" data-en="Postcards">بطاقات</span><h3 data-en="Postcards">البطاقات البريدية</h3><p data-en="Fifteen paintings as postcards, with Farah’s note on the back.">خمس عشرة لوحة على بطاقات، وعلى ظهرها كلمة من فرح.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc tall reveal" data-soon style="--bk:var(--lilac)">
+    <a href="gaza.html" class="cc tall reveal" style="--bk:var(--lilac)">
       <div class="cc-pic"><div class="one cut"><img src="assets/gzs-01.webp" alt=""></div></div>
       <div class="cc-body"><span class="cc-no">06</span><span class="cc-k" data-en="Calendar">تقويم</span><h3 data-en="Places in Gaza">أماكن من غزة</h3><p data-en="A small calendar of places in Gaza; every page opens a story.">تقويم صغير لأماكن من غزة، وفي كل صفحة حكاية تُفتح.</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div>
     </a>
-    <a href="#" class="cc big tall reveal" data-soon style="--bk:var(--yellow)">
+    <a href="book.html" class="cc big tall reveal" style="--bk:var(--yellow)">
       <div class="cc-pic"><div class="fan3 book">
         <img src="assets/book/pg-02.webp" alt="" class="pr l"><img src="assets/book/pg-01.webp" alt="" class="pr c"><img src="assets/book/pg-03.webp" alt="" class="pr r">
       </div></div>
@@ -182,7 +178,7 @@
   <p class="st-q" id="sth" data-en="MASS&amp;GRASS is here to tell everything we have lived.">MASS&amp;GRASS هنا ليروي كل ما عشناه.</p>
   <p data-en="This is my story as I walked it across the map of Gaza: from our home in al-Jalaa, through displacement and return, to a small office where I began Mass &amp; Grass.">هذه حكايتي كما مشيتها على خريطة غزة: من بيتنا في الجلاء، إلى النزوح والعودة، إلى مكتبٍ صغير بدأت منه Mass &amp; Grass.</p>
   <p data-en="When you take a piece home, the money goes straight to the studio in Gaza, for paint and paper, so I can keep painting.">حين تقتنون قطعة، يذهب ثمنها مباشرة إلى المرسم في غزة: ألوان وورق، لأواصل الرسم.</p>
-  <a href="#" class="btn ink sm2" data-soon data-en="Read the whole story">اقرؤوا الحكاية كاملة</a>
+  <a href="story.html" class="btn ink sm2" data-en="Read the whole story">اقرؤوا الحكاية كاملة</a>
   <div class="sig" data-en="Farah · Mass &amp; Grass">فرح · Mass &amp; Grass</div>
 </section>
 
@@ -212,8 +208,8 @@
   </details>
 </section>
 
-</main>
 
+</main>
 <footer class="ft">
   <div class="ft-in">
     <div class="ft-brand">
@@ -223,13 +219,14 @@
     <div class="ft-links">
       <div class="ft-col">
         <h4 data-en="Browse">تصفّحوا</h4>
-        <a href="#cols" data-en="Collections">المجموعات</a>
-        <a href="#" data-soon data-en="Calendars">التقاويم</a>
-        <a href="#" data-soon data-en="Paintings">اللوحات</a>
-        <a href="#" data-soon data-en="Stickers">الملصقات</a>
-        <a href="#" data-soon data-en="Postcards">البطاقات البريدية</a>
-        <a href="#" data-soon data-en="The book">الكتاب</a>
-        <a href="#" data-soon data-en="The story">الحكاية</a>
+        <a href="index.html#cols" data-en="Collections">المجموعات</a>
+        <a href="calendars.html" data-en="Calendars">التقاويم</a>
+        <a href="paintings.html" data-en="Paintings">اللوحات</a>
+        <a href="stickers.html" data-en="Stickers">الملصقات</a>
+        <a href="postcards.html" data-en="Postcards">البطاقات البريدية</a>
+        <a href="gaza.html" data-en="Places in Gaza">أماكن من غزة</a>
+        <a href="book.html" data-en="The book">الكتاب</a>
+        <a href="story.html" data-en="The story">الحكاية</a>
       </div>
       <div class="ft-col">
         <h4 data-en="Support the studio">ادعموا المرسم</h4>
@@ -243,18 +240,18 @@
         <h4 data-en="Follow and write to us">تابعونا وراسلونا</h4>
         <p data-en="See what is new, or write to us directly.">تابعوا الجديد، أو راسلونا مباشرة.</p>
         <div class="ft-soc">
-          <a href="#" data-mock><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.6"/></svg><span>Instagram</span></a>
-          <a href="#" data-mock><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.5l.5-3h-3V9a1 1 0 0 1 1-1z"/></svg><span>Facebook</span></a>
-          <a href="#" data-mock><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/></svg><span data-en="WhatsApp">واتساب</span></a>
-          <a href="#" data-mock><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12"/><path d="M4 7l8 6 8-6"/></svg><span data-en="E-mail">البريد</span></a>
+          <a href="#" data-mock><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/></svg><span>Instagram</span></a>
+          <a href="#" data-mock><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.5l.5-3h-3V9a1 1 0 0 1 1-1z"/></svg><span>Facebook</span></a>
+          <a href="#" data-mock><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"/></svg><span data-en="WhatsApp">واتساب</span></a>
+          <a href="#" data-mock><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/><path d="M4 7l8 6 8-6"/></svg><span data-en="E-mail">البريد</span></a>
         </div>
       </div>
     </div>
   </div>
   <div class="ft-bot"><span>© Mass &amp; Grass 2026</span><span data-en="Painted in Gaza, so the story stays alive">رُسمت في غزة، لتبقى الحكاية حيّة</span></div>
 </footer>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="إغلاق" data-en-label="Close"></button><figure><img alt=""><figcaption></figcaption></figure></div>
 <script src="ref.js" defer></script>
 </body>
 </html>
