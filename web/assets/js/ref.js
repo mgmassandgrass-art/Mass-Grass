@@ -120,6 +120,86 @@
     });
   });
 
+  /* ---------- stickers: the wall follows the pointer (each sticker by its depth) ---------- */
+  var wall = $('swall');
+  if (wall && !reduced && matchMedia('(pointer: fine)').matches) {
+    var sws = $$('.ws', wall), hero = wall.closest('section') || wall, raf = 0, mx = 0, my = 0;
+    var paint = function () {
+      raf = 0;
+      sws.forEach(function (s) {
+        var d = +s.dataset.depth || .5;
+        s.style.setProperty('--px', (mx * 26 * d).toFixed(1) + 'px');
+        s.style.setProperty('--py', (my * 20 * d).toFixed(1) + 'px');
+      });
+    };
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      mx = (e.clientX - r.left) / r.width - .5; my = (e.clientY - r.top) / r.height - .5;
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+    hero.addEventListener('pointerleave', function () { mx = my = 0; if (!raf) raf = requestAnimationFrame(paint); });
+  }
+
+  /* ---------- "see all": a folded grid opens (and closes) ---------- */
+  $$('[data-fold]').forEach(function (b) {
+    var g = $(b.dataset.fold); if (!g) return;
+    b.addEventListener('click', function () {
+      var open = g.classList.toggle('fold') === false;
+      b.setAttribute('aria-expanded', open);
+      if (!open) g.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  /* ---------- the collections: a sliding ink under the tabs, the panel fades and the height eases ---------- */
+  $$('.sv-tabs').forEach(function (bar) {
+    var ink = bar.querySelector('.sv-ink'), box = bar.closest('section').querySelector('.sv-panels'), busy = 0;
+    var tabs = $$('.sv-tab', bar);
+    var place = function (b, now) {
+      if (!ink || !b) return;
+      if (now) ink.style.transition = 'none';
+      ink.style.width = b.offsetWidth + 'px';
+      ink.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+      if (now) { void ink.offsetWidth; ink.style.transition = ''; }
+    };
+    var cells = function (p, on) { $$('.sv-c', p).forEach(function (c) { c.classList.toggle('in', on); }); };
+    var show = function (b) {
+      if (b.classList.contains('on')) return;
+      var cur = box.querySelector('.sv-panel:not([hidden])'), nxt = document.getElementById(b.getAttribute('aria-controls'));
+      tabs.forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
+      place(b);
+      if (reduced || !cur) { if (cur) cur.hidden = true; nxt.hidden = false; cells(nxt, true); return; }
+      clearTimeout(busy);
+      box.style.height = box.offsetHeight + 'px';
+      cur.classList.add('out');
+      busy = setTimeout(function () {
+        cur.hidden = true; cur.classList.toggle('out', false);
+        nxt.classList.add('out'); nxt.hidden = false; cells(nxt, false);
+        box.style.height = nxt.offsetHeight + 'px';
+        void nxt.offsetWidth;
+        requestAnimationFrame(function () { nxt.classList.toggle('out', false); cells(nxt, true); });
+        busy = setTimeout(function () { box.style.height = ''; }, 600);
+      }, 230);
+    };
+    tabs.forEach(function (b, i) { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener('click', function (e) { var b = e.target.closest('.sv-tab'); if (b) show(b); });
+    bar.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(document.activeElement); if (i < 0) return;
+      var rtl = getComputedStyle(bar).direction === 'rtl';
+      var k = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
+      if (!k) return;
+      e.preventDefault(); var b = tabs[(i + k + tabs.length) % tabs.length]; b.focus(); show(b);
+    });
+    var on = function () { place(bar.querySelector('.sv-tab.on'), true); };
+    on(); addEventListener('resize', on);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(on);
+    new MutationObserver(on).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+  });
+
+  /* ---------- a photo tile opens in the lightbox from the keyboard too ---------- */
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('figure[data-lb]')) { e.preventDefault(); e.target.click(); }
+  });
+
   /* ---------- lightbox ---------- */
   var lb = $('lb');
   if (lb) {
@@ -127,7 +207,7 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-lb]'); if (!t) return;
       e.preventDefault(); lbFrom = t;
-      lbImg.src = t.dataset.lb; lbCap.textContent = t.dataset.cap || '';
+      lbImg.src = t.dataset.lb; lbCap.textContent = (EN && t.dataset.enCap) || t.dataset.cap || '';
       lb.hidden = false; requestAnimationFrame(function () { lb.classList.add('on'); });
       lb.querySelector('.lb-x').focus();
     });

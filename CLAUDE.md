@@ -677,3 +677,13 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   layout. Glass look: `drafts/ref-home/_src/glass.css` (warm white page, beige, frosted panes, pills, rounded cards), loaded last in
   the preview and on the site. Tests: npm test and e2e pass (e2e updated for the new pages). Pieces newly added in the admin show on
   the piece page but not on the static grids until the pages are rebuilt.
+
+## Page by page against the reference (from 18 Dec 2026, NOT deployed)
+
+- Owner: go through the site one page at a time and make each page's layout, transitions and motion the same as the matching
+  madeeingaza.com page, checked in Chrome. Skill: `.claude/skills/ref-motion-match/` (measure the reference with Playwright,
+  time-lapse shots of both, rebuild, `motion-check.cjs` with a steps file per page in `checks/`). Theme stays white and beige glass.
+- Stickers done (round 2): wall of 12 die-cut stickers (`.ws`: slap3d entrance, sway, peel on hover, pointer parallax by depth;
+  phones keep 6), bento of 5 photos (`.bt`, lightbox), grid of 18 + "see all" (`.gc`, `[data-fold]`), collections with a sliding
+  ink (`.sv-*`, own entrance per collection), about + index. `checks/stickers.json` passes on the preview and on the Worker.
+  Note `.sw` is the calendar swatch class; do not reuse it.

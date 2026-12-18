@@ -637,38 +637,88 @@ def stk_img(p):
 
 
 def build_stickers():
+    """The stickers page, measured against the reference's stickers page (see .claude/skills/ref-motion-match):
+    hero with a wall of twelve die-cut stickers that slap on in 3D, sway, peel up under the pointer and follow it;
+    a bento of real photographs; every sticker in a folded grid; the collections in tabs; about + index."""
+    import random
     ss = KIND['sticker']
     by = {p['id']: p for p in ss}
     shape = lambda p: (p.get('extra') or {}).get('shape', 'die')
+    pr = price('sticker')
 
-    def stk(p, cls='g-i'):
-        return (f'<div class="{cls} sh-{shape(p)}"><a href="{piece_url("sticker", p["id"])}" class="g-pic"><img src="assets/{stk_img(p)}" alt="" loading="lazy"></a>'
-                f'<b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>{btn_add("sticker", p["id"], "أضيفوه إلى السلة", "Add to bag", "pill")}</div>')
+    # ---- 01 the wall: twelve die-cut stickers on a loose 4 x 3 grid (same seed every build)
+    rnd = random.Random(27)
+    wall_ids = ['s-lemons', 's-olives', 's-kaak', 's-jug', 's-jaffa', 's-pomegranate',
+                's-cactus', 's-fishers', 's-coast', 's-whale', 'girl-bike', 's-family']
+    wall_ids = [x for x in wall_ids if x in by]
+    phone_hide = {3, 4, 6, 7, 10, 11}          # six stay on phones, scattered as in the reference
+    sw = []
+    for i, k in enumerate(wall_ids):
+        col, row = i % 4, i // 4
+        left = 3 + col * 24.5 + rnd.uniform(-1.5, 1.5)
+        top = 4 + row * 32 + rnd.uniform(-2.5, 2.5)
+        r = rnd.choice([-1, 1]) * rnd.uniform(3, 9)
+        fr = rnd.uniform(-16, 16)
+        fy = -rnd.randint(110, 140)
+        d = .15 + i * .09
+        wt, wd = rnd.uniform(5.5, 7.5), 1 + i * .09
+        depth = rnd.choice([.3, .45, .6, .8, 1])
+        p = by[k]
+        sw.append(
+            f'<a class="ws{" m-hide" if i in phone_hide else ""}" href="{piece_url("sticker", k)}" data-depth="{depth}" '
+            f'style="left:{left:.1f}%;top:{top:.1f}%;z-index:{10 + i};--r:{r:.1f}deg;--fr:{fr:.1f}deg;--fy:{fy}%;--d:{d:.2f}s;--wt:{wt:.2f}s;--wd:{wd:.2f}s" '
+            f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
+            f'<span class="ws-in"><span class="ws-wob"><span class="ws-peel"><img src="assets/{stk_img(p)}" alt="" draggable="false">'
+            f'<span class="ws-glow"></span><span class="ws-ord"><span data-en="{e(p["title_en"])} · {pr}">{p["title_ar"]} · {pr}</span></span>'
+            f'</span></span></span></a>')
+    wall = ''.join(sw)
 
-    grid = ''.join(stk(p) for p in ss)
-    tabs = ''.join(f'<button type="button" class="{"on" if i == 0 else ""}" data-tab="{k}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{t(ar, en)}<i>{len(ids)}</i></button>'
-                   for i, (k, ar, en, _, _, ids) in enumerate(STK_GROUPS))
-    panels = ''.join(
-        f'<div data-panel="sg:{k}"{" hidden" if i else ""}><p class="tp-eye">{t(f"مجموعة · {len(ids)} ملصقات", f"Collection · {len(ids)} stickers")}</p>'
-        f'<p class="tp-lead" data-en="{e(den)}">{dar}</p><div class="x-g">{"".join(stk(by[x], "g-i") for x in ids if x in by)}</div></div>'
-        for i, (k, ar, en, dar, den, ids) in enumerate(STK_GROUPS))
-    floaters = ['s-lemons', 's-pomegranate', 's-jaffa', 's-kaak', 's-olives', 's-jug']
-    fl = ''.join(f'<img class="fl f{i}" src="assets/{k}.webp" alt="">' for i, k in enumerate(floaters))
-    # the blank photos get a real sticker laid on the object (regions from web/assets/js/mock.js THING)
-    mocks = [('sh-sk.webp', 'ورقة ملصقات', 'A sticker sheet', None),
-             ('sk-laptop.webp', 'على الحاسوب', 'On a laptop', ('s-jaffa', .13, .15, .75, .70, .2, -6)),
-             ('sk-notebook.webp', 'على الدفتر', 'On a notebook', ('s-olives', .275, .05, .395, .905, .24, 5)),
-             ('sk-phone.webp', 'على الهاتف', 'On a phone', ('s-lemons', .35, .25, .31, .665, .2, -4))]
-    def mkfig(f, ar, en, st):
+    # ---- 02 in real life: a bento of photographs, a real sticker laid on each object
+    mocks = [('sh-sk.webp', 'ورقة ملصقات', 'A sticker sheet', None, 'big'),
+             ('sk-laptop.webp', 'على الحاسوب', 'On a laptop', ('s-jaffa', .13, .15, .75, .70, .2, -6), 'big'),
+             ('sk-notebook.webp', 'على الدفتر', 'On a notebook', ('s-olives', .275, .05, .395, .905, .24, 5), 'mid'),
+             ('sk-phone.webp', 'على الهاتف', 'On a phone', ('s-lemons', .35, .25, .31, .665, .2, -4), 'mid'),
+             ('sk-bottle.webp', 'على قارورة الماء', 'On a water bottle', ('s-pomegranate', .42, .42, .16, .3, .1, 4), 'mid')]
+
+    def tile(f, ar, en, st, size):
         lay = ''
         if st:
             k, x, y, w, h, sz, rot = st
-            lay = (f'<img class="mk-st" src="assets/{k}.webp" alt="" loading="lazy" '
+            lay = (f'<img class="bt-st" src="assets/{k}.webp" alt="" loading="lazy" '
                    f'style="left:{(x + w / 2) * 100:.1f}%;top:{(y + h / 2) * 100:.1f}%;width:{sz * 100:.0f}%;rotate:{rot}deg">')
-        return f'<figure class="mk reveal"><img src="assets/{f}" alt="" loading="lazy">{lay}<figcaption data-en="{e(en)}">{ar}</figcaption></figure>'
-    mk = ''.join(mkfig(*m) for m in mocks)
-    body = f'''<!-- hero: the words beside a scatter of stickers -->
-<section class="stk-hero" aria-labelledby="skh">
+        return (f'<figure class="bt {size}" data-lb="assets/{f}" data-cap="{e(ar)}" data-en-cap="{e(en)}" tabindex="0">'
+                f'<span class="bt-pic"><img src="assets/{f}" alt="" loading="lazy">{lay}</span>'
+                f'<figcaption><span data-en="{e(en)}">{ar}</span></figcaption></figure>')
+    bento = ''.join(tile(*m) for m in mocks)
+
+    # ---- 03 every sticker: a 6-column grid, the first 18 shown, the rest behind "see all"
+    SHOW = 18
+
+    def cell(p, i, cls='gc'):
+        hide = ' gc-x' if cls == 'gc' and i >= SHOW else ''
+        return (f'<div class="{cls} reveal shp-{shape(p)}{hide}" style="--i:{i % 6}">'
+                f'<a class="gc-pic" href="{piece_url("sticker", p["id"])}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
+                f'<img src="assets/{stk_img(p)}" alt="" loading="lazy" draggable="false"><span class="gc-glow"></span></a>'
+                f'<div class="gc-meta"><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>'
+                f'{btn_add("sticker", p["id"], "أضيفوه إلى السلة", "Add to bag", "gc-ord")}</div></div>')
+    grid = ''.join(cell(p, i) for i, p in enumerate(ss))
+    more = len(ss) - SHOW
+    fold_btn = (f'<div class="gc-more"><button type="button" class="gc-more-btn" data-fold="gall" aria-expanded="false">'
+                f'<span data-en="See all">تصفّحوا الكل</span><i>{len(ss)}</i><b aria-hidden="true">↓</b></button></div>') if more > 0 else ''
+
+    # ---- 04 the collections: tabs with a sliding ink, a panel per collection, each with its own entrance
+    tabs = ''.join(f'<button type="button" class="sv-tab{" on" if i == 0 else ""}" data-sv="{k}" role="tab" '
+                   f'aria-selected="{"true" if i == 0 else "false"}" aria-controls="sv-{k}" id="svt-{k}"><b data-en="{e(en)}">{ar}</b><i>{len(ids)}</i></button>'
+                   for i, (k, ar, en, _, _, ids) in enumerate(STK_GROUPS))
+    panels = ''.join(
+        f'<div class="sv-panel sv-{k}" id="sv-{k}" role="tabpanel" aria-labelledby="svt-{k}"{" hidden" if i else ""}>'
+        f'<p class="sv-lead"><span data-en="Collection · {len(ids)} stickers">مجموعة · {len(ids)} ملصقات</span>'
+        f'<span data-en="{e(den)}">{dar}</span></p>'
+        f'<div class="sv-g">{"".join(cell(by[x], j, "gc sv-c") for j, x in enumerate(ids) if x in by)}</div></div>'
+        for i, (k, ar, en, dar, den, ids) in enumerate(STK_GROUPS))
+
+    body = f'''<!-- 01 hero: the words, and a wall of stickers that slap on, sway and peel up under the pointer -->
+<section class="ws-hero" aria-labelledby="skh">
   <div class="hero2-grid">
     <div class="hero2-txt">
       <span class="eye" data-en="The sticker collection">مجموعة الملصقات</span>
@@ -676,42 +726,45 @@ def build_stickers():
       <p class="lead2" data-en="{len(ss)} stickers that Farah painted: lemons, olives, the clay jug and the sea of Gaza. Choose one, and the file reaches you at once, ready to print and cut.">{len(ss)} ملصقًا رسمتها فرح: ليمون وزيتون وإبريق الفخار وبحر غزة. اختاروا ملصقًا، فيصلكم ملفه فورًا جاهزًا للطباعة والقص.</p>
       <div class="ctas"><a href="#all" class="btn ink" data-en="See every sticker">تصفّحوا كل الملصقات</a><a href="#sets" class="btn ghost" data-en="The collections">المجموعات</a></div>
     </div>
-    <div class="fls" aria-hidden="true">{fl}</div>
+    <div class="ws-wall" id="swall">{wall}</div>
   </div>
 </section>
 
 <div class="dots-rule" aria-hidden="true"></div>
 
-<!-- in real life -->
+<!-- 02 in real life -->
 <section class="mocks" aria-labelledby="mkh">
   <div class="sec-head reveal">
     <span class="eye" data-en="In real life">في الحياة اليومية</span>
     <h2 class="disp" id="mkh" data-en="Stick them wherever you like">الصقوها أينما شئتم</h2>
     <p data-en="On a notebook, a laptop, a water bottle or a phone: the stickers go wherever you go.">على الدفتر واللابتوب وقارورة الماء والهاتف: ترافقكم الملصقات أينما ذهبتم.</p>
   </div>
-  <div class="mk-grid">{mk}</div>
+  <div class="bento">{bento}</div>
 </section>
 
 <div class="dots-rule" aria-hidden="true"></div>
 
-<!-- every sticker -->
+<!-- 03 every sticker -->
 <section class="gallery" id="all" aria-labelledby="gh">
   <div class="sec-head reveal">
     <span class="eye" data-en="The whole collection">المجموعة كاملة</span>
     <h2 class="disp" id="gh" data-en="Every sticker">كل الملصقات</h2>
-    <p data-en="Pass over any sticker and add it to your bag. {price('sticker')} each.">مرّروا فوق أي ملصق وأضيفوه إلى السلة. {price('sticker')} للملصق.</p>
+    <p data-en="Pass over any sticker and add it to your bag. {pr} each.">مرّروا فوق أي ملصق وأضيفوه إلى السلة. {pr} للملصق.</p>
   </div>
-  <div class="g-grid">{grid}</div>
+  <div class="gc-grid fold" id="gall">{grid}</div>
+  {fold_btn}
 </section>
 
-<!-- the collections -->
-<section class="sets" id="sets" aria-labelledby="sth2">
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- 04 the collections -->
+<section class="shelf" id="sets" aria-labelledby="sth2">
   <div class="sec-head reveal">
     <span class="eye" data-en="Collections · {len(STK_GROUPS)}">المجموعات · {len(STK_GROUPS)}</span>
     <h2 class="disp" id="sth2" data-en="The sticker collections">مجموعات الملصقات</h2>
-    <div class="seg big" data-tabs="sg" role="tablist">{tabs}</div>
   </div>
-  <div class="tp">{panels}</div>
+  <div class="sv-tabs-wrap reveal"><div class="sv-tabs" role="tablist">{tabs}<span class="sv-ink" aria-hidden="true"></span></div></div>
+  <div class="sv-panels">{panels}</div>
 </section>
 
 {about('عن المجموعة', 'About the collection', 'ملصقات رسمتها فرح في غزة', 'Stickers Farah painted in Gaza', [
@@ -720,8 +773,8 @@ def build_stickers():
         index_row([(piece_url('sticker', p['id']), p['title_ar'], p['title_en']) for p in ss]))}
 '''
     page('stickers.html', 'stickers', 'الملصقات · Mass & Grass', 'Stickers · Mass & Grass',
-         'Farah\'s stickers from Gaza: a hero with floating stickers, the stickers on real things, a grid of every sticker '
-         'with an add-to-bag button, four collections in tabs, and an index.', body)
+         'Farah\'s stickers from Gaza: a wall of stickers that slap on and peel up, the stickers on real things, '
+         'every sticker in a grid with an add-to-bag button, four collections in tabs, and an index.', body)
 
 
 # ------------------------------------------------------------------ postcards

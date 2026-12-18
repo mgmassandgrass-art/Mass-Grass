@@ -1,0 +1,13 @@
+[
+  {"do":"wait","ms":1600,"name":"twelve stickers on the wall, slapped on","expect":"document.querySelectorAll('#swall .ws').length===12 && document.getAnimations().some(a=>a.animationName==='swWob')"},
+  {"do":"hover","sel":"#swall .ws >> nth=0","ms":500,"name":"a sticker peels up under the pointer","expect":"getComputedStyle(document.querySelector('#swall .ws .ws-peel')).transform!=='none'"},
+  {"do":"hover","sel":"#swall .ws >> nth=0","ms":400,"name":"its name and price show","expect":"getComputedStyle(document.querySelector('#swall .ws .ws-ord')).opacity==='1'"},
+  {"do":"scroll","sel":"#gall","ms":300,"name":"18 stickers shown before 'see all'","expect":"[...document.querySelectorAll('#gall .gc')].filter(e=>e.offsetParent).length===18"},
+  {"do":"click","sel":"[data-fold=gall]","ms":400,"name":"'see all' opens every sticker","expect":"[...document.querySelectorAll('#gall .gc')].filter(e=>e.offsetParent).length===document.querySelectorAll('#gall .gc').length && document.querySelector('[data-fold=gall]').getAttribute('aria-expanded')==='true'"},
+  {"do":"scroll","sel":".sv-tabs","ms":900,"name":"the ink sits under the first tab","expect":"(()=>{const i=document.querySelector('.sv-ink'),t=document.querySelector('.sv-tab.on');return Math.abs(i.getBoundingClientRect().width-t.getBoundingClientRect().width)<2})()"},
+  {"do":"click","sel":".sv-tab >> nth=2","ms":120,"name":"the old panel fades out first","expect":"!!document.querySelector('.sv-panel.out')"},
+  {"do":"wait","ms":1400,"name":"the third collection shows, the ink has moved","expect":"(()=>{const p=[...document.querySelectorAll('.sv-panel')].filter(x=>!x.hidden);const i=document.querySelector('.sv-ink').getBoundingClientRect(),t=document.querySelectorAll('.sv-tab')[2].getBoundingClientRect();return p.length===1&&p[0].id==='sv-dreams'&&Math.abs(i.left-t.left)<2})()"},
+  {"do":"press","key":"ArrowLeft","ms":1400,"name":"arrow keys move between tabs","expect":"document.querySelector('.sv-tab.on')!==document.querySelectorAll('.sv-tab')[2]"},
+  {"do":"click","sel":".bt >> nth=0","ms":500,"name":"a photograph opens large","expect":"!document.getElementById('lb').hidden"},
+  {"do":"press","key":"Escape","ms":300,"name":"Escape closes it","expect":"document.getElementById('lb').hidden"}
+]
