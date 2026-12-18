@@ -812,51 +812,130 @@ PC_GROUPS = [
 
 
 def build_postcards():
+    """The postcards page, measured against the reference's city-stamps page (it has no postcards page; see
+    .claude/skills/ref-motion-match): a turning carousel of cards that plays by itself (the middle card turns to its back
+    on a press), the collections in tabs with a sliding ink, every card in a grid, the cards on the desk as taped
+    polaroids that float and lean toward the pointer, about + index."""
     pcs = KIND['postcard']
     by = {p['id']: p for p in pcs}
-    hero = ['hero', 'waves', 'dovegirl', 'house', 'boatman', 'guitar', 'pflower']
-    fan = ''.join(f'<a href="{piece_url("postcard", k)}" class="pf-i" style="--k:{i}"><img src="assets/t-{k}.webp" alt="" width="640" height="440"></a>' for i, k in enumerate(hero))
+    pr = price('postcard')
+    num = {p['id']: pad(i + 1) for i, p in enumerate(pcs)}
 
-    def card(p):
-        i = p['id']
-        return (f'<a href="{piece_url("postcard", i)}" class="fc"><span class="fc-in"><img class="fc-f" src="assets/t-{i}.webp" alt="" loading="lazy">'
-                f'<img class="fc-b" src="assets/pcb-{i}-1200.webp" alt="" loading="lazy"></span>'
-                f'<span class="fc-no">PC-{pad(pcs.index(p) + 1)}</span><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b></a>')
+    # ---- 01 the carousel: every card, front and back, placed by ref.js
+    hero = [p['id'] for p in pcs]
+    items = ''.join(
+        f'<a href="{piece_url("postcard", k)}" class="pk-ci{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
+        f'aria-label="{e(by[k]["title_ar"])}" data-en-label="{e(by[k]["title_en"])}">'
+        f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" draggable="false"></span>'
+        f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></a>'
+        for i, k in enumerate(hero))
+    dots = ''.join(f'<button type="button" class="pk-dot{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(by[k]["title_ar"])}" '
+                   f'data-en-label="{e(by[k]["title_en"])}"></button>' for i, k in enumerate(hero))
+    data = [{'id': k, 'n': [by[k]['title_ar'], by[k]['title_en']]} for k in hero]
 
-    tabs = ''.join(f'<button type="button" class="{"on" if i == 0 else ""}" data-tab="{k}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{t(ar, en)}<i>{len(ids)}</i></button>'
+    # ---- a card in a grid: front, and its back under the pointer
+    def cell(p, i, cls='pk'):
+        k = p['id']
+        return (f'<div class="{cls} reveal" style="--i:{i % 7}">'
+                f'<a href="{piece_url("postcard", k)}" class="pk-pic" draggable="false" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
+                f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
+                f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span>'
+                f'<span class="gc-glow"></span></a>'
+                f'<div class="pk-meta"><i>{num[k]}</i><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>'
+                f'{btn_add("postcard", k, "أضيفوها إلى السلة", "Add to bag", "gc-ord")}</div></div>')
+
+    # ---- 02 the collections
+    tabs = ''.join(f'<button type="button" class="sv-tab{" on" if i == 0 else ""}" data-sv="{k}" role="tab" '
+                   f'aria-selected="{"true" if i == 0 else "false"}" aria-controls="pkp-{k}" id="pkt-{k}"><b data-en="{e(en)}">{ar}</b><i>{len(ids)}</i></button>'
                    for i, (k, ar, en, _, _, ids) in enumerate(PC_GROUPS))
     panels = ''.join(
-        f'<div data-panel="pg:{k}"{" hidden" if i else ""}><p class="tp-eye">{t(f"مجموعة · {len(ids)} بطاقات", f"Collection · {len(ids)} cards")}</p>'
-        f'<p class="tp-lead" data-en="{e(den)}">{dar}</p><div class="x-grid">{"".join(card(by[x]) for x in ids if x in by)}</div></div>'
+        f'<div class="sv-panel pk-{k}" id="pkp-{k}" role="tabpanel" aria-labelledby="pkt-{k}"{" hidden" if i else ""}>'
+        f'<p class="sv-lead"><span data-en="Collection · {len(ids)} cards">مجموعة · {len(ids)} بطاقات</span>'
+        f'<span data-en="{e(den)}">{dar}</span></p>'
+        f'<div class="pk-g">{"".join(cell(by[x], j, "pk sv-c") for j, x in enumerate(ids) if x in by)}</div></div>'
         for i, (k, ar, en, dar, den, ids) in enumerate(PC_GROUPS))
-    body = f'''<!-- hero -->
-<section class="x-hero" aria-labelledby="pch">
-  <span class="eye" data-en="Small things">أشياء صغيرة</span>
-  <h1 class="disp xh-h" id="pch" data-en="Postcards that stay with you">بطاقات تبقى معكم</h1>
-  <p class="xh-lead" data-en="{len(pcs)} paintings as postcards, with Farah's note, a stamp and a postmark on the back. Choose a card, and the file reaches you ready to print.">{len(pcs)} لوحة على بطاقات بريدية، وعلى ظهرها كلمة من فرح وطابع وختم بريد. اختاروا بطاقة، فيصلكم ملفها جاهزًا للطباعة.</p>
-  <div class="pfan" aria-label="بطاقات" data-en-label="Postcards">{fan}</div>
+
+    # ---- 03 every card
+    grid = ''.join(cell(p, i) for i, p in enumerate(pcs))
+
+    # ---- 04 on the desk: eight taped polaroids of the cards on a real desk (positions as in the reference's scatter)
+    spots = [(3, 3, 30, -5), (37, 0, 29, 5), (69, 5, 27, -4), (5, 37, 27, 6), (37, 33, 31, -3), (70, 39, 27, 7), (19, 66, 28, -6), (53, 66, 28, 4)]
+    pick = [x for x in ['hero', 'dovegirl', 'boatman', 'sparklers', 'house', 'guitar', 'waves', 'pflower'] if x in by and has(f'pcd-{x}-600.webp')]
+    pol = ''.join(
+        f'<a href="{piece_url("postcard", k)}" class="pol" data-depth="{.4 + (j % 3) * .3:.1f}" style="left:{l}%;top:{t_}%;--w:{w}%;--r:{r}deg;--ft:{6.3 + (j * .37) % 1.6:.2f}s;--tr:{(-3, 4, -6, 2)[j % 4]}deg;z-index:{10 + j}">'
+        f'<span class="pol-f"><span class="pol-tape" aria-hidden="true"></span><span class="pol-ph"><img src="assets/pcd-{k}-600.webp" alt="" loading="lazy" width="600" height="600"></span>'
+        f'<span class="pol-cap" data-en="{e(by[k]["title_en"])}">{by[k]["title_ar"]}</span></span></a>'
+        for j, ((l, t_, w, r), k) in enumerate(zip(spots, pick)))
+
+    seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
+    body = f'''<script type="application/json" id="pkdata">{json.dumps(data, ensure_ascii=False)}</script>
+
+<!-- 01 hero: the words, and a carousel of cards that plays by itself -->
+<section class="pk-hero" aria-labelledby="pch">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="Mail from Gaza">بريد من غزة</span>
+    <h1 class="disp" id="pch"><span data-en="Postcards">بطاقات</span> <span class="acc" data-en="from Farah’s paintings">من لوحات فرح</span></h1>
+    <p data-en="{len(pcs)} paintings as postcards, with a note, a stamp and a postmark on the back.">{len(pcs)} لوحة على بطاقات بريدية، وعلى ظهرها كلمة وطابع وختم بريد.</p>
+  </div>
+  <div class="pk-stage" id="pks" tabindex="0" aria-roledescription="carousel" aria-label="البطاقات" data-en-label="The postcards">
+    <div class="pk-track" id="pkt">{items}</div>
+    <button type="button" class="pk-nav prev" data-pkd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button>
+    <button type="button" class="pk-nav next" data-pkd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button>
+  </div>
+  <div class="pk-meta-h">
+    <div class="pk-name disp" id="pkn" aria-live="polite">{by[hero[0]]['title_ar']}</div>
+    <div class="pk-acts">
+      <button type="button" class="btn ink" id="pkadd" data-add="postcard:{hero[0]}" data-en="Add to bag · {pr}">أضيفوها إلى السلة · {pr}</button>
+      <button type="button" class="btn ghost" id="pkturn" aria-pressed="false" data-en="Turn it over">اقلبوها</button>
+    </div>
+    <div class="pk-dots" id="pkdots">{dots}</div>
+  </div>
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+{seam}
 
-<!-- every card, in its collections; pass over a card to turn it -->
-<section class="sets" aria-labelledby="pch2">
+<!-- 02 the collections -->
+<section class="shelf pk-shelf" id="sets" aria-labelledby="pch2">
   <div class="sec-head reveal">
     <span class="eye" data-en="Collections · {len(PC_GROUPS)}">المجموعات · {len(PC_GROUPS)}</span>
-    <h2 class="disp" id="pch2" data-en="Every postcard">كل البطاقات</h2>
-    <div class="seg big" data-tabs="pg" role="tablist">{tabs}</div>
+    <h2 class="disp" id="pch2" data-en="Three collections">ثلاث مجموعات</h2>
   </div>
-  <div class="tp">{panels}</div>
+  <div class="sv-tabs-wrap reveal"><div class="sv-tabs" role="tablist">{tabs}<span class="sv-ink" aria-hidden="true"></span></div></div>
+  <div class="sv-panels">{panels}</div>
+</section>
+
+{seam}
+
+<!-- 03 every card -->
+<section class="gallery pk-all" id="all" aria-labelledby="pch3">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="The whole collection">المجموعة كاملة</span>
+    <h2 class="disp" id="pch3" data-en="Every postcard">كل البطاقات</h2>
+    <p data-en="{len(pcs)} cards. Pass over a card to see its back, and add it to your bag. {pr} each.">{len(pcs)} بطاقة. مرّروا فوق أي بطاقة لتروا ظهرها، وأضيفوها إلى السلة. {pr} للبطاقة.</p>
+  </div>
+  <div class="pk-grid">{grid}</div>
+</section>
+
+{seam}
+
+<!-- 04 on the desk -->
+<section class="mocks pk-mocks" aria-labelledby="pch4">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="In real life">في الحياة اليومية</span>
+    <h2 class="disp" id="pch4" data-en="Your cards, on the desk">بطاقاتكم على المكتب</h2>
+    <p data-en="Printed at home, written on, and sent to someone you love.">تطبعونها في البيت، وتكتبون عليها، وترسلونها لمن تحبّون.</p>
+  </div>
+  <div class="pol-scatter" id="pols">{pol}</div>
 </section>
 
 {about('عن المجموعة', 'About the collection', 'بطاقات بريدية من لوحات فرح', 'Postcards from Farah’s paintings', [
         ('وجه كل بطاقة لوحة من لوحات فرح، وعلى ظهرها كلمة منها وطابع وختم بريد ومكان تكتبون فيه.', 'The front of each card is one of Farah’s paintings; the back has her note, a stamp, a postmark and room for your own words.'),
-        (f'كل بطاقة ملف PDF بمقاس البطاقة البريدية (10 × 15 سم) بوجهين، {price("postcard")} للبطاقة.', f'Each card is a two-sided PDF at postcard size (10 × 15 cm), {price("postcard")} a card.')],
+        (f'كل بطاقة ملف PDF بمقاس البطاقة البريدية (10 × 15 سم) بوجهين، {pr} للبطاقة.', f'Each card is a two-sided PDF at postcard size (10 × 15 cm), {pr} a card.')],
         index_row([(piece_url('postcard', p['id']), p['title_ar'], p['title_en']) for p in pcs]))}
 '''
     page('postcards.html', 'postcards', 'البطاقات البريدية · Mass & Grass', 'Postcards · Mass & Grass',
-         'Farah\'s postcards: a fan of cards under a short headline, then every postcard in three collections, each card '
-         'turning to its back (note, stamp and postmark) under the pointer, and an index.', body)
+         'Farah\'s postcards: a carousel of cards that plays by itself and turns over to show the back, the collections in '
+         'tabs, every card in a grid, the cards on a desk as floating polaroids, and an index.', body)
 
 
 # ------------------------------------------------------------------ book (the reference's bold works page)

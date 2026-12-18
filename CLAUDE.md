@@ -689,3 +689,6 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Note `.sw` is the calendar swatch class; do not reuse it.
 - Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
   wall / desk), about + index. `checks/paintings.json` passes on the preview and on the Worker.
+- Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),
+  collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
+  the preview and on the Worker. Next: calendar, book, story, home, piece.

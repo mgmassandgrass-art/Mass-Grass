@@ -519,6 +519,89 @@
     });
   }
 
+  /* ---------- postcards: a carousel that plays by itself (as the reference's city stamps), the middle card turns over ---------- */
+  var pks = $('pks'), PK = pks ? J('pkdata') : null;
+  if (pks && PK && PK.length) {
+    var pcs = $$('.pk-ci', pks), PKN = pcs.length, ki = 0, kvis = false, kturn = false;
+    var pdots = $$('.pk-dot');
+    var kPlace = function () {
+      var w = pcs[0].offsetWidth;
+      pcs.forEach(function (c, j) {
+        var d = j - ki;
+        if (d > PKN / 2) d -= PKN; if (d < -PKN / 2) d += PKN;
+        var a = Math.abs(d), vd = EN ? d : -d;
+        c.style.transform = 'translate(-50%,-50%) translateX(' + (vd * w * 0.86).toFixed(1) + 'px) translateZ(' + (-170 * a) + 'px) rotateY(' + (-40 * vd) + 'deg) scale(' + (1 - 0.12 * Math.min(a, 3)).toFixed(2) + ')';
+        c.style.opacity = a > 3 ? 0 : (1 - 0.26 * a).toFixed(2);
+        c.style.zIndex = 100 - a;
+        c.style.pointerEvents = a > 3 ? 'none' : 'auto';
+        c.classList.toggle('on', a === 0);
+        c.classList.toggle('turn', a === 0 && kturn);
+        c.tabIndex = a === 0 ? 0 : -1;
+        if (a > 3) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+      });
+      pdots.forEach(function (b, j) { b.classList.toggle('on', j === ki); b.setAttribute('aria-current', j === ki ? 'true' : 'false'); });
+      var p = PK[ki];
+      $('pkn').textContent = EN ? p.n[1] : p.n[0];
+      var add = $('pkadd');
+      if (MG) { add.dataset.add = 'postcard'; add.dataset.id = p.id; if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('postcard', p.id) ? 'true' : 'false'); }
+      else add.dataset.add = 'postcard:' + p.id;
+      $('pkturn').setAttribute('aria-pressed', kturn ? 'true' : 'false');
+    };
+    var kGo = function (i) { ki = ((i % PKN) + PKN) % PKN; kturn = false; kPlace(); };
+    var kStep = function (s) { kGo(ki + s); };
+    pks.addEventListener('click', function (e) {
+      var nb = e.target.closest('[data-pkd]');
+      if (nb) { kStep(+nb.dataset.pkd); return; }
+      var c = e.target.closest('.pk-ci'); if (!c) return;
+      e.preventDefault();
+      if (kDragged) return;
+      var j = +c.dataset.i;
+      if (j === ki) { kturn = !kturn; kPlace(); } else kGo(j);
+    });
+    pcs.forEach(function (c) {
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' && c.classList.contains('on')) { location.href = c.getAttribute('href'); } });
+    });
+    $('pkturn').addEventListener('click', function () { kturn = !kturn; kPlace(); });
+    pdots.forEach(function (b) { b.addEventListener('click', function () { kGo(+b.dataset.i); }); });
+    pks.addEventListener('keydown', function (e) {
+      var rtl = !EN;
+      if (e.key === 'ArrowRight') { e.preventDefault(); kStep(rtl ? -1 : 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); kStep(rtl ? 1 : -1); }
+      else if (e.key === ' ') { e.preventDefault(); kturn = !kturn; kPlace(); }
+    });
+    // drag or swipe sideways
+    var kx0 = null, kDragged = false;
+    pks.addEventListener('pointerdown', function (e) { if (e.target.closest('.pk-nav')) return; kx0 = e.clientX; kDragged = false; });
+    addEventListener('pointerup', function (e) {
+      if (kx0 === null) return;
+      var dx = e.clientX - kx0; kx0 = null;
+      if (Math.abs(dx) > 40) { kDragged = true; var s = dx < 0 ? 1 : -1; kStep(EN ? s : -s); setTimeout(function () { kDragged = false; }, 50); }
+    });
+    pks.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    kPlace();
+    addEventListener('resize', kPlace);
+    hooks.push(kPlace);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { kvis = es[0].isIntersecting; }, { threshold: 0.3 }).observe(pks);
+    if (!reduced) setInterval(function () {
+      if (kvis && !document.hidden && !kturn && !pks.matches(':hover') && !pks.contains(document.activeElement) && !$('pkturn').matches(':hover')) kGo(ki + 1);
+    }, 4000);
+  }
+
+  /* ---------- postcards: the polaroids lean away from the pointer, each by its depth ---------- */
+  var pols = $('pols');
+  if (pols && !reduced && matchMedia('(pointer: fine)').matches) {
+    var polEls = $$('.pol', pols), polRaf = 0, pmx = 0, pmy = 0;
+    pols.addEventListener('pointermove', function (e) {
+      var b = pols.getBoundingClientRect();
+      pmx = (e.clientX - b.left) / b.width - 0.5; pmy = (e.clientY - b.top) / b.height - 0.5;
+      if (!polRaf) polRaf = requestAnimationFrame(function () {
+        polRaf = 0;
+        polEls.forEach(function (p) { var k = +p.dataset.depth || 0.5; p.style.setProperty('--px', (-pmx * 26 * k).toFixed(1) + 'px'); p.style.setProperty('--py', (-pmy * 20 * k).toFixed(1) + 'px'); });
+      });
+    });
+    pols.addEventListener('pointerleave', function () { polEls.forEach(function (p) { p.style.removeProperty('--px'); p.style.removeProperty('--py'); }); });
+  }
+
   if (MG) bridge(); else if (EN) setLang();
 
   /* ---------- the shop's side: language from MG, bag state on the buttons, real links, the piece page ---------- */

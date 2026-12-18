@@ -1,0 +1,18 @@
+[
+  {"do":"scroll","sel":"#pks","ms":900,"name":"the carousel: one card in the middle, three a side, turned in depth","expect":"document.querySelectorAll('.pk-ci.on').length===1 && document.querySelectorAll('.pk-ci:not([aria-hidden])').length===7 && getComputedStyle(document.querySelectorAll('.pk-ci')[1]).transform.startsWith('matrix3d')"},
+  {"do":"click","sel":".pk-nav.next","ms":120,"name":"next: the cards slide and turn","expect":"document.getAnimations().some(a=>a.transitionProperty==='transform' && a.effect.target.classList.contains('pk-ci'))"},
+  {"do":"wait","ms":700,"name":"the second card is in the middle, name, dot and bag button follow","expect":"document.querySelectorAll('.pk-ci')[1].classList.contains('on') && document.querySelectorAll('.pk-dot')[1].classList.contains('on') && document.querySelector('#pkadd').outerHTML.includes(document.querySelectorAll('.pk-ci')[1].getAttribute('href').match(/(?:id=|postcard-)([\\w-]+)/)[1])"},
+  {"do":"click","sel":".pk-ci.on","ms":950,"name":"a press on the middle card turns it over to its back, without leaving the page","expect":"document.querySelector('.pk-ci.on').classList.contains('turn') && getComputedStyle(document.querySelector('.pk-ci.on .pk-flip')).transform!=='none' && /postcards/.test(location.pathname) && document.querySelector('#pkturn').getAttribute('aria-pressed')==='true'"},
+  {"do":"click","sel":"#pkturn","ms":950,"name":"the turn button brings the front back","expect":"!document.querySelector('.pk-ci.on').classList.contains('turn')"},
+  {"do":"click","sel":".pk-dot >> nth=6","ms":700,"name":"a dot brings its card forward","expect":"document.querySelectorAll('.pk-ci')[6].classList.contains('on')"},
+  {"do":"click","sel":".pk-ci.on + .pk-ci","ms":700,"name":"a press on a side card brings it to the middle","expect":"!document.querySelectorAll('.pk-ci')[6].classList.contains('on') && /postcards/.test(location.pathname)"},
+  {"do":"wait","ms":10,"name":"(remember which is in the middle)","expect":"(window.__pk=document.querySelector('.pk-ci.on').dataset.i, document.querySelector('#pks').focus(), true)"},
+  {"do":"press","key":"ArrowLeft","ms":700,"name":"an arrow key turns the row by one","expect":"Math.abs(document.querySelector('.pk-ci.on').dataset.i - window.__pk)%13===1"},
+  {"do":"scroll","sel":"#sets","ms":1600,"name":"the collections: the first one's cards come in","expect":"[...document.querySelectorAll('#pkp-sea .sv-c')].every(c=>c.classList.contains('in'))"},
+  {"do":"click","sel":"#pkt-home","ms":120,"name":"another collection: the ink slides, the panel fades","expect":"document.getAnimations().some(a=>a.transitionProperty==='transform' && a.effect.target.classList.contains('sv-ink')) && document.querySelector('#pkp-sea').classList.contains('out')"},
+  {"do":"wait","ms":900,"name":"the home cards grow in","expect":"!document.querySelector('#pkp-home').hidden && document.querySelector('#pkp-sea').hidden && document.getAnimations().some(a=>a.animationName==='svGrow')"},
+  {"do":"hover","sel":"#pkp-home .pk-pic >> nth=0","ms":900,"name":"a card under the pointer lifts and shows its back","expect":"getComputedStyle(document.querySelector('#pkp-home .pk-pic .pk-flip')).transform!=='none'"},
+  {"do":"scroll","sel":"#all","ms":1700,"name":"every card rises in","expect":"[...document.querySelectorAll('#all .pk.reveal')].slice(0,5).every(c=>c.classList.contains('in'))"},
+  {"do":"scroll","sel":"#pols","ms":600,"name":"the polaroids float","expect":"document.getAnimations().some(a=>a.animationName==='polFloat')"},
+  {"do":"hover","sel":".pol >> nth=1","ms":600,"name":"a polaroid under the pointer straightens and lifts","expect":"getComputedStyle(document.querySelectorAll('.pol')[1]).transform.split(',')[1].trim()==='0'"}
+]
