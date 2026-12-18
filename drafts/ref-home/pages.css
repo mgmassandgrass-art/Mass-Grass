@@ -310,43 +310,56 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 .ws-wall{position:relative;width:100%;aspect-ratio:1/.92;min-height:430px;perspective:1100px}
 .ws{position:absolute;width:21%;cursor:pointer;will-change:transform;transform-style:preserve-3d;
   transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.ws-in,.ws-wob,.ws-peel{display:block;transform-style:preserve-3d}
+.ws-in,.ws-wob{display:block;transform-style:preserve-3d}
 .js .ws-in{animation:slap3d .8s var(--d) cubic-bezier(.18,.9,.2,1.25) both}
 .ws-in{transform:rotate(var(--r))}
 .ws-wob{animation:swWob var(--wt,6.4s) ease-in-out var(--wd,1s) infinite}
-.ws-peel{position:relative;transform-origin:50% 100%}
-.ws img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.ws-pic{display:block;filter:var(--lift-stk);transition:filter .3s}
 .ws:hover,.ws:focus-visible{z-index:50!important}
-.ws:hover .ws-peel,.ws:focus-visible .ws-peel{transform:translateY(-3px) scale(1.025)}
-/* the peel (owner, 18 Dec 2026): under the pointer a bottom corner lifts off like a real sticker, from the sticker's own
-   edge (--cr / --cl from build.py), folding over to show its white back, with a soft shadow on the sticker under it.
-   --p eases 0 -> 1; the corner is the one nearer the pointer (.pl = left). */
+
+/* ---------- the peel, one for every sticker on the page (owner, 18 Dec 2026) ----------
+   Under the pointer a bottom corner lifts off like a real sticker, from the sticker's own edge (--cr / --cl from build.py,
+   in box-width units), folding over to show its white back with a shadow, while the whole sticker rises off the page.
+   Works for any box (die-cut square, round, rectangle --ar = height/width): sizes are in cqw of the .pl box.
+   --p eases 0 -> 1; .pl-l = the left corner (the one nearer the pointer, set by ref.js). */
 @property --p{syntax:"<number>";inherits:true;initial-value:0}
-.ws-peel{--p:0;--k:calc(var(--cr) + var(--p)*.14);transition:transform .3s cubic-bezier(.2,.8,.2,1),--p .55s cubic-bezier(.3,1.25,.4,1)}
-.ws.pl .ws-peel{--k:calc(var(--cl) + var(--p)*.14)}
-.ws:hover .ws-peel,.ws:focus-visible .ws-peel{--p:1}
-.ws-peel img{-webkit-mask:linear-gradient(135deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0);mask:linear-gradient(135deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0)}
-.ws.pl .ws-peel img{-webkit-mask:linear-gradient(225deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0);mask:linear-gradient(225deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0)}
-.ws:not(.has-src) .ws-flap{display:none}
-.ws-flap{position:absolute;inset:0;pointer-events:none;z-index:2;filter:drop-shadow(-3px -4px 5px rgba(60,40,20,.28)) drop-shadow(-1px -1px 1px rgba(60,40,20,.18))}
-.ws.pl .ws-flap{filter:drop-shadow(3px -4px 5px rgba(60,40,20,.28)) drop-shadow(1px -1px 1px rgba(60,40,20,.18))}
-.ws-flap i{position:absolute;inset:0;transform-origin:0 0;
-  background:linear-gradient(135deg,#fff 0%,#fbf8f2 45%,#e9e1d2 100%);
-  -webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;
-  transform:translate(calc((2 - var(--k))*100%),calc((2 - var(--k))*100%)) matrix(0,-1,-1,0,0,0);
-  clip-path:polygon(100% calc(100% - var(--k)*100%),100% 100%,calc(100% - var(--k)*100%) 100%)}
-.ws.pl .ws-flap i{background:linear-gradient(225deg,#fff 0%,#fbf8f2 45%,#e9e1d2 100%);
-  transform:translate(calc((var(--k) - 1)*100%),calc((1 - var(--k))*100%)) matrix(0,1,1,0,0,0);
-  clip-path:polygon(0 calc(100% - var(--k)*100%),0 100%,calc(var(--k)*100%) 100%)}
-.ws:hover .ws-pic,.ws:focus-visible .ws-pic{filter:drop-shadow(0 2px 2px rgba(29,30,33,.16)) drop-shadow(0 30px 30px rgba(84,64,36,.32))}
+.pl{--p:0;--amt:.27;--ar:1;--k:calc(var(--cr) - .015 + var(--p)*var(--amt));position:relative;display:block;width:100%;container-type:inline-size;
+  transform-origin:50% 100%;transition:transform .45s cubic-bezier(.2,.8,.2,1),--p .62s cubic-bezier(.3,1.3,.4,1)}
+.pl.pl-l{--k:calc(var(--cl) - .015 + var(--p)*var(--amt))}
+.pl-pic{display:block;filter:var(--lift-stk);transition:filter .4s}
+.pl img{display:block;width:100%;height:auto;aspect-ratio:1/var(--ar);object-fit:contain;
+  -webkit-mask:linear-gradient(135deg,#000 calc((100cqw*(1 + var(--ar)) - var(--k)*100cqw)*.7071 + .5px),transparent 0);
+  mask:linear-gradient(135deg,#000 calc((100cqw*(1 + var(--ar)) - var(--k)*100cqw)*.7071 + .5px),transparent 0)}
+.pl.pl-l img{-webkit-mask:linear-gradient(225deg,#000 calc((100cqw*(1 + var(--ar)) - var(--k)*100cqw)*.7071 + .5px),transparent 0);
+  mask:linear-gradient(225deg,#000 calc((100cqw*(1 + var(--ar)) - var(--k)*100cqw)*.7071 + .5px),transparent 0)}
+.pl-round img{object-fit:cover;border-radius:50%;border:6px solid #fff}
+.pl-rect img{object-fit:cover;border:6px solid #fff}
+.pl-flap{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:2;opacity:calc(var(--p)*12);
+  filter:drop-shadow(-4px -5px 6px rgba(60,40,20,.3)) drop-shadow(-1px -1px 1px rgba(60,40,20,.2))}
+.pl.pl-l .pl-flap{filter:drop-shadow(4px -5px 6px rgba(60,40,20,.3)) drop-shadow(1px -1px 1px rgba(60,40,20,.2))}
+.pl-die:not(.has-src) .pl-flap{display:none}
+.pl-flap i{position:absolute;inset:0;transform-origin:0 0;
+  background:linear-gradient(135deg,#fff 0%,#fdfbf7 40%,#ece4d6 82%,#d9cfbd 100%);
+  transform:translate(calc(100cqw*(1 + var(--ar) - var(--k))),calc(100cqw*(1 + var(--ar) - var(--k)))) matrix(0,-1,-1,0,0,0);
+  clip-path:polygon(100% calc(100% - var(--k)*100cqw),100% 100%,calc(100% - var(--k)*100cqw) 100%)}
+.pl.pl-l .pl-flap i{background:linear-gradient(225deg,#fff 0%,#fdfbf7 40%,#ece4d6 82%,#d9cfbd 100%);
+  transform:translate(calc(100cqw*(var(--k) - var(--ar))),calc(100cqw*(var(--ar) - var(--k)))) matrix(0,1,1,0,0,0);
+  clip-path:polygon(0 calc(100% - var(--k)*100cqw),0 100%,calc(var(--k)*100cqw) 100%)}
+.pl-die .pl-flap i{-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+.pl-round .pl-flap i{border-radius:50%}
+/* what lifts it: the wall, the grid, the collections, the try-it sheet and stickers already stuck on */
+.ws:hover .pl,.ws:focus-visible .pl,.gc-pic:hover .pl,.gc-pic:focus-visible .pl,.tr-s:hover .pl,.tr-s:focus-visible .pl,.tr-p:hover .pl,.tr-p:focus-visible .pl{--p:1;
+  transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(-1.6deg) scale(1.035)}
+.ws:hover .pl.pl-l,.ws:focus-visible .pl.pl-l,.gc-pic:hover .pl.pl-l,.gc-pic:focus-visible .pl.pl-l,.tr-s:hover .pl.pl-l,.tr-p:hover .pl.pl-l{
+  transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(1.6deg) scale(1.035)}
+.ws:hover .pl-pic,.ws:focus-visible .pl-pic,.gc-pic:hover .pl-pic,.gc-pic:focus-visible .pl-pic,.tr-s:hover .pl-pic,.tr-p:hover .pl-pic{
+  filter:drop-shadow(0 2px 2px rgba(29,30,33,.14)) drop-shadow(0 30px 28px rgba(84,64,36,.34))}
 .ws-glow,.gc-glow{position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,75,.55),transparent);opacity:0;filter:blur(20px);transition:opacity .35s;pointer-events:none}
 .ws:hover .ws-glow,.ws:focus-visible .ws-glow{opacity:1}
-.ws-ord{position:absolute;left:50%;top:-4%;transform:translateX(-50%);z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.ws-ord{position:absolute;left:50%;top:-4%;transform:translateX(-50%) translateZ(80px);z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .ws-ord>span{display:block;width:max-content;white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:10.24px;font-weight:700;box-shadow:0 10px 22px -8px rgba(29,30,33,.5)}
 .ws:hover .ws-ord,.ws:focus-visible .ws-ord{opacity:1}
 .ws:focus-visible{outline:none}
-.ws:focus-visible .ws-peel{outline:2px solid var(--ink);outline-offset:4px;border-radius:12px}
+.ws:focus-visible .pl{outline:2px solid var(--ink);outline-offset:4px;border-radius:12px}
 @keyframes slap3d{
   0%{opacity:0;transform:translateY(var(--fy,-120%)) rotateY(85deg) rotate(var(--fr,0deg)) scale(1.25)}
   55%{opacity:1}
@@ -377,15 +390,11 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 .gc{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .js .gc.reveal{transition-delay:calc(var(--i,0)*70ms)}
 .gc-pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;perspective:560px}
-.gc-pic img{width:100%;height:100%;object-fit:contain;filter:var(--lift-stk);transition:transform .3s,filter .3s;transform-origin:50% 100%}
-.gc.shp-round .gc-pic img{width:86%;height:86%;object-fit:cover;border-radius:50%;border:6px solid #fff}
-.gc.shp-rect .gc-pic img{width:86%;height:auto;border:6px solid #fff}
-.gc-pic:hover img,.gc-pic:focus-visible img{transform:perspective(560px) rotateX(-18deg) translateY(-8px) scale(1.06);
-  filter:drop-shadow(0 2px 2px rgba(29,30,33,.16)) drop-shadow(0 26px 26px rgba(84,64,36,.3)) brightness(1.04)}
+.gc.shp-round .gc-pic .pl,.gc.shp-rect .gc-pic .pl{width:86%}
 .gc-glow{inset:14%;filter:blur(18px);transition:opacity .3s}
 .gc-pic:hover .gc-glow,.gc-pic:focus-visible .gc-glow{opacity:1}
 .gc-pic:focus-visible{outline:none}
-.gc-pic:focus-visible img{outline:2px solid var(--ink);outline-offset:4px}
+.gc-pic:focus-visible .pl{outline:2px solid var(--ink);outline-offset:4px}
 .gc-meta b{display:block;font-size:16px;font-weight:700;color:var(--ink);line-height:1.4}
 .gc-ord{margin-top:4px;display:inline-block;font-size:10.9px;font-weight:600;color:var(--beige-ink);border:1px solid var(--beige-2);padding:5px 12px;border-radius:999px;background:var(--glass);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .gc-ord:hover,.gc-ord[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -455,7 +464,7 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 @media (prefers-reduced-motion:reduce){
   .js .ws-in,.ws-wob,.sv-c .gc-pic,.sv-c .gc-pic img{animation:none!important}
   .ws{transition:none;transform:none}
-  .ws-peel,.gc-pic img,.bt-pic,.sv-ink,.sv-panels,.sv-panel{transition:none!important}
+  .pl,.bt-pic,.sv-ink,.sv-panels,.sv-panel{transition:none!important}
   .js .sv-c.reveal{opacity:1;transform:none}
 }
 
@@ -874,4 +883,70 @@ html:not([dir=rtl]) .xc-h1-a{font-size:clamp(44px,5.2vw,80px)}
   .xc-swing,.xc-pulse,.xc-card.is-leaving,.xc-card.is-back,.cd-c b.tick{animation:none!important}
   .js .reveal.xc-rv,.js .xc-set.reveal .xc-bms img,.js .xc-set.reveal .xc-stks img{opacity:1;transform:rotate(var(--r,0deg))}
   .js .reveal.xc-rv{transform:none}
+}
+
+/* ---------- stickers: try them on (owner, 18 Dec 2026) ----------
+   The owner's own photographs, cleaned of their stickers (laptop, phone, notebook) and her sticker sheet. A sticker is
+   peeled off the sheet, carried (it tilts with the hand) and slapped onto the object; stuck ones can be picked up again. */
+.tr{padding-bottom:clamp(56px,7vw,96px)}
+.tr .sec-head{padding-bottom:30px}
+.tr-stage{max-width:var(--maxw);margin:0 auto;padding:0 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,56px);align-items:center}
+.tr-left{display:flex;flex-direction:column;align-items:center;gap:18px;padding:clamp(18px,3vw,34px);border:1px solid var(--line);
+  border-radius:28px;background:radial-gradient(70% 55% at 50% 58%,rgba(255,255,255,.9),rgba(255,255,255,0) 72%),var(--glass-bg);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tr-objs{position:relative;width:100%;aspect-ratio:4/3}
+.tr-obj{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;opacity:0;scale:.95;
+  transition:opacity .45s var(--ease),scale .7s cubic-bezier(.2,.9,.25,1.15)}
+.tr-obj.on{opacity:1;scale:1}
+.tr-obj.thud{animation:trThud .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes trThud{30%{translate:-50% calc(-50% + 3px);scale:.996}}
+.tr-base{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 26px rgba(84,64,36,.2)) drop-shadow(0 4px 6px rgba(84,64,36,.12));
+  user-select:none;-webkit-user-select:none;pointer-events:none}
+.tr-on{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.tr-obj.over .tr-base{filter:drop-shadow(0 30px 30px rgba(84,64,36,.24)) drop-shadow(0 4px 6px rgba(84,64,36,.12)) brightness(1.03)}
+.tr-p{position:absolute;width:calc(var(--sz)*1%);translate:-50% -50%;rotate:var(--r,0deg);padding:0;border:0;background:none;
+  cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.tr-p .pl-pic{filter:drop-shadow(0 .6px .6px rgba(40,30,20,.3)) drop-shadow(0 2px 3px rgba(40,30,20,.12))}
+.tr-p .pl{--amt:.2}
+.ws .pl{--amt:.22}
+.tr-p.slap .pl{animation:trSlap .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes trSlap{0%{transform:scale(1.14) translateY(-8px)}45%{transform:scale(.965)}100%{transform:none}}
+.tr-p:focus-visible{outline:none}
+.tr-p:focus-visible .pl{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+
+.tr-right{display:flex;flex-direction:column;align-items:center}
+.tr-sheet{position:relative;width:min(100%,440px)}
+.tr-cut{position:absolute;inset:0}
+.tr-s{position:absolute;translate:-50% -50%;rotate:-5.7deg;padding:0;border:0;background:none;cursor:grab;touch-action:none;
+  -webkit-tap-highlight-color:transparent}
+.tr-s .pl-pic{filter:drop-shadow(0 .5px .6px rgba(40,30,20,.22))}
+.tr-s .pl{--amt:.24}
+.tr-ghost{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;object-fit:contain;opacity:0;pointer-events:none;
+  filter:brightness(0) opacity(.05) drop-shadow(0 0 .6px rgba(0,0,0,.35));transition:opacity .3s}
+.tr-s.gone{cursor:default}
+.tr-s.gone .pl{visibility:hidden}
+.tr-s.gone .tr-ghost{opacity:1}
+.tr-s:focus-visible{outline:none}
+.tr-s:focus-visible .pl{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+/* until someone touches it, one sticker on the sheet lifts its corner now and then */
+.tr.idle .tr-s:first-child .pl{animation:trCue 4.2s 1.2s ease-in-out infinite}
+@keyframes trCue{0%,62%,100%{--p:0}74%,86%{--p:.8}}
+.tr-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+#tradd i{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;margin-inline-start:6px;padding:0 6px;
+  border-radius:999px;background:rgba(255,255,255,.18);font-size:11px}
+.tr-acts .btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+
+.tr-drag{position:fixed;left:0;top:0;z-index:300;pointer-events:none;will-change:transform,width}
+.tr-drag .pl{--p:1;--amt:.3}
+.tr-drag .pl-pic{filter:drop-shadow(0 4px 4px rgba(29,30,33,.16)) drop-shadow(0 36px 30px rgba(84,64,36,.36))}
+html.tr-dragging,html.tr-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+
+@media (max-width:860px){
+  .tr-stage{grid-template-columns:minmax(0,1fr);padding:0 14px;gap:22px}
+  .tr-sheet{width:min(66%,320px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tr.idle .tr-s:first-child .pl,.tr-p.slap .pl,.tr-obj.thud{animation:none}
+  .tr-obj{transition:none}
 }

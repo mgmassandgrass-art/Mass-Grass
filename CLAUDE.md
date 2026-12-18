@@ -687,9 +687,17 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   phones keep 6), bento of 5 photos (`.bt`, lightbox), grid of 18 + "see all" (`.gc`, `[data-fold]`), collections with a sliding
   ink (`.sv-*`, own entrance per collection), about + index. `checks/stickers.json` passes on the preview and on the Worker.
   Note `.sw` is the calendar swatch class; do not reuse it.
-  Peel on hover (18 Dec): the corner nearer the pointer lifts from the sticker's own edge (`--cr`/`--cl` from `peel_cut()` in
-  build.py, `@property --p`), the white back is `.ws-flap` (mask = the sticker, `--src` set by ref.js from the img's `currentSrc`);
-  the drop-shadow sits on `.ws-pic` (a filter with a mask on the same element shows a square). The price label is above the sticker.
+  Peel (18 Dec, made stronger and shared): every sticker on the page (wall, grid, collections, try-it) is one markup, `peel()` in
+  build.py → `.pl.pl-{die|round|rect}` with `.pl-pic` (the drop-shadow; never put a filter on the masked img) and `.pl-flap`
+  (the white back, `overflow:clip` so its folded copy never widens the page). Sizes are in `cqw` of the `.pl` box, so any shape
+  works (`--ar` = height/width); `--cr`/`--cl` = the sticker's own edge from each bottom corner (`peel_cut()`), `--amt` how far it
+  peels, `.pl-l` = left corner (ref.js picks the corner nearer the pointer, and sets `--src` from the img's `currentSrc`).
+  Try them on (`#try`, after the photos): the owner's own photos (laptop, phone, notebook, sticker sheet; she sent them on
+  18 Dec with stickers on) cleaned of their stickers by `tools/stickers/clean_object.py` and cropped by `crop_and_measure.py`
+  into `tr-{laptop,phone,notebook,sheet}.webp`. Peel a sticker off the sheet and carry it (it tilts with the hand, grows to the
+  object's scale), let go on the object and it slaps down (`.tr-on` is masked by the object's own cut-out); off the object it
+  flies back. A tap or Enter sticks it on by itself; stuck ones: arrows move, Delete sends back. The bag button clicks the grid's
+  own add buttons (four or more become a pack on the site).
 - Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
   wall / desk), about + index. `checks/paintings.json` passes on the preview and on the Worker.
 - Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),

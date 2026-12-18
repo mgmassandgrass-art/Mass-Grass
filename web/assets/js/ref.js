@@ -140,18 +140,249 @@
     hero.addEventListener('pointerleave', function () { mx = my = 0; if (!raf) raf = requestAnimationFrame(paint); });
   }
 
-  /* ---------- stickers: the corner nearer the pointer is the one that peels ---------- */
-  $$('.ws').forEach(function (s) {
-    var im = s.querySelector('.ws-pic img');
-      if (im) {
-        var setSrc = function () { if (im.currentSrc) { s.style.setProperty('--src', 'url("' + im.currentSrc + '")'); s.classList.add('has-src'); } };
-        if (im.complete) setSrc(); else im.addEventListener('load', setSrc, { once: true });
-      }
-      s.addEventListener('pointerenter', function (e) {
-      var r = s.getBoundingClientRect();
-      s.classList.toggle('pl', e.clientX < r.left + r.width / 2);
-    });
+  /* ---------- stickers: the peel (any .pl). The flap's shape is the sticker's own picture (--src, the image's real
+     address, so it works on every page path); the corner nearer the pointer is the one that lifts (.pl-l = left). ---------- */
+  function plSrc(pl) {
+    if (!pl.classList.contains('pl-die') || pl.classList.contains('has-src')) return;
+    var im = pl.querySelector('img'); if (!im) return;
+    var set = function () { if (im.currentSrc) { pl.style.setProperty('--src', 'url("' + im.currentSrc + '")'); pl.classList.add('has-src'); } };
+    if (im.complete && im.currentSrc) set(); else im.addEventListener('load', set, { once: true });
+  }
+  $$('.pl').forEach(plSrc);
+  document.addEventListener('pointerover', function (e) {
+    var t = e.target.closest && e.target.closest('.ws,.gc-pic,.tr-s,.tr-p');
+    if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+    var pl = t.querySelector('.pl'); if (!pl) return;
+    var r = t.getBoundingClientRect();
+    pl.classList.toggle('pl-l', e.clientX < r.left + r.width / 2);
   });
+
+  /* ---------- stickers: try them on. Peel a sticker off the sheet, carry it (it tilts with the hand, grows to the object's
+     scale over it) and let go on the laptop / phone / notebook: it slaps down. Stuck ones can be carried again; let go off
+     the object and a sticker flies back to its place on the sheet. A tap (or Enter) sticks it on by itself. ---------- */
+  (function () {
+    var tr = $('try'); if (!tr) return;
+    var sheet = $('trsheet'), addB = $('tradd'), clrB = $('trclr'), nEl = $('trn');
+    var figs = $$('.tr-obj', tr), cur = figs.filter(function (f) { return f.classList.contains('on'); })[0] || figs[0];
+    var placed = {}, alpha = {};
+    tr.classList.add('idle');
+    var spot = function (id) { return sheet.querySelector('.tr-s[data-id="' + id + '"]'); };
+    var count = function () {
+      var n = Object.keys(placed).length;
+      nEl.textContent = n; addB.disabled = !n; clrB.disabled = !n;
+    };
+    /* where the object really is (its own cut-out), to know if a sticker was let go on it */
+    var readAlpha = function (fig) {
+      var k = fig.dataset.obj, im = fig.querySelector('.tr-base');
+      if (alpha[k] || !im.complete || !im.naturalWidth) return;
+      try {
+        var c = document.createElement('canvas'); c.width = 160; c.height = Math.round(160 * im.naturalHeight / im.naturalWidth);
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+        alpha[k] = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data };
+      } catch (x) { alpha[k] = null; }
+    };
+    figs.forEach(function (f) { var im = f.querySelector('.tr-base'); im.addEventListener('load', function () { readAlpha(f); }); readAlpha(f); });
+    var onObj = function (fig, x, y) {
+      var r = fig.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+      readAlpha(fig); var a = alpha[fig.dataset.obj]; if (!a) return true;
+      var px = Math.min(a.w - 1, Math.floor((x - r.left) / r.width * a.w)), py = Math.min(a.h - 1, Math.floor((y - r.top) / r.height * a.h));
+      return a.d[(py * a.w + px) * 4 + 3] > 128;
+    };
+    var szOf = function (fig) { return fig.getBoundingClientRect().width * parseFloat(getComputedStyle(fig).getPropertyValue('--sz')) / 100; };
+    var plHTML = function (id) {
+      var pl = spot(id).querySelector('.pl').cloneNode(true); pl.classList.remove('pl-l'); return pl.outerHTML;
+    };
+    var label = function (id) { var s = spot(id); return EN ? (s.dataset.enLabel || s.getAttribute('aria-label')) : (s.dataset.arLabel || s.getAttribute('aria-label')); };
+
+    var stick = function (id, fig, fx, fy, rot, slap) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tr-p'; b.dataset.id = id;
+      b.setAttribute('aria-label', label(id));
+      b.style.left = fx.toFixed(2) + '%'; b.style.top = fy.toFixed(2) + '%'; b.style.setProperty('--r', rot.toFixed(1) + 'deg');
+      b.innerHTML = plHTML(id);
+      fig.querySelector('.tr-on').appendChild(b);
+      placed[id] = b; spot(id).classList.add('gone'); count();
+      if (slap && !reduced) {
+        b.classList.add('slap'); setTimeout(function () { b.classList.remove('slap'); }, 520);
+        fig.classList.remove('thud'); void fig.offsetWidth; fig.classList.add('thud');
+      }
+      return b;
+    };
+    var unstick = function (id) { var b = placed[id]; if (b) b.remove(); delete placed[id]; count(); };
+    var home = function (id) { spot(id).classList.remove('gone'); };
+
+    /* a flying copy of the sticker, laid over everything while it is carried */
+    var ghost = function (id, w) {
+      var d = document.createElement('div'); d.className = 'tr-drag'; d.innerHTML = plHTML(id); d.style.width = w + 'px';
+      document.body.appendChild(d); return d;
+    };
+    var put = function (d, x, y, w, rot, sc) {
+      d.style.width = w + 'px';
+      d.style.transform = 'translate(' + (x - w / 2) + 'px,' + (y - w / 2) + 'px) rotate(' + rot + 'deg) scale(' + sc + ')';
+    };
+    var centre = function (el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    /* fly from where it is to (x,y,w,rot), then done() */
+    var fly = function (d, from, to, ms, done) {
+      if (reduced) { d.remove(); done(); return; }
+      var t0 = performance.now();
+      var step = function (now) {
+        var t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3), arc = Math.sin(t * Math.PI) * -26;
+        put(d, from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e + arc, from.w + (to.w - from.w) * e,
+          from.r + (to.r - from.r) * e, 1 + Math.sin(t * Math.PI) * .07);
+        if (t < 1) requestAnimationFrame(step); else { d.remove(); done(); }
+      };
+      requestAnimationFrame(step);
+    };
+    var toSheet = function (id, from) {
+      var s = spot(id), c = centre(s), w = s.offsetWidth;
+      var d = ghost(id, from.w); put(d, from.x, from.y, from.w, from.r, 1);
+      fly(d, from, { x: c.x, y: c.y, w: w, r: -5.7 }, 460, function () { home(id); });
+    };
+    /* a tap or Enter: the sticker flies onto the object by itself, somewhere free */
+    var auto = function (id) {
+      var s = spot(id), c = centre(s), fig = cur, r = fig.getBoundingClientRect(), w = szOf(fig);
+      var best = null;
+      for (var i = 0; i < 40; i++) {
+        var fx = 22 + Math.random() * 56, fy = 24 + Math.random() * 52, x = r.left + r.width * fx / 100, y = r.top + r.height * fy / 100;
+        var h = w * .3, ok = [[0, 0], [h, h], [-h, h], [h, -h], [-h, -h]].every(function (o) { return onObj(fig, x + o[0], y + o[1]); });
+        if (!ok) continue;
+        var near = 1e9;
+        Object.keys(placed).forEach(function (k) { var b = placed[k]; if (b.closest('.tr-obj') !== fig) return; var q = centre(b); near = Math.min(near, Math.hypot(q.x - x, q.y - y)); });
+        if (!best || near > best.near) best = { fx: fx, fy: fy, x: x, y: y, near: near };
+      }
+      if (!best) best = { fx: 50, fy: 50, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      var rot = Math.round((Math.random() * 16 - 8) * 10) / 10;
+      s.classList.add('gone');
+      var d = ghost(id, s.offsetWidth); var from = { x: c.x, y: c.y, w: s.offsetWidth, r: -5.7 };
+      put(d, from.x, from.y, from.w, from.r, 1);
+      fly(d, from, { x: best.x, y: best.y, w: w, r: rot }, 560, function () { stick(id, fig, best.fx, best.fy, rot, true); });
+    };
+
+    /* carrying */
+    var drag = null;
+    var down = function (e) {
+      if (e.button > 0) return;
+      var src = e.target.closest('.tr-s,.tr-p'); if (!src || !tr.contains(src) || src.classList.contains('gone') || drag) return;
+      tr.classList.remove('idle');
+      var c = centre(src), fromSheet = src.classList.contains('tr-s');
+      var r0 = fromSheet ? -5.7 : parseFloat(src.style.getPropertyValue('--r')) || 0;
+      drag = { src: src, id: src.dataset.id, sheet: fromSheet, px: e.clientX, py: e.clientY, moved: false,
+               x: c.x, y: c.y, w: src.offsetWidth, w0: src.offsetWidth, r: r0, tilt: 0, sc: 1, ox: (e.clientX - c.x) / src.offsetWidth, oy: (e.clientY - c.y) / src.offsetWidth };
+      e.preventDefault();
+    };
+    var begin = function () {
+      var g = drag; g.moved = true;
+      document.documentElement.classList.add('tr-dragging');
+      g.el = ghost(g.id, g.w);
+      if (g.sheet) g.src.classList.add('gone'); else unstick(g.id);
+      put(g.el, g.x, g.y, g.w, g.r, 1);
+      var loop = function () {
+        if (!drag || drag !== g) return;
+        var over = onObj(cur, g.x, g.y);
+        cur.classList.toggle('over', over);
+        var tw = over ? szOf(cur) : g.w0;
+        g.w += (tw - g.w) * .18;
+        var tx = g.px - g.ox * g.w, ty = g.py - g.oy * g.w, vx = tx - g.x;
+        g.x += (tx - g.x) * .45; g.y += (ty - g.y) * .45;
+        g.tilt += (Math.max(-16, Math.min(16, vx * .9)) - g.tilt) * .14;
+        g.sc += (1.06 - g.sc) * .2;
+        put(g.el, g.x, g.y, g.w, g.r + g.tilt, g.sc);
+        g.raf = requestAnimationFrame(loop);
+      };
+      if (reduced) { g.sc = 1; }
+      loop();
+    };
+    var move = function (e) {
+      if (!drag) return;
+      drag.px = e.clientX; drag.py = e.clientY;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x - drag.ox * drag.w, e.clientY - drag.y - drag.oy * drag.w) > 6) begin();
+    };
+    var up = function (e) {
+      var g = drag; if (!g) return; drag = null;
+      if (!g.moved) { if (g.sheet) auto(g.id); return; }
+      cancelAnimationFrame(g.raf);
+      document.documentElement.classList.remove('tr-dragging');
+      cur.classList.remove('over');
+      var rot = Math.max(-18, Math.min(18, g.r + g.tilt));
+      if (e.type === 'pointerup' && onObj(cur, g.x, g.y)) {
+        var r = cur.getBoundingClientRect();
+        g.el.remove();
+        stick(g.id, cur, (g.x - r.left) / r.width * 100, (g.y - r.top) / r.height * 100, rot, true);
+      } else {
+        g.el.remove();
+        toSheet(g.id, { x: g.x, y: g.y, w: g.w, r: rot });
+      }
+    };
+    tr.addEventListener('pointerdown', down);
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    tr.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* keyboard: Enter on the sheet sticks one on; on a stuck one, the arrows move it, Delete sends it back */
+    tr.addEventListener('click', function (e) {
+      if (e.detail !== 0) return;
+      var s = e.target.closest('.tr-s'); if (s && !s.classList.contains('gone')) { tr.classList.remove('idle'); auto(s.dataset.id); }
+    });
+    tr.addEventListener('keydown', function (e) {
+      var b = e.target.closest('.tr-p'); if (!b) return;
+      var id = b.dataset.id;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault(); var c = centre(b), w = b.offsetWidth, rr = parseFloat(b.style.getPropertyValue('--r')) || 0;
+        unstick(id); toSheet(id, { x: c.x, y: c.y, w: w, r: rr }); spot(id).focus({ preventScroll: true }); return;
+      }
+      var d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]; if (!d) return;
+      e.preventDefault();
+      b.style.left = Math.max(4, Math.min(96, parseFloat(b.style.left) + d[0])) + '%';
+      b.style.top = Math.max(4, Math.min(96, parseFloat(b.style.top) + d[1])) + '%';
+    });
+
+    /* the objects: a sliding ink under the tabs, the object fades over */
+    var bar = tr.querySelector('.tr-tabs'), ink = bar.querySelector('.sv-ink'), tabs = $$('.sv-tab', bar);
+    var inkTo = function (b, now) {
+      if (now) ink.style.transition = 'none';
+      ink.style.width = b.offsetWidth + 'px'; ink.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+      if (now) { void ink.offsetWidth; ink.style.transition = ''; }
+    };
+    var show = function (b) {
+      var nxt = document.getElementById(b.getAttribute('aria-controls')); if (!nxt || nxt === cur) return;
+      tabs.forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
+      inkTo(b);
+      var old = cur; cur = nxt;
+      old.classList.remove('on'); setTimeout(function () { if (old !== cur) old.hidden = true; }, reduced ? 0 : 460);
+      nxt.hidden = false; void nxt.offsetWidth; nxt.classList.add('on'); readAlpha(nxt);
+    };
+    tabs.forEach(function (b, i) { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener('click', function (e) { var b = e.target.closest('.sv-tab'); if (b) show(b); });
+    bar.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(document.activeElement); if (i < 0) return;
+      var rtl = getComputedStyle(bar).direction === 'rtl', n = 0;
+      if (e.key === 'ArrowRight') n = rtl ? -1 : 1; else if (e.key === 'ArrowLeft') n = rtl ? 1 : -1; else return;
+      e.preventDefault(); var b = tabs[(i + n + tabs.length) % tabs.length]; b.focus(); show(b);
+    });
+    var on0 = tabs.filter(function (b) { return b.classList.contains('on'); })[0] || tabs[0];
+    requestAnimationFrame(function () { inkTo(on0, true); });
+    window.addEventListener('resize', function () { inkTo(tabs.filter(function (b) { return b.classList.contains('on'); })[0], true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { inkTo(tabs.filter(function (b) { return b.classList.contains('on'); })[0], true); });
+
+    /* the bag: what was stuck goes in through the page's own add buttons; start again sends them all home */
+    addB.addEventListener('click', function () {
+      Object.keys(placed).forEach(function (id, i) {
+        var b = document.querySelector('#gall [data-add="sticker:' + id + '"],#gall [data-add="sticker"][data-id="' + id + '"]');
+        if (b) setTimeout(function () { b.click(); }, i * 30);
+      });
+    });
+    clrB.addEventListener('click', function () {
+      Object.keys(placed).forEach(function (id, i) {
+        var b = placed[id], c = centre(b), w = b.offsetWidth, rr = parseFloat(b.style.getPropertyValue('--r')) || 0;
+        var vis = !b.closest('.tr-obj').hidden;
+        unstick(id);
+        if (vis) setTimeout(function () { toSheet(id, { x: c.x, y: c.y, w: w, r: rr }); }, i * 70); else home(id);
+      });
+    });
+    count();
+  })();
 
   /* ---------- "see all": a folded grid opens (and closes) ---------- */
   $$('[data-fold]').forEach(function (b) {
@@ -164,7 +395,7 @@
   });
 
   /* ---------- the collections: a sliding ink under the tabs, the panel fades and the height eases ---------- */
-  $$('.sv-tabs').forEach(function (bar) {
+  $$('.sv-tabs:not(.tr-tabs)').forEach(function (bar) {
     var ink = bar.querySelector('.sv-ink'), box = bar.closest('section').querySelector('.sv-panels'), busy = 0;
     var tabs = $$('.sv-tab', bar);
     var place = function (b, now) {

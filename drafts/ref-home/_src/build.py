@@ -714,6 +714,35 @@ def peel_cut(f):
     _PEEL[f] = (round(2 - mr, 3), round(1 - ml, 3))
     return _PEEL[f]
 
+
+_FR = {}
+def alpha_frac(f):
+    """The sticker's drawn part (alpha) as a fraction of its square box (object-fit: contain): width, height."""
+    if f in _FR: return _FR[f]
+    from PIL import Image
+    im = Image.open(os.path.join(ASSETS, f)).convert('RGBA'); w, h = im.size; S = max(w, h)
+    x0, y0, x1, y1 = im.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()
+    _FR[f] = ((x1 - x0) / S, (y1 - y0) / S)
+    return _FR[f]
+
+def img_ar(f):
+    from PIL import Image
+    w, h = Image.open(os.path.join(ASSETS, f)).size
+    return round(h / w, 4)
+
+def peel(f, shape='die', lazy=True):
+    """A sticker that peels: one markup for the wall, the grid, the collections and the try-it sheet.
+    --cr / --cl: where its own edge is from each bottom corner (box-width units); --ar: height / width of its box."""
+    if shape == 'die':
+        cr, cl = peel_cut(f); ar = 1
+    elif shape == 'round':
+        cr = cl = 0.293; ar = 1
+    else:
+        cr = cl = 0; ar = img_ar(f)
+    ld = ' loading="lazy"' if lazy else ''
+    return (f'<span class="pl pl-{shape}" style="--cr:{cr};--cl:{cl};--ar:{ar}"><span class="pl-pic">'
+            f'<img src="assets/{f}" alt=""{ld} draggable="false"></span><span class="pl-flap" aria-hidden="true"><i></i></span></span>')
+
 def build_stickers():
     """The stickers page, measured against the reference's stickers page (see .claude/skills/ref-motion-match):
     hero with a wall of twelve die-cut stickers that slap on in 3D, sway, peel up under the pointer and follow it;
@@ -744,12 +773,11 @@ def build_stickers():
         p = by[k]
         sw.append(
             f'<a class="ws{" m-hide" if i in phone_hide else ""}" href="{piece_url("sticker", k)}" data-depth="{depth}" '
-            f'style="left:{left:.1f}%;top:{top:.1f}%;z-index:{10 + i};--r:{r:.1f}deg;--fr:{fr:.1f}deg;--fy:{fy}%;--d:{d:.2f}s;--wt:{wt:.2f}s;--wd:{wd:.2f}s;'
-            f'--cr:{peel_cut(stk_img(p))[0]};--cl:{peel_cut(stk_img(p))[1]}" '
+            f'style="left:{left:.1f}%;top:{top:.1f}%;z-index:{10 + i};--r:{r:.1f}deg;--fr:{fr:.1f}deg;--fy:{fy}%;--d:{d:.2f}s;--wt:{wt:.2f}s;--wd:{wd:.2f}s" '
             f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-            f'<span class="ws-in"><span class="ws-wob"><span class="ws-peel"><span class="ws-pic"><img src="assets/{stk_img(p)}" alt="" draggable="false"></span>'
-            f'<span class="ws-flap" aria-hidden="true"><i></i></span><span class="ws-glow"></span><span class="ws-ord"><span data-en="{e(p["title_en"])} · {pr}">{p["title_ar"]} · {pr}</span></span>'
-            f'</span></span></span></a>')
+            f'<span class="ws-in"><span class="ws-wob">{peel(stk_img(p), "die", False)}'
+            f'<span class="ws-glow"></span><span class="ws-ord"><span data-en="{e(p["title_en"])} · {pr}">{p["title_ar"]} · {pr}</span></span>'
+            f'</span></span></a>')
     wall = ''.join(sw)
 
     # ---- 02 in real life: a bento of photographs, a real sticker laid on each object
@@ -770,6 +798,46 @@ def build_stickers():
                 f'<figcaption><span data-en="{e(en)}">{ar}</span></figcaption></figure>')
     bento = ''.join(tile(*m) for m in mocks)
 
+    # ---- 02b try them on: peel a sticker off the owner's sheet and stick it on her laptop, phone or notebook
+    from PIL import Image as _I
+    A = 4 / 3   # the object stage
+    objs = []
+    for i, (k, ar, en, sz) in enumerate([('laptop', 'الحاسوب', 'Laptop', 16), ('phone', 'الهاتف', 'Phone', 34), ('notebook', 'الدفتر', 'Notebook', 27)]):
+        w, h = _I.open(os.path.join(ASSETS, f'tr-{k}.webp')).size
+        a = w / h; wd = 100 if a >= A else a / A * 100
+        objs.append((k, ar, en, sz, w, h, wd))
+    figs = ''.join(
+        f'<figure class="tr-obj{" on" if i == 0 else ""}" data-obj="{k}" id="tro-{k}" role="tabpanel" aria-labelledby="trt-{k}" '
+        f'style="--sz:{sz};width:{wd:.2f}%;aspect-ratio:{w}/{h}"{"" if i == 0 else " hidden"}>'
+        f'<img class="tr-base" src="assets/tr-{k}.webp" alt="{ar}" data-en-alt="{en}" loading="lazy" draggable="false">'
+        f'<div class="tr-on" style="-webkit-mask-image:url(assets/tr-{k}.webp);mask-image:url(assets/tr-{k}.webp)"></div></figure>'
+        for i, (k, ar, en, sz, w, h, wd) in enumerate(objs))
+    ttabs = ''.join(
+        f'<button type="button" class="sv-tab{" on" if i == 0 else ""}" data-tro="{k}" role="tab" id="trt-{k}" aria-controls="tro-{k}" '
+        f'aria-selected="{"true" if i == 0 else "false"}"><b data-en="{en}">{ar}</b></button>'
+        for i, (k, ar, en, *_r) in enumerate(objs))
+    sw_, sh_ = _I.open(os.path.join(ASSETS, 'tr-sheet.webp')).size
+    spots = [('s-lemons', 29.13, 29.14, 15.02, 20.99), ('s-pomegranate', 67.0, 25.61, 23.79, 21.53),
+             ('s-kaak', 30.06, 50.81, 16.13, 20.68), ('s-olives', 69.6, 47.43, 27.02, 16.27),
+             ('s-jaffa', 33.68, 72.66, 21.37, 21.07), ('s-cactus', 71.6, 70.8, 28.0, 18.8)]
+    sheet = []
+    for k, cx, cy, bw, bh in spots:
+        if k not in by: continue
+        f = stk_img(by[k]); fw, fh = alpha_frac(f)
+        wpc = (bw / fw + (bh * sh_ / sw_) / fh) / 2 * .97
+        sheet.append(
+            f'<button type="button" class="tr-s" data-id="{k}" style="left:{cx}%;top:{cy}%;width:{wpc:.2f}%" '
+            f'aria-label="{e(by[k]["title_ar"])}" data-en-label="{e(by[k]["title_en"])}">'
+            f'<img class="tr-ghost" src="assets/{f}" alt="" loading="lazy" draggable="false">{peel(f)}</button>')
+    trysec = (f'<div class="tr-stage">'
+              f'<div class="tr-left"><div class="tr-objs" id="trobjs">{figs}</div>'
+              f'<div class="sv-tabs tr-tabs" role="tablist">{ttabs}<span class="sv-ink" aria-hidden="true"></span></div></div>'
+              f'<div class="tr-right"><div class="tr-sheet" id="trsheet" style="aspect-ratio:{sw_}/{sh_}">'
+              f'<img class="tr-base" src="assets/tr-sheet.webp" alt="" loading="lazy" draggable="false">'
+              f'<div class="tr-cut">{"".join(sheet)}</div></div>'
+              f'<div class="tr-acts"><button type="button" class="btn ink" id="tradd" disabled><span data-en="Add what you stuck to the bag">أضيفوا ما ألصقتموه إلى السلة</span> <i id="trn">0</i></button>'
+              f'<button type="button" class="btn ghost" id="trclr" disabled data-en="Start again">ابدؤوا من جديد</button></div></div></div>')
+
     # ---- 03 every sticker: a 6-column grid, the first 18 shown, the rest behind "see all"
     SHOW = 18
 
@@ -777,7 +845,7 @@ def build_stickers():
         hide = ' gc-x' if cls == 'gc' and i >= SHOW else ''
         return (f'<div class="{cls} reveal shp-{shape(p)}{hide}" style="--i:{i % 6}">'
                 f'<a class="gc-pic" href="{piece_url("sticker", p["id"])}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-                f'<img src="assets/{stk_img(p)}" alt="" loading="lazy" draggable="false"><span class="gc-glow"></span></a>'
+                f'{peel(stk_img(p), shape(p))}<span class="gc-glow"></span></a>'
                 f'<div class="gc-meta"><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>'
                 f'{btn_add("sticker", p["id"], "أضيفوه إلى السلة", "Add to bag", "gc-ord")}</div></div>')
     grid = ''.join(cell(p, i) for i, p in enumerate(ss))
@@ -819,6 +887,18 @@ def build_stickers():
     <p data-en="On a notebook, a laptop, a water bottle or a phone: the stickers go wherever you go.">على الدفتر واللابتوب وقارورة الماء والهاتف: ترافقكم الملصقات أينما ذهبتم.</p>
   </div>
   <div class="bento">{bento}</div>
+</section>
+
+<div class="dots-rule" aria-hidden="true"></div>
+
+<!-- 02b try them on -->
+<section class="tr" id="try" aria-labelledby="trh">
+  <div class="sec-head reveal">
+    <span class="eye" data-en="Try them on">جرّبوها</span>
+    <h2 class="disp" id="trh" data-en="Stick them on yourself">الصقوها بأنفسكم</h2>
+    <p data-en="Peel a sticker off the sheet and put it wherever you like.">انزعوا ملصقًا عن الورقة وضعوه حيث تحبّون.</p>
+  </div>
+  {trysec}
 </section>
 
 <div class="dots-rule" aria-hidden="true"></div>
