@@ -134,3 +134,4 @@ main>section.hx-story{padding:var(--sec) 0}
 .hx-stage{background:var(--tile);border:1px solid var(--tile-line)}
 .hx-grid.mxg{margin:0 auto;padding:0 var(--mx-side);gap:var(--gap-xl) var(--gap-l)}
 @media(max-width:760px){.hx-grid.mxg{gap:var(--gap-l) var(--gap-m)}}
+.hx-cards .mx-card .pic{background:#fff;border:var(--frame) solid var(--ink)} /* owner: no colour blocks, a frame only */
