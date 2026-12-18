@@ -687,6 +687,9 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   phones keep 6), bento of 5 photos (`.bt`, lightbox), grid of 18 + "see all" (`.gc`, `[data-fold]`), collections with a sliding
   ink (`.sv-*`, own entrance per collection), about + index. `checks/stickers.json` passes on the preview and on the Worker.
   Note `.sw` is the calendar swatch class; do not reuse it.
+  Peel on hover (18 Dec): the corner nearer the pointer lifts from the sticker's own edge (`--cr`/`--cl` from `peel_cut()` in
+  build.py, `@property --p`), the white back is `.ws-flap` (mask = the sticker, `--src` set by ref.js from the img's `currentSrc`);
+  the drop-shadow sits on `.ws-pic` (a filter with a mask on the same element shows a square). The price label is above the sticker.
 - Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
   wall / desk), about + index. `checks/paintings.json` passes on the preview and on the Worker.
 - Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),

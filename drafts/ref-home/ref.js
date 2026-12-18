@@ -140,6 +140,19 @@
     hero.addEventListener('pointerleave', function () { mx = my = 0; if (!raf) raf = requestAnimationFrame(paint); });
   }
 
+  /* ---------- stickers: the corner nearer the pointer is the one that peels ---------- */
+  $$('.ws').forEach(function (s) {
+    var im = s.querySelector('.ws-pic img');
+      if (im) {
+        var setSrc = function () { if (im.currentSrc) { s.style.setProperty('--src', 'url("' + im.currentSrc + '")'); s.classList.add('has-src'); } };
+        if (im.complete) setSrc(); else im.addEventListener('load', setSrc, { once: true });
+      }
+      s.addEventListener('pointerenter', function (e) {
+      var r = s.getBoundingClientRect();
+      s.classList.toggle('pl', e.clientX < r.left + r.width / 2);
+    });
+  });
+
   /* ---------- "see all": a folded grid opens (and closes) ---------- */
   $$('[data-fold]').forEach(function (b) {
     var g = $(b.dataset.fold); if (!g) return;

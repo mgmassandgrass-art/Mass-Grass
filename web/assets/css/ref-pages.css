@@ -314,14 +314,35 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 .js .ws-in{animation:slap3d .8s var(--d) cubic-bezier(.18,.9,.2,1.25) both}
 .ws-in{transform:rotate(var(--r))}
 .ws-wob{animation:swWob var(--wt,6.4s) ease-in-out var(--wd,1s) infinite}
-.ws-peel{position:relative;transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%}
-.ws img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:var(--lift-stk);transition:filter .3s}
+.ws-peel{position:relative;transform-origin:50% 100%}
+.ws img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.ws-pic{display:block;filter:var(--lift-stk);transition:filter .3s}
 .ws:hover,.ws:focus-visible{z-index:50!important}
-.ws:hover .ws-peel,.ws:focus-visible .ws-peel{transform:perspective(520px) rotateX(-22deg) translateY(-10px) scale(1.05)}
-.ws:hover img,.ws:focus-visible img{filter:drop-shadow(0 2px 2px rgba(29,30,33,.16)) drop-shadow(0 30px 30px rgba(84,64,36,.32)) brightness(1.04)}
+.ws:hover .ws-peel,.ws:focus-visible .ws-peel{transform:translateY(-3px) scale(1.025)}
+/* the peel (owner, 18 Dec 2026): under the pointer a bottom corner lifts off like a real sticker, from the sticker's own
+   edge (--cr / --cl from build.py), folding over to show its white back, with a soft shadow on the sticker under it.
+   --p eases 0 -> 1; the corner is the one nearer the pointer (.pl = left). */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.ws-peel{--p:0;--k:calc(var(--cr) + var(--p)*.14);transition:transform .3s cubic-bezier(.2,.8,.2,1),--p .55s cubic-bezier(.3,1.25,.4,1)}
+.ws.pl .ws-peel{--k:calc(var(--cl) + var(--p)*.14)}
+.ws:hover .ws-peel,.ws:focus-visible .ws-peel{--p:1}
+.ws-peel img{-webkit-mask:linear-gradient(135deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0);mask:linear-gradient(135deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0)}
+.ws.pl .ws-peel img{-webkit-mask:linear-gradient(225deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0);mask:linear-gradient(225deg,#000 calc((2 - var(--k))*50% + .4%),transparent 0)}
+.ws:not(.has-src) .ws-flap{display:none}
+.ws-flap{position:absolute;inset:0;pointer-events:none;z-index:2;filter:drop-shadow(-3px -4px 5px rgba(60,40,20,.28)) drop-shadow(-1px -1px 1px rgba(60,40,20,.18))}
+.ws.pl .ws-flap{filter:drop-shadow(3px -4px 5px rgba(60,40,20,.28)) drop-shadow(1px -1px 1px rgba(60,40,20,.18))}
+.ws-flap i{position:absolute;inset:0;transform-origin:0 0;
+  background:linear-gradient(135deg,#fff 0%,#fbf8f2 45%,#e9e1d2 100%);
+  -webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;
+  transform:translate(calc((2 - var(--k))*100%),calc((2 - var(--k))*100%)) matrix(0,-1,-1,0,0,0);
+  clip-path:polygon(100% calc(100% - var(--k)*100%),100% 100%,calc(100% - var(--k)*100%) 100%)}
+.ws.pl .ws-flap i{background:linear-gradient(225deg,#fff 0%,#fbf8f2 45%,#e9e1d2 100%);
+  transform:translate(calc((var(--k) - 1)*100%),calc((1 - var(--k))*100%)) matrix(0,1,1,0,0,0);
+  clip-path:polygon(0 calc(100% - var(--k)*100%),0 100%,calc(var(--k)*100%) 100%)}
+.ws:hover .ws-pic,.ws:focus-visible .ws-pic{filter:drop-shadow(0 2px 2px rgba(29,30,33,.16)) drop-shadow(0 30px 30px rgba(84,64,36,.32))}
 .ws-glow,.gc-glow{position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,75,.55),transparent);opacity:0;filter:blur(20px);transition:opacity .35s;pointer-events:none}
 .ws:hover .ws-glow,.ws:focus-visible .ws-glow{opacity:1}
-.ws-ord{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.ws-ord{position:absolute;left:50%;top:-4%;transform:translateX(-50%);z-index:6;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .ws-ord>span{display:block;width:max-content;white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:10.24px;font-weight:700;box-shadow:0 10px 22px -8px rgba(29,30,33,.5)}
 .ws:hover .ws-ord,.ws:focus-visible .ws-ord{opacity:1}
 .ws:focus-visible{outline:none}

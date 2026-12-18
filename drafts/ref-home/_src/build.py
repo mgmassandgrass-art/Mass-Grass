@@ -694,6 +694,26 @@ def stk_img(p):
     return f'{i}.webp' if i.startswith(('s-', 'girl')) else f't-{i}.webp'
 
 
+
+_PEEL = {}
+def peel_cut(f):
+    """Where the sticker's own edge is, seen from each bottom corner of its square box (object-fit: contain):
+    right = 2 - max(x+y), left = 1 - max(y-x), in box units. The peel's fold line starts there."""
+    if f in _PEEL: return _PEEL[f]
+    from PIL import Image
+    im = Image.open(os.path.join(ASSETS, f)).convert('RGBA')
+    w, h = im.size; S = max(w, h); ox, oy = (S - w) / 2, (S - h) / 2
+    sm = im.resize((max(1, w * 120 // S), max(1, h * 120 // S)))
+    a = sm.getchannel('A'); sw, sh = sm.size; k = w / sw
+    mr = ml = -9
+    for y in range(sh):
+        for x in range(sw):
+            if a.getpixel((x, y)) > 60:
+                X, Y = (x * k + ox) / S, (y * k + oy) / S
+                mr = max(mr, X + Y); ml = max(ml, Y - X)
+    _PEEL[f] = (round(2 - mr, 3), round(1 - ml, 3))
+    return _PEEL[f]
+
 def build_stickers():
     """The stickers page, measured against the reference's stickers page (see .claude/skills/ref-motion-match):
     hero with a wall of twelve die-cut stickers that slap on in 3D, sway, peel up under the pointer and follow it;
@@ -724,10 +744,11 @@ def build_stickers():
         p = by[k]
         sw.append(
             f'<a class="ws{" m-hide" if i in phone_hide else ""}" href="{piece_url("sticker", k)}" data-depth="{depth}" '
-            f'style="left:{left:.1f}%;top:{top:.1f}%;z-index:{10 + i};--r:{r:.1f}deg;--fr:{fr:.1f}deg;--fy:{fy}%;--d:{d:.2f}s;--wt:{wt:.2f}s;--wd:{wd:.2f}s" '
+            f'style="left:{left:.1f}%;top:{top:.1f}%;z-index:{10 + i};--r:{r:.1f}deg;--fr:{fr:.1f}deg;--fy:{fy}%;--d:{d:.2f}s;--wt:{wt:.2f}s;--wd:{wd:.2f}s;'
+            f'--cr:{peel_cut(stk_img(p))[0]};--cl:{peel_cut(stk_img(p))[1]}" '
             f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-            f'<span class="ws-in"><span class="ws-wob"><span class="ws-peel"><img src="assets/{stk_img(p)}" alt="" draggable="false">'
-            f'<span class="ws-glow"></span><span class="ws-ord"><span data-en="{e(p["title_en"])} · {pr}">{p["title_ar"]} · {pr}</span></span>'
+            f'<span class="ws-in"><span class="ws-wob"><span class="ws-peel"><span class="ws-pic"><img src="assets/{stk_img(p)}" alt="" draggable="false"></span>'
+            f'<span class="ws-flap" aria-hidden="true"><i></i></span><span class="ws-glow"></span><span class="ws-ord"><span data-en="{e(p["title_en"])} · {pr}">{p["title_ar"]} · {pr}</span></span>'
             f'</span></span></span></a>')
     wall = ''.join(sw)
 
