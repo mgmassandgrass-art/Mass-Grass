@@ -8,7 +8,7 @@
 
   /* ---------- 1 · the calendars on their colours ---------- */
   const SL = [
-    { c: '#fff', img: 'assets/mx-h-cal.webp', pos: '50% 50%', z: 2.4, cal: MG.calendar, alt: ['Things kept in bottles, 2027 desk calendar', 'أشياء نحفظها في قوارير، تقويم مكتب 2027'] },
+    { c: '#fff', img: 'assets/mx-h-cal.webp', pos: '50% 50%', z: matchMedia('(min-width: 901px)').matches ? 3.4 : 2.4, cal: MG.calendar, alt: ['Things kept in bottles, 2027 desk calendar', 'أشياء نحفظها في قوارير، تقويم مكتب 2027'] },
     { c: '#fff', img: 'assets/mx-h-ps.webp', cal: MG.palestine, alt: ['Palestine, 2027 desk calendar', 'فلسطين، تقويم مكتب 2027'] },
     { c: '#fff', img: 'assets/mx-h-gz.webp', cal: MG.gaza, alt: ['Places in Gaza, 2027 calendar on its wooden stands', 'أماكن من غزة، تقويم 2027 على حاملاته الخشبية'] }].filter((s) => s.cal);
   const DUR = 6000, block = $('#hxBlock'), fig = $('#hxSlides'), nameEl = $('#hxName'), bar = $('#hxBar');
