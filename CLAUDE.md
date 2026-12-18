@@ -649,3 +649,14 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   story editor (settings `story_draft`/`story_live`, `/farahs-story?preview=1`), insights (`/api/ev`, `ev.js`, migration 0018).
 - Local staging: `cd worker && sh test/local.sh paypal`; QA scripts `tools/qa/{flows,links,perf}.cjs`, `tools/qa/image_audit.py`.
   `PORT`/`STATE` env pick another port/db. `npm test` without paypal; pay/ship/stamp/flows with paypal, each on a fresh db.
+
+## Rebuild on the madeeingaza.com layout (Dec 2026, in progress, NOT deployed)
+
+- The owner asked for the front end rebuilt on https://madeeingaza.com's page map, section order, sizes, spacing and motion
+  (desktop + phone), with Mass & Grass content, photos and the white identity (owner chose white over the reference's dark).
+  The reference is another Gaza studio's site: new code only, none of its images, text or fonts. Analysis + measurements:
+  `docs/ref-madeeingaza/ANALYSIS.md`.
+- Step 2 (home only, standalone preview, no server, links/bag/support are stand-ins): `drafts/ref-home/` (`index.html`, `ref.css`,
+  `ref.js`; `assets` and `fonts` are symlinks into `web/`). Serve with `cd drafts/ref-home && python3 -m http.server 8790`.
+  Artifact: https://claude.ai/artifact/XCsXt2rUFJkubtyccANwcf (publish the three files + every image/font they name).
+- Step 3 (the other pages with the same parts) waits for the owner's OK on the home preview. The live site and `web/` are untouched.
