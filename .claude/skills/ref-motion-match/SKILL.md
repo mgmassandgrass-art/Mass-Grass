@@ -58,4 +58,6 @@ for repeatable measurements. Hosts such as googletagmanager are blocked by the s
 |---|---|---|
 | stickers | `/stickers/` | round 2 (18 Dec 2026): sticker wall (slap3d, sway, peel, pointer parallax), bento of photos, folded grid of 18 + "see all", collections with a sliding ink and an entrance per collection, about + index. `checks/stickers.json` passes. |
 
-Next, in the owner's order: the rest of the pages one by one (paintings, postcards, calendar, book, story, home, piece).
+| paintings | `/paintings/` | round 2 (18 Dec 2026): stage (`.pv-*`: a turning 3D row of prints on white sheets, step .74, 190px deeper and 11deg per step, 1.15s with 110ms more per step, entrance out of the dark, the big name behind rising, caption lines rising, arrows + bar, strip of thumbnails, drag and keys), stitched seam, two rows drifting by themselves (26px/s, opposite ways, held by the pointer or a finger, mouse drag, tilt + light under the pointer, on the wall / on the desk), about + index. `checks/paintings.json` passes. |
+
+Next, in the owner's order: postcards, calendar, book, story, home, piece.

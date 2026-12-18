@@ -1,0 +1,18 @@
+[
+  {"do":"scroll","sel":"#pvs","ms":1700,"name":"the stage comes out of the dark: 7 paintings stand, the middle one forward","expect":"!document.querySelector('#pvs').classList.contains('pv-pre') && [...document.querySelectorAll('.pv-card')].filter(c=>!c.classList.contains('far')).length===7 && getComputedStyle(document.querySelector('.pv-card.on')).transform.startsWith('matrix3d')"},
+  {"do":"wait","ms":10,"name":"the big name stands behind","expect":"document.querySelector('#pvg').classList.contains('in') && getComputedStyle(document.querySelector('#pvg')).opacity>0.9"},
+  {"do":"click","sel":".pv-arrows [data-pvd='1']","ms":120,"name":"next: the name rises again and the cards turn","expect":"document.getAnimations().some(a=>a.animationName==='pvGhost') && document.getAnimations().some(a=>a.transitionProperty==='transform')"},
+  {"do":"wait","ms":1400,"name":"the second painting is in the middle, caption and strip follow","expect":"document.querySelectorAll('.pv-card')[1].classList.contains('on') && document.querySelector('#pvno').textContent.startsWith('02') && document.querySelectorAll('#pvst button')[1].classList.contains('on')"},
+  {"do":"click","sel":"#pvst button >> nth=5","ms":1300,"name":"a thumbnail brings its painting forward","expect":"document.querySelectorAll('.pv-card')[5].classList.contains('on') && document.querySelector('#pvadd').outerHTML.includes(document.querySelectorAll('.pv-card')[5].getAttribute('href').match(/(?:id=|painting-)([\\w-]+)/)[1])"},
+  {"do":"click","sel":"#pvn","ms":50,"name":"the stage takes the keyboard","expect":"document.activeElement.id==='pvs'"},
+  {"do":"press","key":"ArrowLeft","ms":1300,"name":"an arrow key turns the row by one","expect":"['4','6'].includes(document.querySelector('.pv-card.on').dataset.i)"},
+  {"do":"wait","ms":10,"name":"(remember which is in the middle)","expect":"(window.__pv=document.querySelector('.pv-card.on').dataset.i, true)"},
+  {"do":"click","sel":".pv-card:not(.on):not(.far) >> nth=0","ms":1300,"name":"a press on a side painting brings it to the middle, without leaving the page","expect":"document.querySelector('.pv-card.on').dataset.i!==window.__pv && /paintings/.test(location.pathname)"},
+  {"do":"wait","ms":10,"name":"the seam's stitches run","expect":"document.getAnimations().some(a=>a.animationName==='pvStitch')"},
+  {"do":"scroll","sel":"#pvd","ms":200,"name":"(pointer off the rows)","expect":"true"},
+  {"do":"hover","sel":".pv-k-drift .sec-head h2","ms":300,"name":"(remember where the rows are)","expect":"(window.__d=[...document.querySelectorAll('.pv-drow')].map(r=>r.scrollLeft), true)"},
+  {"do":"wait","ms":1200,"name":"the two rows drift by themselves, in opposite directions","expect":"(()=>{const r=[...document.querySelectorAll('.pv-drow')].map(r=>r.scrollLeft);return r[0]>window.__d[0]+10 && r[1]<window.__d[1]-10})()"},
+  {"do":"hover","sel":".pv-drow >> nth=0 >> .pv-ditem >> nth=1","ms":800,"name":"(pointer on a painting)","expect":"(window.__h=document.querySelector('.pv-drow').scrollLeft, true)"},
+  {"do":"wait","ms":700,"name":"the pointer holds the row, the painting lifts toward it","expect":"Math.abs(document.querySelector('.pv-drow').scrollLeft-window.__h)<2 && [...document.querySelectorAll('.pv-dfig')].some(f=>getComputedStyle(f).transform!=='none')"},
+  {"do":"click","sel":"[data-pvk=desk]","ms":700,"name":"'on the desk' changes every photograph","expect":"document.querySelector('[data-pvk=desk]').getAttribute('aria-pressed')==='true' && [...document.querySelectorAll('.pv-dfig img')].every(i=>i.getAttribute('src')===i.dataset.desk.split('|')[0])"}
+]

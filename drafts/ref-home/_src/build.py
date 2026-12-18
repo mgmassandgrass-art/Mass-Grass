@@ -542,68 +542,93 @@ def build_calendars():
 # ------------------------------------------------------------------ paintings
 
 def build_paintings():
+    """The paintings page, measured against the reference's paintings page (see .claude/skills/ref-motion-match):
+    head; a stage where the paintings stand in a turning 3D row behind a big faint name, with the caption, the add
+    button, arrows with a bar, and a strip of thumbnails; a stitched seam; the same paintings framed in real rooms in
+    two rows that drift by themselves (on the wall / on the desk); about + index."""
+    from PIL import Image
     ps = KIND['painting']
     n = len(ps)
-    cf = ''.join(
-        f'<a href="{piece_url("painting", p["id"])}" class="cf-i" data-i="{i}" draggable="false">'
-        f'<img src="assets/t-{p["id"]}.webp" alt="{e(p["title_ar"])}" data-en-alt="{e(p["title_en"])}" width="640" height="440" draggable="false"></a>'
+    pr = price('painting')
+    line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A3.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A3.'
+
+    # ---- 01 the stage: every painting as a print on its white sheet, placed by ref.js (--d, --ad)
+    cards = ''.join(
+        f'<a href="{piece_url("painting", p["id"])}" class="pv-card{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
+        f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="--d:{0 if i == 0 else 9};--ad:{0 if i == 0 else 4}">'
+        f'<span class="pv-sheet"><img src="assets/t-{p["id"]}.webp" alt="" width="640" height="640" draggable="false"></span>'
+        f'<span class="pv-light" aria-hidden="true"></span></a>'
         for i, p in enumerate(ps))
-    thumbs = ''.join(f'<button type="button" class="cf-t{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}"><img src="assets/t-{p["id"]}.webp" alt=""></button>' for i, p in enumerate(ps))
+    strip = ''.join(
+        f'<button type="button" class="{"on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
+        f'<img src="assets/t-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
     data = [{'id': p['id'], 'n': [p['title_ar'], p['title_en']], 'u': piece_url('painting', p['id'])} for p in ps]
 
+    # ---- 02 the drifting rows: each painting framed on a wall and on a desk (sizes read here so rows never jump)
     def mock(p, where):
         i = p['id']
-        if where == 'wall':
-            for f in (f'pf-{i}-wall-l-600.webp', f'pf-{i}-wall-p-680.webp'):
-                if has(f):
-                    return f
-        else:
-            for f in (f'pf-{i}-mk-desk-600.webp', f'pf-{i}-mk-bench-1024.webp'):
-                if has(f):
-                    return f
-        return f't-{i}.webp'
+        names = (f'pf-{i}-wall-l-600.webp', f'pf-{i}-wall-p-680.webp') if where == 'wall' else (f'pf-{i}-mk-desk-600.webp', f'pf-{i}-mk-bench-1024.webp')
+        for f in names:
+            if has(f):
+                w, h = Image.open(os.path.join(ASSETS, f)).size
+                return f, w, h
+        return f't-{i}.webp', 640, 640
 
-    def row(where, items):
-        cells = ''.join(f'<a href="{piece_url("painting", p["id"])}" class="mq-i"><img src="assets/{mock(p, where)}" alt="" loading="lazy">'
-                        f'<b data-en="{e(p["title_en"])}">{p["title_ar"]}</b></a>' for p in items)
-        dup = cells.replace('class="mq-i"', 'class="mq-i" aria-hidden="true" tabindex="-1"')
-        return f'<div class="mq"><div class="mq-in">{cells}{dup}</div></div>'
+    def item(p, hide=False):
+        f, w, h = mock(p, 'wall')
+        g, w2, h2 = mock(p, 'desk')
+        extra = ' aria-hidden="true" tabindex="-1"' if hide else ''
+        return (f'<a href="{piece_url("painting", p["id"])}" class="pv-ditem"{extra} draggable="false">'
+                f'<span class="pv-dfig"><img src="assets/{f}" width="{w}" height="{h}" alt="" loading="lazy" draggable="false" '
+                f'data-wall="assets/{f}|{w}|{h}" data-desk="assets/{g}|{w2}|{h2}"><span class="pv-sheen" aria-hidden="true"></span></span>'
+                f'<span class="pv-dname" data-en="{e(p["title_en"])}">{p["title_ar"]}</span></a>')
+
+    def drow(items, d):
+        cells = ''.join(item(p) for p in items) + ''.join(item(p, True) for p in items)
+        return f'<div class="pv-drow" data-dir="{d}" dir="ltr"><div class="pv-dtrack">{cells}</div></div>'
 
     half = (n + 1) // 2
-    body = f'''<script type="application/json" id="cfdata">{json.dumps(data, ensure_ascii=False)}</script>
+    seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
+    body = f'''<script type="application/json" id="pvdata">{json.dumps(data, ensure_ascii=False)}</script>
 
 <!-- head -->
-<section class="phead" aria-labelledby="ph">
+<section class="phead pv-head" aria-labelledby="ph">
   <span class="eye" data-en="An open gallery · watercolour on paper">معرض مفتوح · ألوان مائية على ورق</span>
   <h1 class="disp ph-h" id="ph"><span data-en="Gaza by the sea,">غزة على البحر،</span><br><span class="acc" data-en="painting by painting">لوحةً لوحة</span></h1>
-  <p class="ph-lead" data-en="Twenty-one watercolours: the sea, the alleys, home, and the girls who dream in them. Drag to walk the gallery, and press any painting to see it whole.">إحدى وعشرون لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها. اسحبوا لتتمشّوا في المعرض، واضغطوا على أي لوحة لتروها كاملة.</p>
+  <p class="ph-lead" data-en="{n} watercolours: the sea, the alleys, home, and the girls who dream in them.">{n} لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها.</p>
 </section>
 
-<!-- the gallery: a turning row of paintings -->
-<section class="cfw" aria-label="المعرض" data-en-label="The gallery">
-  <div class="cf" id="cf" tabindex="0" aria-roledescription="carousel">{cf}</div>
-  <div class="cf-info">
-    <div class="cf-txt"><span class="cf-no" id="cfno">01 / {pad(n)}</span><h2 class="disp cf-h" id="cfn">{ps[0]['title_ar']}</h2><p id="cfl" data-en="Watercolour by Farah Al-Helou · a file to print up to A3">لوحة مائية لفرح الحلو · ملف للطباعة حتى A3</p></div>
-    <div class="cf-act">
-      <button type="button" class="btn ink" id="cfadd" data-add="painting:{ps[0]['id']}" data-en="Add to bag · {price('painting')}">أضيفوها إلى السلة · {price('painting')}</button>
-      <div class="cf-arr"><button type="button" class="arr" data-cfd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button><span class="cf-line" aria-hidden="true"><i id="cfbar"></i></span><button type="button" class="arr" data-cfd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button></div>
+<!-- 01 the stage -->
+<section class="pv-sec pv-k-stage" aria-label="المعرض" data-en-label="The gallery">
+  <div class="pv-stage pv-pre" id="pvs" tabindex="0" aria-roledescription="carousel" aria-label="اللوحات" data-en-label="The paintings">
+    <div class="pv-ghost" aria-hidden="true"><span id="pvg">{ps[0]['title_ar']}</span></div>
+    <div class="pv-track" id="pvt">{cards}</div>
+    <div class="pv-cap">
+      <div class="pv-cap-txt in" id="pvc" aria-live="polite">
+        <span class="pv-no" id="pvno">01 / {pad(n)}</span>
+        <h2 class="disp" id="pvn">{ps[0]['title_ar']}</h2>
+        <p data-en="{e(line_en)}">{line_ar}</p>
+      </div>
+      <div class="pv-cap-act">
+        <button type="button" class="btn ink" id="pvadd" data-add="painting:{ps[0]['id']}" data-en="Add to bag · {pr}">أضيفوها إلى السلة · {pr}</button>
+        <div class="pv-arrows"><button type="button" class="arr" data-pvd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button><span class="pv-bar" aria-hidden="true"><i id="pvbar" style="width:{100 / n:.3f}%"></i></span><button type="button" class="arr" data-pvd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button></div>
+      </div>
     </div>
   </div>
-  <div class="cf-ts" id="cfts">{thumbs}</div>
+  <div class="pv-strip" id="pvst">{strip}</div>
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+{seam}
 
-<!-- the paintings at home: two rows that move by themselves -->
-<section class="athome" aria-labelledby="ah">
+<!-- 02 the paintings at home: two rows that drift by themselves -->
+<section class="pv-sec pv-k-drift" aria-labelledby="ah">
   <div class="sec-head reveal">
     <span class="eye" data-en="The second gallery · {n} paintings">المعرض الثاني · {n} لوحة</span>
     <h2 class="disp" id="ah" data-en="On the wall, and on the desk">على الحائط، وعلى المكتب</h2>
-    <p data-en="Every painting in a frame in a real room. The rows move by themselves: hold one with your finger or the mouse, and press a painting to open it.">كل لوحة في إطار داخل غرفة حقيقية. يتحرّك الشريطان وحدهما: أوقفوهما بالإصبع أو بالفأرة، واضغطوا على أي لوحة لتفتحوها.</p>
-    <div class="seg" data-tabs="ah" role="tablist"><button type="button" class="on" data-tab="wall" role="tab" aria-selected="true" data-en="On the wall">على الحائط</button><button type="button" data-tab="desk" role="tab" aria-selected="false" data-en="On the desk">على المكتب</button></div>
+    <p data-en="Every painting in a frame in a real room. The rows move by themselves: hold one with your finger or the mouse.">كل لوحة في إطار داخل غرفة حقيقية. يتحرّك الشريطان وحدهما: أوقفوهما بالإصبع أو بالفأرة.</p>
+    <div class="pv-ink" role="group" aria-label="مكان اللوحة" data-en-label="Where the painting hangs"><button type="button" class="on" data-pvk="wall" aria-pressed="true" data-en="On the wall">على الحائط</button><button type="button" data-pvk="desk" aria-pressed="false" data-en="On the desk">على المكتب</button></div>
   </div>
-  <div data-panel="ah:wall">{row('wall', ps[:half])}{row('wall', ps[half:])}</div>
-  <div data-panel="ah:desk" hidden>{row('desk', ps[:half])}{row('desk', ps[half:])}</div>
+  <div class="pv-drift" id="pvd">{drow(ps[:half], 1)}{drow(ps[half:], -1)}</div>
 </section>
 
 {about('عن المجموعة', 'About the collection', 'لوحات مائية رُسمت في غزة', 'Watercolours painted in Gaza', [
@@ -612,8 +637,8 @@ def build_paintings():
         index_row([(piece_url('painting', p['id']), p['title_ar'], p['title_en']) for p in ps]))}
 '''
     page('paintings.html', 'paintings', 'اللوحات · Mass & Grass', 'Paintings · Mass & Grass',
-         'Farah Al-Helou\'s watercolours from Gaza in a turning gallery you can drag, with a row of thumbnails, then the '
-         'same paintings framed in real rooms in two moving rows, and an index of all twenty-one.', body)
+         'Farah Al-Helou\'s watercolours from Gaza standing in a turning 3D gallery behind their names, with a strip of '
+         'thumbnails, then the same paintings framed in real rooms in two drifting rows, and an index of all of them.', body)
 
 
 # ------------------------------------------------------------------ stickers

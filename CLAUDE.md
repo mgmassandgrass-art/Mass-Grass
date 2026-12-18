@@ -687,3 +687,5 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   phones keep 6), bento of 5 photos (`.bt`, lightbox), grid of 18 + "see all" (`.gc`, `[data-fold]`), collections with a sliding
   ink (`.sv-*`, own entrance per collection), about + index. `checks/stickers.json` passes on the preview and on the Worker.
   Note `.sw` is the calendar swatch class; do not reuse it.
+- Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
+  wall / desk), about + index. `checks/paintings.json` passes on the preview and on the Worker.
