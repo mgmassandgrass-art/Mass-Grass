@@ -666,3 +666,14 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   stickers, postcards (flip cards), book (wall of pages; placeholders), story, gaza (category) and 60 `piece-<kind>-<id>.html`.
   Styles `pages.css` after `ref.css`; one script `ref.js`. Dropped (no matching content): keffiyeh, stamps, designs/clothes;
   the commission page is a "not in this preview" toast. Same artifact, version 2. Nothing deployed.
+- Step 4 (18 Dec 2026, owner: «انقلها للموقع», then «نفس الستايل الزجاج… بلون ابيض وبيج»): the reference pages are in the real site,
+  on the branch only (NOT deployed). `python3 drafts/ref-home/_src/to_web.py && node tools/build-web.mjs` writes home, calendar,
+  paintings, stickers, postcards, book, story and one dynamic `piece.html` (`/shop/piece?k=<kind>&id=<id>`) with their own layout
+  (`web/_src/layout-ref.html`, `meta.layout:"ref"`, no mx.css) and `assets/css/ref.css`, `ref-pages.css`, `ref-shop.css`, `ref-glass.css`,
+  `assets/js/ref.js`. ref.js runs in "bridge" mode when core.js is there: language, bag, toast and links are MG's; `paintings#id` (share
+  links) opens the piece page; four or more loose stickers become one pack (€3); the book wall uses the admin's pages once uploaded;
+  the story page shows the story published from the admin (#mg-story). The story editor's first draft now reads the old map page,
+  kept as `web/_src/pages/story-map.html` (noindex). Other pages (shop, designs, checkout, account, palestine, gaza…) keep the old
+  layout. Glass look: `drafts/ref-home/_src/glass.css` (warm white page, beige, frosted panes, pills, rounded cards), loaded last in
+  the preview and on the site. Tests: npm test and e2e pass (e2e updated for the new pages). Pieces newly added in the admin show on
+  the piece page but not on the static grids until the pages are rebuilt.

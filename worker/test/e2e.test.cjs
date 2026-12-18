@@ -37,12 +37,13 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
     await p.goto(B + '/shop', { waitUntil: 'load' }); await p.click('#shgrid .add >> nth=0'); await p.waitForTimeout(200);
     ok('bag counts one', (await p.textContent('[data-bagn]')) === '1');
     ok('button says in your bag', (await p.getAttribute('#shgrid .add >> nth=0', 'aria-pressed')) === 'true' && /In your bag/.test(await p.getAttribute('#shgrid .add >> nth=0', 'aria-label')));
-    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('dialog.peek[open]'); await p.click('dialog.peek [data-bb=add]'); await p.waitForTimeout(200);
-    ok('painting added from its sheet', (await p.textContent('[data-bagn]')) === '2');
-    await p.goto(B + '/shop/stickers', { waitUntil: 'load' }); for (let i = 0; i < 6; i++) await p.click(`#grid .sc >> nth=${i}`);
-    await p.click('#pbAdd'); await p.waitForTimeout(300);
-    ok('six stickers go in as one pack', (await p.textContent('[data-bagn]')) === '3');
-    await p.goto(B + '/calendars/things-kept-in-bottles-2027', { waitUntil: 'load' }); await p.click('.cdesk [data-add=calendar]'); await p.waitForTimeout(200);
+    // a shared link (paintings#id) opens the piece's own page
+    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('#piece .pc-buy'); await p.click('#piece .pc-buy'); await p.waitForTimeout(200);
+    ok('painting added from its page', (await p.textContent('[data-bagn]')) === '2');
+    const sids = await p.evaluate(() => MG.products('sticker').filter((x) => !MG.isFree('sticker', x.id)).slice(0, 6).map((x) => x.id));
+    for (const id of sids) { await p.goto(B + '/shop/piece?k=sticker&id=' + encodeURIComponent(id), { waitUntil: 'load' }); await p.waitForSelector('#piece .pc-buy'); await p.click('#piece .pc-buy'); await p.waitForTimeout(150); }
+    ok('six stickers go in as one pack', (await p.textContent('[data-bagn]')) === '3', await p.textContent('[data-bagn]'));
+    await p.goto(B + '/calendars/things-kept-in-bottles-2027', { waitUntil: 'load' }); await p.click('[data-add=calendar][data-cal="calendar-2027"] >> nth=0'); await p.waitForTimeout(200);
     await p.click('#bagb'); await p.waitForSelector('dialog.bagd[open]');
     ok('bag sheet totals 12+12+3+10', /€37/.test(await p.textContent('.bagd .tt')));
     await p.click('.bagd a.ink'); await p.waitForURL('**/checkout**'); await p.waitForSelector('#f');
@@ -58,13 +59,15 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
     await p.waitForURL('**/profile**'); await p.waitForSelector('[data-tab=details]'); ok('profile opens on the orders tab', (await p.getAttribute('[data-tab=orders]', 'aria-selected')) === 'true'); await p.click('[data-tab=details]'); await p.waitForSelector('#nm'); ok('profile shows the name', (await p.inputValue('#nm')) === 'Lina');
     await p.click('#lang'); await p.waitForTimeout(200); ok('language toggles to Arabic', (await p.evaluate(() => document.documentElement.dir)) === 'rtl');
     await p.goto(B + '/', { waitUntil: 'load' }); ok('language is remembered', (await p.evaluate(() => document.documentElement.lang)) === 'ar');
-    await p.click('#menub'); await p.waitForTimeout(200); const r = await p.evaluate(() => document.getElementById('mmenu').getBoundingClientRect().width);
-    ok('phone menu fills the screen', r >= 389); ok('account link in the menu is the profile', /profile/.test(await p.getAttribute('#mmenu .acct', 'href')));
+    ok('the phone row holds every section', (await p.locator('.chips a').count()) >= 6);
+    ok('the account link is the profile', /profile/.test(await p.getAttribute('header .acct', 'href')));
     ok('account flow had no errors', !errs.length, errs.join(' | '));
     await c.close(); }
   // 3b · the book turns, sells, and the request form reaches the server
   { const { c, p, errs } = await ctx(1440, 900, false);
-    await p.goto(B + '/shop/more-designs/zero-waste-and-our-palestinian-ancestors', { waitUntil: 'load' }); await p.waitForSelector('.bk-leaf');
+    await p.goto(B + '/shop/more-designs/zero-waste-and-our-palestinian-ancestors', { waitUntil: 'load' }); await p.waitForSelector('#wall .wl-f');
+    ok('the book page shows its pages', (await p.locator('#wall .wl-f').count()) >= 4);
+    await p.goto(B + '/shop/more-designs', { waitUntil: 'load' }); await p.waitForSelector('.bk-leaf');
     ok('the book shows two pages side by side', await p.evaluate(() => document.querySelector('.bk-book').classList.contains('two')));
     ok('it opens on the cover', /^01 \//.test(await p.textContent('.bk-n')));
     await p.click('.bk [data-go="1"]'); await p.waitForTimeout(150); ok('the next button turns a leaf', /^02–03/.test(await p.textContent('.bk-n')), await p.textContent('.bk-n'));
@@ -83,7 +86,7 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
     ok('book and request had no errors', !errs.length, errs.join(' | '));
     await c.close(); }
   { const { c, p, errs } = await ctx(390, 844, true);
-    await p.goto(B + '/shop/more-designs/zero-waste-and-our-palestinian-ancestors', { waitUntil: 'load' }); await p.waitForSelector('.bk-leaf');
+    await p.goto(B + '/shop/more-designs', { waitUntil: 'load' }); await p.waitForSelector('.bk-leaf');
     ok('on a phone the book shows one page', !(await p.evaluate(() => document.querySelector('.bk-book').classList.contains('two'))));
     await p.click('.bk [data-go="1"]'); await p.waitForTimeout(150); ok('and turns one page', /^02 \//.test(await p.textContent('.bk-n')));
     ok('phone book had no errors', !errs.length, errs.join(' | ')); await c.close(); }

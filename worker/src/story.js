@@ -2,7 +2,7 @@
 // text, in both languages), its order, adds and removes steps. Settings: story_draft (being edited) and story_live (what visitors
 // see). "Preview" shows the draft at /farahs-story?preview=1 to the signed-in admin only; "Publish" copies the draft to live and
 // keeps a version (the last 10 are kept, any can be brought back into the draft). With nothing published the page shows the
-// chapters built into it (web/story.html), which are also where a first draft starts from.
+// chapters built into it (web/story.html); a first draft starts from the map version of the story (web/story-map.html).
 import { json, fail, readJson } from './util.js';
 
 const MOODS = new Set(['calm', 'happy', 'joy', 'worried', 'sad']);
@@ -62,7 +62,7 @@ export function parseBuilt(page, script) {
 }
 async function built(env, origin) {
   try {
-    const [pg, js] = await Promise.all([env.ASSETS.fetch(new Request(origin + '/story')), env.ASSETS.fetch(new Request(origin + '/assets/js/story.js'))]);
+    const [pg, js] = await Promise.all([env.ASSETS.fetch(new Request(origin + '/story-map')), env.ASSETS.fetch(new Request(origin + '/assets/js/story.js'))]);
     const s = cleanStory(parseBuilt(pg.ok ? await pg.text() : '', js.ok ? await js.text() : ''));
     return s && s.steps.length ? s : { steps: [] };
   } catch (e) { console.error('story built', e.message); return { steps: [] }; }

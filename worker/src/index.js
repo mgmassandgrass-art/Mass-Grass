@@ -696,7 +696,7 @@ async function handle(req, env0) {
       // The signed-in admin still sees everything.
       if (env.ONLY === 'calendar') {
         const file = PATH_FILE[p];
-        const closed = ['shop.html', 'paintings.html', 'postcards.html', 'stickers.html', 'designs.html', 'book.html', 'commission.html'].includes(file);
+        const closed = ['shop.html', 'paintings.html', 'postcards.html', 'stickers.html', 'designs.html', 'book.html', 'commission.html', 'piece.html'].includes(file);
         const home = file === 'index.html';
         if ((closed || home) && !isAdmin(env, await currentUser(env, req))) {
           if (home) return new Response(null, { status: 302, headers: { location: `${url.origin}${FILE_PATH['calendar.html']}${url.search}`, 'cache-control': 'no-store' } });

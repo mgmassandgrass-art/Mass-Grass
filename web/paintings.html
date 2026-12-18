@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pg="paintings" data-hand>
+<html lang="en" data-pg="paintings">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,95 +21,167 @@
 <meta name="twitter:image" content="https://www.massandgrass.com/assets/hero.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.massandgrass.com/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://www.massandgrass.com/shop"},{"@type":"ListItem","position":3,"name":"Paintings","item":"https://www.massandgrass.com/shop/paintings"}]}</script>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/quicksand-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/all.css">
-<link rel="stylesheet" href="fonts/figtree.css">
-<link rel="stylesheet" href="assets/css/site.css?v=d8bdfed9">
-<link rel="stylesheet" href="assets/css/buybox.css?v=d8bdfed9">
-<link rel="stylesheet" href="assets/css/tiles.css?v=d8bdfed9">
-<link rel="stylesheet" href="assets/css/paintings.css?v=d8bdfed9">
-<link rel="stylesheet" href="assets/css/mx.css?v=d8bdfed9">
-<script src="assets/js/boot.js?v=d8bdfed9"></script>
+<link rel="stylesheet" href="assets/css/ref.css?v=9ab992ef">
+<link rel="stylesheet" href="assets/css/ref-pages.css?v=9ab992ef">
+<link rel="stylesheet" href="assets/css/ref-shop.css?v=9ab992ef">
+<link rel="stylesheet" href="assets/css/ref-glass.css?v=9ab992ef">
+<script src="assets/js/boot.js?v=9ab992ef"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
-<header class="mx-top">
-  <button class="menub" type="button" id="menub" aria-expanded="false" aria-controls="mmenu" aria-label="Menu" data-label-ar="القائمة"><i aria-hidden="true"><b></b><b></b><b></b></i><span class="cap" data-ar="القائمة">Menu</span></button>
-  <a class="logo" href="index.html" aria-label="Mass &amp; Grass, home"><img src="assets/logo.svg" alt="Mass &amp; Grass" width="60" height="40"></a>
-  <div class="htools">
-    <button class="lang" id="lang" type="button" aria-label="العربية" title="العربية"><span class="cap" data-ar="EN">ع</span></button>
-    <a class="acct ico cell" href="account.html" aria-label="Sign in" data-label-ar="الدخول"><svg class="ic ic-user" viewBox="0 0 32 32" aria-hidden="true"><g class="hd"><path class="ln" pathLength="1" d="M16 5.2c3 0 5.1 2.3 5.1 5.3 0 3.1-2.2 5.5-5.1 5.5s-5.2-2.4-5.2-5.5c0-3 2.2-5.3 5.2-5.3z"/></g><path class="ln sh" pathLength="1" d="M6.2 27.4c.6-5.2 4.6-8.3 9.8-8.3s9.3 3.1 9.9 8.3"/></svg><span class="ini"></span></a>
-    <button class="bagb" type="button" id="bagb" aria-haspopup="dialog" aria-label="Bag"><svg class="bag-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="cap" data-ar="السلة">Bag</span><span class="bn" data-bagn>0</span></button>
-  </div>
-  <nav class="mmenu" id="mmenu" hidden aria-label="Menu" data-label-ar="القائمة">
-    <div class="mn-body">
-      <ul class="mn-links">
-        <li><a href="index.html" data-ar="الرئيسية">Home</a></li>
-        <li><a href="calendar.html" data-ar="التقاويم">Calendars</a></li>
-        <li><a href="paintings.html" aria-current="page" data-ar="اللوحات">Paintings</a></li>
-        <li><a href="postcards.html" data-ar="البطاقات البريدية">Postcards</a></li>
-        <li><a href="stickers.html" data-ar="الملصقات">Stickers</a></li>
-        <li><a href="designs.html" data-ar="تصاميم متنوعة">More designs</a></li>
-        <li><a href="story.html" data-ar="حكاية فرح">Farah’s story</a></li>
-      </ul>
-      <div class="mn-side">
-        <div><p class="cap mn-h" data-ar="المتجر">Shop</p><ul><li><a href="shop.html" data-ar="كل المنتجات">All products</a></li><li><a href="book.html" data-ar="الكتاب">The book</a></li><li><a href="commission.html" data-ar="اطلبوا تصميمًا">Request a design</a></li></ul></div>
-        <div><p class="cap mn-h" data-ar="الطلبات">Orders</p><ul><li><a class="acct" href="account.html"><span data-ar="الدخول">Sign in</span></a></li><li><a href="track.html" data-ar="تتبّعوا طلبكم">Track your order</a></li><li><a href="help.html" data-ar="المساعدة">Help</a></li><li><button class="mbag" type="button" data-openbag><span data-ar="السلة">Bag</span> (<span data-bagn>0</span>)</button></li></ul></div>
-      </div>
-    </div>
-    <div class="mn-foot"><div class="mn-lang"><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="ar">ع</button></div><p class="cap mn-made" data-ar="رُسمت في غزة">Painted in Gaza</p></div>
-  </nav>
+<div class="ann">
+<a class="ann-in" href="calendar.html">
+<span class="ann-chip" data-ar="جديد">New</span>
+<img alt="" height="31" src="assets/t-v2-00.webp" width="22"/>
+<b data-ar="تقاويم 2027">The 2027 calendars</b>
+<span aria-hidden="true" class="ann-sep"></span>
+<span class="ann-q" data-ar="تبدأ 2027 بعد">2027 begins in</span>
+<b class="ann-cd" data-cdt="">00</b>
+<span class="ann-go" data-ar="اكتشفوها">See them</span>
+</a>
+</div>
+<header class="hd" id="hd">
+<div class="hd-row">
+<a aria-label="Mass &amp; Grass" class="brand" href="index.html"><span aria-hidden="true" class="logo"></span></a>
+<nav aria-label="Sections" class="hd-nav" data-label-ar="الأقسام">
+<a class="" href="calendar.html"><i aria-hidden="true" class="dot"></i><span data-ar="التقويم 2027">Calendar 2027</span></a>
+<a data-ar="اللوحات" href="paintings.html">Paintings</a>
+<a data-ar="الملصقات" href="stickers.html">Stickers</a>
+<a data-ar="البطاقات البريدية" href="postcards.html">Postcards</a>
+<a data-ar="تقويم فلسطين" href="palestine.html">Palestine calendar</a>
+<a data-ar="أماكن من غزة" href="gaza.html">Places in Gaza</a>
+<a data-ar="الكتاب" href="book.html">The book</a>
+<a data-ar="اطلبوا تصميمًا" href="commission.html">Request a design</a>
+</nav>
+<div class="hd-cta">
+<a class="hd-story" data-ar="الحكاية" href="story.html">The story</a>
+<a aria-label="Sign in" class="acct ico hd-acct" data-label-ar="الدخول" href="account.html"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20c.7-4 3.7-6.3 7.5-6.3s6.8 2.3 7.5 6.3"></path></svg><span class="ini"></span></a>
+<button aria-label="English" class="lang" id="lang" type="button">EN</button>
+<button aria-haspopup="dialog" class="btn ink sm bagb" id="bagb" type="button"><span data-ar="السلة">Bag</span> <b class="bn" data-bagn="">0</b></button>
+</div>
+</div>
+<div class="hd-bar">
+<div class="hd-bar-in">
+<div class="grp">
+<span class="ulab" data-ar="ادعموا المرسم">Support the studio</span>
+<a class="upill up-coral" data-link="donate" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span data-ar="تبرّعوا">Donate</span></a>
+<a class="upill up-yellow" data-link="kofi" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path></svg><span>Ko-fi</span></a>
+</div>
+<span aria-hidden="true" class="vr"></span>
+<div class="grp">
+<span class="ulab" data-ar="تابعونا">Follow</span>
+<a aria-label="Instagram" class="soc" data-link="instagram" href="#"><svg viewbox="0 0 24 24"><rect height="16" rx="4" width="16" x="4" y="4"></rect><circle cx="12" cy="12" r="3.6"></circle><circle cx="17" cy="7" r=".6"></circle></svg></a>
+<a aria-label="Facebook" class="soc" data-link="facebook" href="#"><svg viewbox="0 0 24 24"><path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.5l.5-3h-3V9a1 1 0 0 1 1-1z"></path></svg></a>
+<a aria-label="WhatsApp" class="soc" data-link="whatsapp" href="#"><svg viewbox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"></path><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"></path></svg></a>
+<a aria-label="E-mail" class="soc" data-link="email" href="#"><svg viewbox="0 0 24 24"><rect height="12" width="16" x="4" y="6"></rect><path d="M4 7l8 6 8-6"></path></svg></a>
+</div>
+</div>
+</div>
+<nav aria-label="Sections" class="chips" data-label-ar="الأقسام">
+<a data-ar="الرئيسية" href="index.html">Home</a>
+<a class="" href="calendar.html"><i aria-hidden="true" class="dot"></i><span data-ar="التقويم 2027">Calendar 2027</span></a>
+<a data-ar="اللوحات" href="paintings.html">Paintings</a>
+<a data-ar="الملصقات" href="stickers.html">Stickers</a>
+<a data-ar="البطاقات البريدية" href="postcards.html">Postcards</a>
+<a data-ar="تقويم فلسطين" href="palestine.html">Palestine calendar</a>
+<a data-ar="أماكن من غزة" href="gaza.html">Places in Gaza</a>
+<a data-ar="الكتاب" href="book.html">The book</a>
+<a data-ar="اطلبوا تصميمًا" href="commission.html">Request a design</a>
+<a data-ar="الحكاية" href="story.html">The story</a>
+</nav>
 </header>
 
 <main id="main">
-<section class="ph" aria-labelledby="ph-h">
-  <div class="wrap">
-    <div class="mx-intro">
-      <p class="cap" data-ar="ألوان مائية على ورق">Watercolour on paper</p>
-      <h1 id="ph-h" data-ar="اللوحات">The paintings</h1>
-      <p class="lead" data-ar="لوحات مائية رسمتها فرح الحلو في غزة.">Watercolours Farah Al-Helou painted in Gaza.</p>
-    <p class="note mx-panel"><b data-price="painting">€12</b><span data-ar="لكل لوحة. ملف عالي الدقة بصيغتي PDF وPNG، تحمّلونه فورًا وتطبعونه حتى مقاس A3.">for each painting. A high-res PDF and PNG you download at once and print up to A3.</span></p>
-    </div>
-  </div>
+<div data-json='[{"id": "hero", "n": ["ساحل غزة", "Gaza Coast"], "u": "piece.html?k=painting&amp;amp;id=hero"}, {"id": "sparklers", "n": ["ليلة الشماريخ", "Sparkler Night"], "u": "piece.html?k=painting&amp;amp;id=sparklers"}, {"id": "dovegirl", "n": ["فتاة الحمام", "Dove Girl"], "u": "piece.html?k=painting&amp;amp;id=dovegirl"}, {"id": "boattop", "n": ["القارب", "The Boat"], "u": "piece.html?k=painting&amp;amp;id=boattop"}, {"id": "guitar", "n": ["فتاة الجيتار", "Guitar Girl"], "u": "piece.html?k=painting&amp;amp;id=guitar"}, {"id": "pmoon", "n": ["أرجوحة القمر", "Moon Swing"], "u": "piece.html?k=painting&amp;amp;id=pmoon"}, {"id": "house", "n": ["البيت", "Home"], "u": "piece.html?k=painting&amp;amp;id=house"}, {"id": "alley", "n": ["الزقاق", "The Alley"], "u": "piece.html?k=painting&amp;amp;id=alley"}, {"id": "blueflowers", "n": ["الحمامة البيضاء", "White Dove"], "u": "piece.html?k=painting&amp;amp;id=blueflowers"}, {"id": "seafish", "n": ["سمك البحر", "Sea Fish"], "u": "piece.html?k=painting&amp;amp;id=seafish"}, {"id": "pcartgirl", "n": ["فتاة والعربة", "Girl with Cart"], "u": "piece.html?k=painting&amp;amp;id=pcartgirl"}, {"id": "hill", "n": ["التلة والقارب", "Hill &amp; Boat"], "u": "piece.html?k=painting&amp;amp;id=hill"}, {"id": "pelephant", "n": ["فيل على دراجة", "Elephant on a Bike"], "u": "piece.html?k=painting&amp;amp;id=pelephant"}, {"id": "waves", "n": ["الموج", "The Waves"], "u": "piece.html?k=painting&amp;amp;id=waves"}, {"id": "deirbalah", "n": ["دير البلح", "Deir al-Balah"], "u": "piece.html?k=painting&amp;amp;id=deirbalah"}, {"id": "pflower", "n": ["الزهرة الكبيرة", "Big Flower"], "u": "piece.html?k=painting&amp;amp;id=pflower"}, {"id": "pmoonsleep", "n": ["نائمة على القمر", "Moon Sleeper"], "u": "piece.html?k=painting&amp;amp;id=pmoonsleep"}, {"id": "psea", "n": ["بحر وغيوم", "Sea &amp; Clouds"], "u": "piece.html?k=painting&amp;amp;id=psea"}, {"id": "bikeride", "n": ["مشوار بالدراجة", "Bike Ride"], "u": "piece.html?k=painting&amp;amp;id=bikeride"}, {"id": "snowglobe", "n": ["كرة الثلج", "Snow Globe"], "u": "piece.html?k=painting&amp;amp;id=snowglobe"}, {"id": "boatman", "n": ["الصياد", "The Boatman"], "u": "piece.html?k=painting&amp;amp;id=boatman"}]' hidden="" id="cfdata"></div>
+<!-- head -->
+<section aria-labelledby="ph" class="phead">
+<span class="eye" data-ar="معرض مفتوح · ألوان مائية على ورق">An open gallery · watercolour on paper</span>
+<h1 class="disp ph-h" id="ph"><span data-ar="غزة على البحر،">Gaza by the sea,</span><br/><span class="acc" data-ar="لوحةً لوحة">painting by painting</span></h1>
+<p class="ph-lead" data-ar="إحدى وعشرون لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها. اسحبوا لتتمشّوا في المعرض، واضغطوا على أي لوحة لتروها كاملة.">Twenty-one watercolours: the sea, the alleys, home, and the girls who dream in them. Drag to walk the gallery, and press any painting to see it whole.</p>
 </section>
-<section class="pwall" id="all" data-where="All paintings" data-where-ar="كل اللوحات" data-meta="Watercolour on paper|Print at home|Up to A3" data-meta-ar="ألوان مائية على ورق|اطبعوها في البيت|حتى A3" aria-labelledby="pw-h">
-  <div class="wrap">
-    <div class="pw-bar"><h2 class="sr" id="pw-h" data-ar="كل اللوحات">All paintings</h2><ul class="filt" id="filt" aria-label="Filter" data-label-ar="تصفية"></ul></div>
-    <ul class="mxg" id="wall" aria-label="Paintings" data-label-ar="اللوحات"></ul>
-  </div>
+<!-- the gallery: a turning row of paintings -->
+<section aria-label="The gallery" class="cfw" data-label-ar="المعرض">
+<div aria-roledescription="carousel" class="cf" id="cf" tabindex="0"><a class="cf-i" data-i="0" draggable="false" href="piece.html?k=painting&amp;id=hero"><img alt="Gaza Coast" draggable="false" height="440" src="assets/t-hero.webp" width="640"/></a><a class="cf-i" data-i="1" draggable="false" href="piece.html?k=painting&amp;id=sparklers"><img alt="Sparkler Night" draggable="false" height="440" src="assets/t-sparklers.webp" width="640"/></a><a class="cf-i" data-i="2" draggable="false" href="piece.html?k=painting&amp;id=dovegirl"><img alt="Dove Girl" draggable="false" height="440" src="assets/t-dovegirl.webp" width="640"/></a><a class="cf-i" data-i="3" draggable="false" href="piece.html?k=painting&amp;id=boattop"><img alt="The Boat" draggable="false" height="440" src="assets/t-boattop.webp" width="640"/></a><a class="cf-i" data-i="4" draggable="false" href="piece.html?k=painting&amp;id=guitar"><img alt="Guitar Girl" draggable="false" height="440" src="assets/t-guitar.webp" width="640"/></a><a class="cf-i" data-i="5" draggable="false" href="piece.html?k=painting&amp;id=pmoon"><img alt="Moon Swing" draggable="false" height="440" src="assets/t-pmoon.webp" width="640"/></a><a class="cf-i" data-i="6" draggable="false" href="piece.html?k=painting&amp;id=house"><img alt="Home" draggable="false" height="440" src="assets/t-house.webp" width="640"/></a><a class="cf-i" data-i="7" draggable="false" href="piece.html?k=painting&amp;id=alley"><img alt="The Alley" draggable="false" height="440" src="assets/t-alley.webp" width="640"/></a><a class="cf-i" data-i="8" draggable="false" href="piece.html?k=painting&amp;id=blueflowers"><img alt="White Dove" draggable="false" height="440" src="assets/t-blueflowers.webp" width="640"/></a><a class="cf-i" data-i="9" draggable="false" href="piece.html?k=painting&amp;id=seafish"><img alt="Sea Fish" draggable="false" height="440" src="assets/t-seafish.webp" width="640"/></a><a class="cf-i" data-i="10" draggable="false" href="piece.html?k=painting&amp;id=pcartgirl"><img alt="Girl with Cart" draggable="false" height="440" src="assets/t-pcartgirl.webp" width="640"/></a><a class="cf-i" data-i="11" draggable="false" href="piece.html?k=painting&amp;id=hill"><img alt="Hill &amp; Boat" draggable="false" height="440" src="assets/t-hill.webp" width="640"/></a><a class="cf-i" data-i="12" draggable="false" href="piece.html?k=painting&amp;id=pelephant"><img alt="Elephant on a Bike" draggable="false" height="440" src="assets/t-pelephant.webp" width="640"/></a><a class="cf-i" data-i="13" draggable="false" href="piece.html?k=painting&amp;id=waves"><img alt="The Waves" draggable="false" height="440" src="assets/t-waves.webp" width="640"/></a><a class="cf-i" data-i="14" draggable="false" href="piece.html?k=painting&amp;id=deirbalah"><img alt="Deir al-Balah" draggable="false" height="440" src="assets/t-deirbalah.webp" width="640"/></a><a class="cf-i" data-i="15" draggable="false" href="piece.html?k=painting&amp;id=pflower"><img alt="Big Flower" draggable="false" height="440" src="assets/t-pflower.webp" width="640"/></a><a class="cf-i" data-i="16" draggable="false" href="piece.html?k=painting&amp;id=pmoonsleep"><img alt="Moon Sleeper" draggable="false" height="440" src="assets/t-pmoonsleep.webp" width="640"/></a><a class="cf-i" data-i="17" draggable="false" href="piece.html?k=painting&amp;id=psea"><img alt="Sea &amp; Clouds" draggable="false" height="440" src="assets/t-psea.webp" width="640"/></a><a class="cf-i" data-i="18" draggable="false" href="piece.html?k=painting&amp;id=bikeride"><img alt="Bike Ride" draggable="false" height="440" src="assets/t-bikeride.webp" width="640"/></a><a class="cf-i" data-i="19" draggable="false" href="piece.html?k=painting&amp;id=snowglobe"><img alt="Snow Globe" draggable="false" height="440" src="assets/t-snowglobe.webp" width="640"/></a><a class="cf-i" data-i="20" draggable="false" href="piece.html?k=painting&amp;id=boatman"><img alt="The Boatman" draggable="false" height="440" src="assets/t-boatman.webp" width="640"/></a></div>
+<div class="cf-info">
+<div class="cf-txt"><span class="cf-no" id="cfno">01 / 21</span><h2 class="disp cf-h" id="cfn">ساحل غزة</h2><p data-ar="لوحة مائية لفرح الحلو · ملف للطباعة حتى A3" id="cfl">Watercolour by Farah Al-Helou · a file to print up to A3</p></div>
+<div class="cf-act">
+<button class="btn ink" data-add="painting:hero" data-ar="أضيفوها إلى السلة · &lt;span data-price=&quot;painting&quot;&gt;€12&lt;/span&gt;" id="cfadd" type="button">Add to bag · <span data-price="painting">€12</span></button>
+<div class="cf-arr"><button aria-label="Previous" class="arr" data-cfd="-1" data-label-ar="السابقة" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><span aria-hidden="true" class="cf-line"><i id="cfbar"></i></span><button aria-label="Next" class="arr" data-cfd="1" data-label-ar="التالية" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+</div>
+</div>
+<div class="cf-ts" id="cfts"><button aria-label="ساحل غزة" class="cf-t on" data-i="0" type="button"><img alt="" src="assets/t-hero.webp"/></button><button aria-label="ليلة الشماريخ" class="cf-t" data-i="1" type="button"><img alt="" src="assets/t-sparklers.webp"/></button><button aria-label="فتاة الحمام" class="cf-t" data-i="2" type="button"><img alt="" src="assets/t-dovegirl.webp"/></button><button aria-label="القارب" class="cf-t" data-i="3" type="button"><img alt="" src="assets/t-boattop.webp"/></button><button aria-label="فتاة الجيتار" class="cf-t" data-i="4" type="button"><img alt="" src="assets/t-guitar.webp"/></button><button aria-label="أرجوحة القمر" class="cf-t" data-i="5" type="button"><img alt="" src="assets/t-pmoon.webp"/></button><button aria-label="البيت" class="cf-t" data-i="6" type="button"><img alt="" src="assets/t-house.webp"/></button><button aria-label="الزقاق" class="cf-t" data-i="7" type="button"><img alt="" src="assets/t-alley.webp"/></button><button aria-label="الحمامة البيضاء" class="cf-t" data-i="8" type="button"><img alt="" src="assets/t-blueflowers.webp"/></button><button aria-label="سمك البحر" class="cf-t" data-i="9" type="button"><img alt="" src="assets/t-seafish.webp"/></button><button aria-label="فتاة والعربة" class="cf-t" data-i="10" type="button"><img alt="" src="assets/t-pcartgirl.webp"/></button><button aria-label="التلة والقارب" class="cf-t" data-i="11" type="button"><img alt="" src="assets/t-hill.webp"/></button><button aria-label="فيل على دراجة" class="cf-t" data-i="12" type="button"><img alt="" src="assets/t-pelephant.webp"/></button><button aria-label="الموج" class="cf-t" data-i="13" type="button"><img alt="" src="assets/t-waves.webp"/></button><button aria-label="دير البلح" class="cf-t" data-i="14" type="button"><img alt="" src="assets/t-deirbalah.webp"/></button><button aria-label="الزهرة الكبيرة" class="cf-t" data-i="15" type="button"><img alt="" src="assets/t-pflower.webp"/></button><button aria-label="نائمة على القمر" class="cf-t" data-i="16" type="button"><img alt="" src="assets/t-pmoonsleep.webp"/></button><button aria-label="بحر وغيوم" class="cf-t" data-i="17" type="button"><img alt="" src="assets/t-psea.webp"/></button><button aria-label="مشوار بالدراجة" class="cf-t" data-i="18" type="button"><img alt="" src="assets/t-bikeride.webp"/></button><button aria-label="كرة الثلج" class="cf-t" data-i="19" type="button"><img alt="" src="assets/t-snowglobe.webp"/></button><button aria-label="الصياد" class="cf-t" data-i="20" type="button"><img alt="" src="assets/t-boatman.webp"/></button></div>
 </section>
+<div aria-hidden="true" class="dots-rule"></div>
+<!-- the paintings at home: two rows that move by themselves -->
+<section aria-labelledby="ah" class="athome">
+<div class="sec-head reveal">
+<span class="eye" data-ar="المعرض الثاني · 21 لوحة">The second gallery · 21 paintings</span>
+<h2 class="disp" data-ar="على الحائط، وعلى المكتب" id="ah">On the wall, and on the desk</h2>
+<p data-ar="كل لوحة في إطار داخل غرفة حقيقية. يتحرّك الشريطان وحدهما: أوقفوهما بالإصبع أو بالفأرة، واضغطوا على أي لوحة لتفتحوها.">Every painting in a frame in a real room. The rows move by themselves: hold one with your finger or the mouse, and press a painting to open it.</p>
+<div class="seg" data-tabs="ah" role="tablist"><button aria-selected="true" class="on" data-ar="على الحائط" data-tab="wall" role="tab" type="button">On the wall</button><button aria-selected="false" data-ar="على المكتب" data-tab="desk" role="tab" type="button">On the desk</button></div>
+</div>
+<div data-panel="ah:wall"><div class="mq"><div class="mq-in"><a class="mq-i" href="piece.html?k=painting&amp;id=hero"><img alt="" loading="lazy" src="assets/pf-hero-wall-l-600.webp"/><b data-ar="ساحل غزة">Gaza Coast</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=sparklers"><img alt="" loading="lazy" src="assets/pf-sparklers-wall-p-680.webp"/><b data-ar="ليلة الشماريخ">Sparkler Night</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=dovegirl"><img alt="" loading="lazy" src="assets/pf-dovegirl-wall-l-600.webp"/><b data-ar="فتاة الحمام">Dove Girl</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=boattop"><img alt="" loading="lazy" src="assets/pf-boattop-wall-l-600.webp"/><b data-ar="القارب">The Boat</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=guitar"><img alt="" loading="lazy" src="assets/pf-guitar-wall-p-680.webp"/><b data-ar="فتاة الجيتار">Guitar Girl</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pmoon"><img alt="" loading="lazy" src="assets/pf-pmoon-wall-p-680.webp"/><b data-ar="أرجوحة القمر">Moon Swing</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=house"><img alt="" loading="lazy" src="assets/pf-house-wall-l-600.webp"/><b data-ar="البيت">Home</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=alley"><img alt="" loading="lazy" src="assets/pf-alley-wall-p-680.webp"/><b data-ar="الزقاق">The Alley</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=blueflowers"><img alt="" loading="lazy" src="assets/pf-blueflowers-wall-l-600.webp"/><b data-ar="الحمامة البيضاء">White Dove</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=seafish"><img alt="" loading="lazy" src="assets/pf-seafish-wall-p-680.webp"/><b data-ar="سمك البحر">Sea Fish</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pcartgirl"><img alt="" loading="lazy" src="assets/pf-pcartgirl-wall-l-600.webp"/><b data-ar="فتاة والعربة">Girl with Cart</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=hero" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-hero-wall-l-600.webp"/><b data-ar="ساحل غزة">Gaza Coast</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=sparklers" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-sparklers-wall-p-680.webp"/><b data-ar="ليلة الشماريخ">Sparkler Night</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=dovegirl" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-dovegirl-wall-l-600.webp"/><b data-ar="فتاة الحمام">Dove Girl</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=boattop" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-boattop-wall-l-600.webp"/><b data-ar="القارب">The Boat</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=guitar" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-guitar-wall-p-680.webp"/><b data-ar="فتاة الجيتار">Guitar Girl</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pmoon" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pmoon-wall-p-680.webp"/><b data-ar="أرجوحة القمر">Moon Swing</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=house" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-house-wall-l-600.webp"/><b data-ar="البيت">Home</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=alley" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-alley-wall-p-680.webp"/><b data-ar="الزقاق">The Alley</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=blueflowers" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-blueflowers-wall-l-600.webp"/><b data-ar="الحمامة البيضاء">White Dove</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=seafish" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-seafish-wall-p-680.webp"/><b data-ar="سمك البحر">Sea Fish</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pcartgirl" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pcartgirl-wall-l-600.webp"/><b data-ar="فتاة والعربة">Girl with Cart</b></a></div></div><div class="mq"><div class="mq-in"><a class="mq-i" href="piece.html?k=painting&amp;id=hill"><img alt="" loading="lazy" src="assets/t-hill.webp"/><b data-ar="التلة والقارب">Hill &amp; Boat</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pelephant"><img alt="" loading="lazy" src="assets/pf-pelephant-wall-p-680.webp"/><b data-ar="فيل على دراجة">Elephant on a Bike</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=waves"><img alt="" loading="lazy" src="assets/pf-waves-wall-l-600.webp"/><b data-ar="الموج">The Waves</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=deirbalah"><img alt="" loading="lazy" src="assets/pf-deirbalah-wall-p-680.webp"/><b data-ar="دير البلح">Deir al-Balah</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pflower"><img alt="" loading="lazy" src="assets/pf-pflower-wall-l-600.webp"/><b data-ar="الزهرة الكبيرة">Big Flower</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pmoonsleep"><img alt="" loading="lazy" src="assets/pf-pmoonsleep-wall-p-680.webp"/><b data-ar="نائمة على القمر">Moon Sleeper</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=psea"><img alt="" loading="lazy" src="assets/pf-psea-wall-p-680.webp"/><b data-ar="بحر وغيوم">Sea &amp; Clouds</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=bikeride"><img alt="" loading="lazy" src="assets/pf-bikeride-wall-l-600.webp"/><b data-ar="مشوار بالدراجة">Bike Ride</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=snowglobe"><img alt="" loading="lazy" src="assets/pf-snowglobe-wall-p-680.webp"/><b data-ar="كرة الثلج">Snow Globe</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=boatman"><img alt="" loading="lazy" src="assets/pf-boatman-wall-l-600.webp"/><b data-ar="الصياد">The Boatman</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=hill" tabindex="-1"><img alt="" loading="lazy" src="assets/t-hill.webp"/><b data-ar="التلة والقارب">Hill &amp; Boat</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pelephant" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pelephant-wall-p-680.webp"/><b data-ar="فيل على دراجة">Elephant on a Bike</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=waves" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-waves-wall-l-600.webp"/><b data-ar="الموج">The Waves</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=deirbalah" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-deirbalah-wall-p-680.webp"/><b data-ar="دير البلح">Deir al-Balah</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pflower" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pflower-wall-l-600.webp"/><b data-ar="الزهرة الكبيرة">Big Flower</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pmoonsleep" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pmoonsleep-wall-p-680.webp"/><b data-ar="نائمة على القمر">Moon Sleeper</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=psea" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-psea-wall-p-680.webp"/><b data-ar="بحر وغيوم">Sea &amp; Clouds</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=bikeride" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-bikeride-wall-l-600.webp"/><b data-ar="مشوار بالدراجة">Bike Ride</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=snowglobe" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-snowglobe-wall-p-680.webp"/><b data-ar="كرة الثلج">Snow Globe</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=boatman" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-boatman-wall-l-600.webp"/><b data-ar="الصياد">The Boatman</b></a></div></div></div>
+<div data-panel="ah:desk" hidden=""><div class="mq"><div class="mq-in"><a class="mq-i" href="piece.html?k=painting&amp;id=hero"><img alt="" loading="lazy" src="assets/pf-hero-mk-bench-1024.webp"/><b data-ar="ساحل غزة">Gaza Coast</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=sparklers"><img alt="" loading="lazy" src="assets/pf-sparklers-mk-desk-600.webp"/><b data-ar="ليلة الشماريخ">Sparkler Night</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=dovegirl"><img alt="" loading="lazy" src="assets/pf-dovegirl-mk-bench-1024.webp"/><b data-ar="فتاة الحمام">Dove Girl</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=boattop"><img alt="" loading="lazy" src="assets/pf-boattop-mk-bench-1024.webp"/><b data-ar="القارب">The Boat</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=guitar"><img alt="" loading="lazy" src="assets/pf-guitar-mk-desk-600.webp"/><b data-ar="فتاة الجيتار">Guitar Girl</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pmoon"><img alt="" loading="lazy" src="assets/pf-pmoon-mk-desk-600.webp"/><b data-ar="أرجوحة القمر">Moon Swing</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=house"><img alt="" loading="lazy" src="assets/pf-house-mk-bench-1024.webp"/><b data-ar="البيت">Home</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=alley"><img alt="" loading="lazy" src="assets/pf-alley-mk-desk-600.webp"/><b data-ar="الزقاق">The Alley</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=blueflowers"><img alt="" loading="lazy" src="assets/pf-blueflowers-mk-bench-1024.webp"/><b data-ar="الحمامة البيضاء">White Dove</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=seafish"><img alt="" loading="lazy" src="assets/pf-seafish-mk-desk-600.webp"/><b data-ar="سمك البحر">Sea Fish</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pcartgirl"><img alt="" loading="lazy" src="assets/pf-pcartgirl-mk-bench-1024.webp"/><b data-ar="فتاة والعربة">Girl with Cart</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=hero" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-hero-mk-bench-1024.webp"/><b data-ar="ساحل غزة">Gaza Coast</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=sparklers" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-sparklers-mk-desk-600.webp"/><b data-ar="ليلة الشماريخ">Sparkler Night</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=dovegirl" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-dovegirl-mk-bench-1024.webp"/><b data-ar="فتاة الحمام">Dove Girl</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=boattop" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-boattop-mk-bench-1024.webp"/><b data-ar="القارب">The Boat</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=guitar" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-guitar-mk-desk-600.webp"/><b data-ar="فتاة الجيتار">Guitar Girl</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pmoon" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pmoon-mk-desk-600.webp"/><b data-ar="أرجوحة القمر">Moon Swing</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=house" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-house-mk-bench-1024.webp"/><b data-ar="البيت">Home</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=alley" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-alley-mk-desk-600.webp"/><b data-ar="الزقاق">The Alley</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=blueflowers" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-blueflowers-mk-bench-1024.webp"/><b data-ar="الحمامة البيضاء">White Dove</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=seafish" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-seafish-mk-desk-600.webp"/><b data-ar="سمك البحر">Sea Fish</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pcartgirl" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pcartgirl-mk-bench-1024.webp"/><b data-ar="فتاة والعربة">Girl with Cart</b></a></div></div><div class="mq"><div class="mq-in"><a class="mq-i" href="piece.html?k=painting&amp;id=hill"><img alt="" loading="lazy" src="assets/pf-hill-mk-desk-600.webp"/><b data-ar="التلة والقارب">Hill &amp; Boat</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pelephant"><img alt="" loading="lazy" src="assets/pf-pelephant-mk-desk-600.webp"/><b data-ar="فيل على دراجة">Elephant on a Bike</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=waves"><img alt="" loading="lazy" src="assets/pf-waves-mk-bench-1024.webp"/><b data-ar="الموج">The Waves</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=deirbalah"><img alt="" loading="lazy" src="assets/pf-deirbalah-mk-desk-600.webp"/><b data-ar="دير البلح">Deir al-Balah</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pflower"><img alt="" loading="lazy" src="assets/pf-pflower-mk-bench-1024.webp"/><b data-ar="الزهرة الكبيرة">Big Flower</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=pmoonsleep"><img alt="" loading="lazy" src="assets/pf-pmoonsleep-mk-desk-600.webp"/><b data-ar="نائمة على القمر">Moon Sleeper</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=psea"><img alt="" loading="lazy" src="assets/pf-psea-mk-desk-600.webp"/><b data-ar="بحر وغيوم">Sea &amp; Clouds</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=bikeride"><img alt="" loading="lazy" src="assets/pf-bikeride-mk-bench-1024.webp"/><b data-ar="مشوار بالدراجة">Bike Ride</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=snowglobe"><img alt="" loading="lazy" src="assets/pf-snowglobe-mk-desk-600.webp"/><b data-ar="كرة الثلج">Snow Globe</b></a><a class="mq-i" href="piece.html?k=painting&amp;id=boatman"><img alt="" loading="lazy" src="assets/pf-boatman-mk-bench-1024.webp"/><b data-ar="الصياد">The Boatman</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=hill" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-hill-mk-desk-600.webp"/><b data-ar="التلة والقارب">Hill &amp; Boat</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pelephant" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pelephant-mk-desk-600.webp"/><b data-ar="فيل على دراجة">Elephant on a Bike</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=waves" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-waves-mk-bench-1024.webp"/><b data-ar="الموج">The Waves</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=deirbalah" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-deirbalah-mk-desk-600.webp"/><b data-ar="دير البلح">Deir al-Balah</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pflower" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pflower-mk-bench-1024.webp"/><b data-ar="الزهرة الكبيرة">Big Flower</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=pmoonsleep" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-pmoonsleep-mk-desk-600.webp"/><b data-ar="نائمة على القمر">Moon Sleeper</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=psea" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-psea-mk-desk-600.webp"/><b data-ar="بحر وغيوم">Sea &amp; Clouds</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=bikeride" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-bikeride-mk-bench-1024.webp"/><b data-ar="مشوار بالدراجة">Bike Ride</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=snowglobe" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-snowglobe-mk-desk-600.webp"/><b data-ar="كرة الثلج">Snow Globe</b></a><a aria-hidden="true" class="mq-i" href="piece.html?k=painting&amp;id=boatman" tabindex="-1"><img alt="" loading="lazy" src="assets/pf-boatman-mk-bench-1024.webp"/><b data-ar="الصياد">The Boatman</b></a></div></div></div>
+</section>
+<section aria-label="About the collection" class="about" data-label-ar="عن المجموعة">
+<details>
+<summary><span class="ab-eye" data-ar="عن المجموعة">About the collection</span><b data-ar="لوحات مائية رُسمت في غزة">Watercolours painted in Gaza</b><i aria-hidden="true" class="pm"></i></summary>
+<div class="ab-body"><p data-ar="رسمت فرح هذه اللوحات بالألوان المائية في غزة: ساحل غزة وموجه، وأزقّتها، والبيت، وفتيات يحلمن بالقمر والحمام. بعضها من دفتر الرسم الذي رافقها في النزوح.">Farah painted these watercolours in Gaza: its coast and waves, its alleys, home, and girls who dream of the moon and the doves. Some come from the sketchbook that stayed with her through displacement.</p><p data-ar="كل لوحة ملف عالي الدقة (PDF وPNG بدقة 300 dpi) تطبعونه حتى مقاس A3، ويصلكم فور الدفع.">Each painting is a high-resolution file (PDF and PNG at 300 dpi) to print up to A3, and it reaches you as soon as you pay.</p></div>
+</details>
+<details>
+<summary><span class="ab-eye" data-ar="الفهرس">Index</span><b data-ar="كل القطع في هذه الصفحة: 21">Every piece on this page: 21</b><i aria-hidden="true" class="pm"></i></summary>
+<ul class="ab-idx"><li><a data-ar="ساحل غزة" href="piece.html?k=painting&amp;id=hero">Gaza Coast</a></li><li><a data-ar="ليلة الشماريخ" href="piece.html?k=painting&amp;id=sparklers">Sparkler Night</a></li><li><a data-ar="فتاة الحمام" href="piece.html?k=painting&amp;id=dovegirl">Dove Girl</a></li><li><a data-ar="القارب" href="piece.html?k=painting&amp;id=boattop">The Boat</a></li><li><a data-ar="فتاة الجيتار" href="piece.html?k=painting&amp;id=guitar">Guitar Girl</a></li><li><a data-ar="أرجوحة القمر" href="piece.html?k=painting&amp;id=pmoon">Moon Swing</a></li><li><a data-ar="البيت" href="piece.html?k=painting&amp;id=house">Home</a></li><li><a data-ar="الزقاق" href="piece.html?k=painting&amp;id=alley">The Alley</a></li><li><a data-ar="الحمامة البيضاء" href="piece.html?k=painting&amp;id=blueflowers">White Dove</a></li><li><a data-ar="سمك البحر" href="piece.html?k=painting&amp;id=seafish">Sea Fish</a></li><li><a data-ar="فتاة والعربة" href="piece.html?k=painting&amp;id=pcartgirl">Girl with Cart</a></li><li><a data-ar="التلة والقارب" href="piece.html?k=painting&amp;id=hill">Hill &amp; Boat</a></li><li><a data-ar="فيل على دراجة" href="piece.html?k=painting&amp;id=pelephant">Elephant on a Bike</a></li><li><a data-ar="الموج" href="piece.html?k=painting&amp;id=waves">The Waves</a></li><li><a data-ar="دير البلح" href="piece.html?k=painting&amp;id=deirbalah">Deir al-Balah</a></li><li><a data-ar="الزهرة الكبيرة" href="piece.html?k=painting&amp;id=pflower">Big Flower</a></li><li><a data-ar="نائمة على القمر" href="piece.html?k=painting&amp;id=pmoonsleep">Moon Sleeper</a></li><li><a data-ar="بحر وغيوم" href="piece.html?k=painting&amp;id=psea">Sea &amp; Clouds</a></li><li><a data-ar="مشوار بالدراجة" href="piece.html?k=painting&amp;id=bikeride">Bike Ride</a></li><li><a data-ar="كرة الثلج" href="piece.html?k=painting&amp;id=snowglobe">Snow Globe</a></li><li><a data-ar="الصياد" href="piece.html?k=painting&amp;id=boatman">The Boatman</a></li></ul>
+</details>
+</section>
+
 </main>
 
-<footer class="mx-ft">
-  <svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ftring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text><textPath href="#ftring" textLength="500" lengthAdjust="spacing" data-ar="رُسمت في غزة ● تقاويم 2027 ● ">Painted in Gaza ● Calendars 2027 ● </textPath></text></svg>
-  <div class="ft">
-    <div class="ft-a"><img src="assets/logo.svg" alt="Mass &amp; Grass" width="60" height="40"><p data-ar="لوحات فرح الحلو المائية من غزة. كل قطعة تدعمها لتواصل الرسم.">Farah Al-Helou’s watercolours from Gaza. Every piece helps her keep painting.</p></div>
-    <nav aria-labelledby="ft-h1" class="ft-g ft-b"><h2 class="ft-h" id="ft-h1" data-ar="المتجر">Shop</h2><a href="shop.html" data-ar="كل المنتجات">All products</a><a href="paintings.html" aria-current="page" data-ar="اللوحات">Paintings</a><a href="postcards.html" data-ar="البطاقات البريدية">Postcards</a><a href="stickers.html" data-ar="الملصقات">Stickers</a><a href="calendar.html" data-ar="التقويم">Calendar</a><a href="designs.html" data-ar="تصاميم متنوعة">More designs</a></nav>
-    <nav aria-labelledby="ft-h2" class="ft-g ft-b"><h2 class="ft-h" id="ft-h2" data-ar="ماس آند غراس">Mass &amp; Grass</h2><a href="story.html" data-ar="حكاية فرح">Farah’s story</a><a href="commission.html" data-ar="اطلبوا تصميمًا">Request a design</a><a href="track.html" data-ar="تتبّعوا طلبكم">Track your order</a><a href="help.html" data-ar="المساعدة والأسئلة">Help and questions</a><a href="terms.html" data-ar="الشروط والخصوصية">Terms and privacy</a></nav>
-    <div class="ft-g ft-d"><h2 class="ft-h" data-ar="التواصل والدعم">Contact</h2><ul id="ftc"><li><a href="mailto:info@massandgrass.com" dir="ltr">info@massandgrass.com</a></li><li><a href="story.html#support" data-ar="ادعموا فرح">Support Farah</a></li></ul></div>
-    <div class="ft-c">
-      <h2 class="ft-h" data-ar="النشرة الشهرية">Newsletter</h2>
-      <p class="ft-l" data-ar="تصلكم أعمال فرح الجديدة على بريدكم أول بأول.">New pieces from Farah, in your inbox as they arrive.</p>
-      <form id="nl" novalidate>
-        <input type="email" id="nl-mail" autocomplete="email" required aria-label="Email" data-label-ar="البريد الإلكتروني" placeholder="you@example.com">
-        <button class="ink" type="submit" data-ar="اشتركوا">Join</button>
-      </form>
-      <p class="ok" id="nl-ok" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-  <div class="ft-z"><small data-ar="© 2026 ماس آند غراس، غزة، فلسطين">© 2026 Mass &amp; Grass, Gaza, Palestine</small><span class="payi" role="img" aria-label="PayPal, Visa, Mastercard" data-label-ar="PayPal، فيزا، ماستركارد"><img src="assets/pay/paypal.svg" alt="" width="38" height="24"><img src="assets/pay/visa.svg" alt="" width="38" height="24"><img src="assets/pay/mastercard.svg" alt="" width="38" height="24"></span><div class="soc" id="soc"></div></div>
+<footer class="ft">
+<div class="ft-in">
+<div class="ft-brand">
+<span aria-hidden="true" class="logo"></span>
+<p data-ar="ألوان مائية تُرسم في غزة، وحكايات تحملها إلى العالم.">Watercolours painted in Gaza, and the stories they carry to the world.</p>
+</div>
+<div class="ft-links">
+<div class="ft-col">
+<h4 data-ar="تصفّحوا">Browse</h4>
+<a data-ar="المجموعات" href="index.html#cols">Collections</a>
+<a data-ar="التقاويم" href="calendar.html">Calendars</a>
+<a data-ar="اللوحات" href="paintings.html">Paintings</a>
+<a data-ar="الملصقات" href="stickers.html">Stickers</a>
+<a data-ar="البطاقات البريدية" href="postcards.html">Postcards</a>
+<a data-ar="أماكن من غزة" href="gaza.html">Places in Gaza</a>
+<a data-ar="الكتاب" href="book.html">The book</a>
+<a data-ar="الحكاية" href="story.html">The story</a>
+</div>
+<div class="ft-col">
+<h4 data-ar="ادعموا المرسم">Support the studio</h4>
+<p data-ar="دعمكم، أو قطعة تقتنونها، يبقي المرسم في غزة يرسم.">Your support, or a piece you take home, keeps the studio in Gaza painting.</p>
+<div class="ft-sup">
+<a class="sup up-coral" data-link="donate" href="#"><span class="smk"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></span><span class="sc"><strong data-ar="تبرّعوا مباشرة">Donate directly</strong><span data-ar="قريبًا">Coming soon</span></span><span aria-hidden="true" class="sa"></span></a>
+<a class="sup up-yellow" data-link="kofi" href="#"><span class="smk"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path></svg></span><span class="sc"><strong data-ar="اشتروا لنا قهوة">Buy us a coffee</strong><span>Ko-fi</span></span><span aria-hidden="true" class="sa"></span></a>
+</div>
+</div>
+<div class="ft-col">
+<h4 data-ar="تابعونا وراسلونا">Follow and write to us</h4>
+<p data-ar="تابعوا الجديد، أو راسلونا مباشرة.">See what is new, or write to us directly.</p>
+<div class="ft-soc">
+<a data-link="instagram" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="4" width="16" x="4" y="4"></rect><circle cx="12" cy="12" r="3.6"></circle><circle cx="17" cy="7" r=".6"></circle></svg><span>Instagram</span></a>
+<a data-link="facebook" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M14 8h2V5h-2.5A3.5 3.5 0 0 0 10 8.5V11H8v3h2v6h3v-6h2.5l.5-3h-3V9a1 1 0 0 1 1-1z"></path></svg><span>Facebook</span></a>
+<a data-link="whatsapp" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"></path><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"></path></svg><span data-ar="واتساب">WhatsApp</span></a>
+<a data-link="email" href="#"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="12" width="16" x="4" y="6"></rect><path d="M4 7l8 6 8-6"></path></svg><span data-ar="البريد">E-mail</span></a>
+</div>
+</div>
+</div>
+</div>
+<div class="ft-bot"><span>© Mass &amp; Grass 2026</span><span data-ar="رُسمت في غزة، لتبقى الحكاية حيّة">Painted in Gaza, so the story stays alive</span></div>
 </footer>
-<a class="mx-up" id="mxup" href="#main" aria-label="Back to top" data-label-ar="إلى الأعلى"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
-
-<script src="assets/js/routes.js?v=d8bdfed9" defer></script>
-<script src="assets/js/catalog.js?v=d8bdfed9" defer></script>
-<script src="assets/js/art.js?v=d8bdfed9" defer></script>
-<script src="assets/js/core.js?v=d8bdfed9" defer></script>
-<script src="assets/js/buybox.js?v=d8bdfed9" defer></script>
-<script src="assets/js/mock.js?v=d8bdfed9" defer></script>
-<script src="assets/js/ev.js?v=d8bdfed9" defer></script>
-<script src="assets/js/mx.js?v=d8bdfed9" defer></script>
-<script src="assets/js/paintings.js?v=d8bdfed9" defer></script>
+<div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="Close" data-label-ar="إغلاق"></button><figure><img alt=""><figcaption></figcaption></figure></div>
+<script src="assets/js/routes.js?v=9ab992ef" defer></script>
+<script src="assets/js/catalog.js?v=9ab992ef" defer></script>
+<script src="assets/js/art.js?v=9ab992ef" defer></script>
+<script src="assets/js/core.js?v=9ab992ef" defer></script>
+<script src="assets/js/ev.js?v=9ab992ef" defer></script>
+<script src="assets/js/ref.js?v=9ab992ef" defer></script>
 </body>
 </html>

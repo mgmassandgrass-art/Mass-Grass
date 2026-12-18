@@ -17,5 +17,6 @@
   "account.html": "/account",
   "profile.html": "/profile",
   "checkout.html": "/checkout",
-  "buy.html": "/calendars/order"
+  "buy.html": "/calendars/order",
+  "piece.html": "/shop/piece"
 }

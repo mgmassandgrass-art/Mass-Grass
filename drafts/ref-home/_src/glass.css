@@ -1,0 +1,117 @@
+/* Glass, white and beige (owner, 18 Dec 2026): the reference's frosted surfaces (translucent fills, hair-line
+   borders, blur behind, round pills and 16-18px cards) moved from its dark green-gold to a warm white page with
+   beige. Loaded last, after ref.css / pages.css (and ref-shop.css on the site). */
+:root{
+  --page:#FBF8F2;--beige:#EFE6D6;--beige-2:#E3D5BC;--beige-ink:#7A6446;
+  --line:rgba(122,100,70,.16);--line-2:rgba(122,100,70,.3);--frame:1px;
+  --glass:rgba(255,255,255,.55);--glass-hi:rgba(255,255,255,.78);--glass-bg:rgba(246,240,228,.62);
+  --glass-line:rgba(255,255,255,.7);--blur:blur(18px) saturate(150%);
+  --r:18px;--r-sm:12px;
+  --g-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 30px -12px rgba(92,70,40,.22);
+}
+body{background:
+  radial-gradient(55% 45% at 88% 4%,rgba(234,220,194,.75),transparent 70%),
+  radial-gradient(45% 40% at 4% 46%,rgba(240,229,209,.7),transparent 70%),
+  radial-gradient(50% 40% at 70% 96%,rgba(236,224,202,.6),transparent 70%),var(--page);background-attachment:fixed}
+::selection{background:var(--beige-2)}
+
+/* the glass recipe */
+.hd,.hd-bar,.grp,.cc,.ph-card,.steps li,.cd,.chip,.pill,.seg,.arr,.lang,.soc,.btn.ghost,.lb-x,.wl-f,.xc-top,.pc-top,
+.toast,.mgtoast,.bagd,.ft-s-in,.mk figcaption,.cx-z,.chips a,.cf-nav,.sup,.ft-soc a{
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line)}
+
+/* header: frosted bar over the page, beige hair-line under it */
+.hd{background:rgba(251,248,242,.66);border:0;border-bottom:1px solid var(--line);box-shadow:0 8px 30px -22px rgba(92,70,40,.35)}
+.hd-bar{background:rgba(246,240,228,.5);border:0;border-top:1px solid var(--line)}
+.xc-top,.pc-top{background:rgba(251,248,242,.66);border:0;border-bottom:1px solid var(--line)}
+.grp{border-radius:999px;border-color:var(--line)}
+.lang,.soc,.arr,.pill,.chip,.chips a{border-radius:999px;border-color:var(--line-2)}
+.lang:hover,.soc:hover,.arr:hover,.pill:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips{background:rgba(251,248,242,.7)}
+.chips a.on,.chips a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* announcement strip: beige instead of ink */
+.ann{background:var(--beige);color:rgba(29,30,33,.72);border-bottom:1px solid var(--line)}
+.ann-chip{border-color:var(--line-2);color:var(--ink);border-radius:999px;background:var(--glass)}
+.ann-cd{color:var(--coral-ink)!important}
+.ann-sep{background:var(--line-2)}
+.ann-go,.ann b{color:var(--ink)}
+
+/* buttons: round pills (reference 50px pills), ink stays ink */
+.btn{border-radius:999px}
+.btn.ink{box-shadow:0 10px 24px -12px rgba(29,30,33,.55)}
+.btn.ghost{border:1px solid var(--line-2);color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{border-radius:999px;border-color:var(--line)}
+.seg button{border-radius:999px}
+
+/* cards: glass panes with rounded corners instead of 3px ink frames */
+.cc,.ph-card,.steps li,.cd{border-radius:var(--r);border-color:var(--glass-line);box-shadow:var(--g-shadow)}
+.cc{overflow:visible}
+.cc:hover{background:var(--glass-hi)}
+.cc-no{border-radius:999px;background:var(--ink)}
+.ph-card{overflow:hidden}
+.cd{border-radius:var(--r-sm);overflow:hidden}
+.wl-f{border-radius:4px;box-shadow:var(--g-shadow)}
+.mk figcaption,.cx-z{background:var(--glass-hi);color:var(--ink);border-radius:999px;margin:10px;border-color:var(--glass-line)}
+.mk,.mk img{border-radius:var(--r)}
+.lb img{border:1px solid var(--glass-line);border-radius:6px;box-shadow:0 30px 60px -30px rgba(92,70,40,.45)}
+.xc-hero,.sty-open{background:transparent}
+
+/* lightbox and overlays: frosted beige behind */
+.lb{background:rgba(246,240,228,.7);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
+.lb-x{border-radius:999px;border-color:var(--line-2)}
+.lb-x::before,.lb-x::after{background:var(--ink)}
+.toast,.mgtoast{background:rgba(29,30,33,.78);color:#fff;border-color:rgba(255,255,255,.18);border-radius:999px}
+
+/* the bag sheet (site only) */
+.bagd{background:rgba(251,248,242,.82);border:0;border-inline-start:1px solid var(--glass-line);box-shadow:-30px 0 60px -30px rgba(92,70,40,.35)}
+.bagd::backdrop{background:rgba(120,100,70,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.bagd .x{border-radius:999px}
+.bagd-ft .ink,.bagd-em .go{border-radius:999px}
+
+/* footer: deep beige glass, ink type */
+.ft{background:linear-gradient(180deg,rgba(239,230,214,.7),rgba(227,213,188,.85));color:rgba(29,30,33,.72);border-top:1px solid var(--line)}
+.ft .logo{color:var(--ink)}
+.ft-col h4{color:var(--beige-ink)}
+.ft-col>a{color:rgba(29,30,33,.78)}
+.ft-col>a:hover{color:var(--ink)}
+.sup,.ft-soc a{color:var(--ink);border-radius:var(--r-sm);border-color:var(--glass-line);box-shadow:var(--g-shadow)}
+.sup:hover,.ft-soc a:hover{background:var(--glass-hi);border-color:var(--glass-line)}
+.sup.up-coral,.sup.up-yellow{background:var(--glass)}
+.smk{border-radius:999px}
+.up-coral .smk{color:var(--coral-ink)}.up-yellow .smk{color:var(--beige-ink)}
+.sc span{color:rgba(29,30,33,.55)}
+.sa::before,[dir=rtl] .sa::before{border-color:var(--ink)}
+.ft-bot{border-top-color:var(--line-2);color:rgba(29,30,33,.55)}
+.ft-s-in{border-radius:var(--r);color:rgba(29,30,33,.65);box-shadow:var(--g-shadow)}
+.ft-s nav a{color:rgba(29,30,33,.82)}
+.ft-s nav a:hover{color:var(--ink)}
+.ft-s small{color:rgba(29,30,33,.5)}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .hd,.xc-top,.pc-top{background:rgba(251,248,242,.97)}
+  .cc,.ph-card,.steps li,.cd,.sup,.ft-soc a,.ft-s-in{background:rgba(255,255,255,.85)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .hd,.xc-top,.pc-top,.bagd{background:var(--page)}
+}
+
+/* colour blocks become beige glass panes (white and beige only); coral stays as the small accent */
+:root{--yellow:#E6D3AE;--aqua:#ECE3D2;--sage:#E8DFCD;--lilac:#F0E8DA}
+.ring,.dk-card,.gz-card,.sk-card,.mk,.cx-cover,.pc-fig,.wish .w.on{
+  border:1px solid var(--glass-line);border-radius:var(--r);box-shadow:var(--g-shadow);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.12) 55%,rgba(227,213,188,.35))}
+.ring{border-radius:50%}
+.pc-fig{background-color:rgba(255,255,255,.5)}
+.cf-i.on img{outline:1px solid var(--line-2);outline-offset:6px;border-radius:2px}
+.mq-i img{border:1px solid var(--glass-line);border-radius:var(--r-sm)}
+.sty-b blockquote{border-inline-start:2px solid var(--beige-2);background:var(--glass);border-radius:0 var(--r-sm) var(--r-sm) 0;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+[dir=rtl] .sty-b blockquote{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.upill,.pm{border-radius:999px;border-color:var(--line-2);background:var(--glass)}
+.upill.up-coral{background:rgba(236,102,80,.1)}
+.upill.up-yellow{background:rgba(230,211,174,.45)}
+.pm{background:var(--glass-hi)}
+.sw i{border-radius:999px;border-color:var(--line-2)}
+.cc-no{color:#fff}
+.dot{border-radius:999px}

@@ -7,7 +7,7 @@ Writes the pages next to this folder (index.html, calendars.html, ...). Content 
 catalog (web/assets/js/catalog.js), the story (content/story.json) and the Gaza stories. Nothing here talks to
 a server: the bag, support and payment are stand-ins.
 """
-import html, json, os, subprocess, re
+import html, json, os, subprocess, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
@@ -18,6 +18,8 @@ PRICES = CAT['prices']
 PROD = CAT['products']
 KIND = {k: [p for p in PROD if p['kind'] == k] for k in ('painting', 'postcard', 'sticker')}
 ASSETS = os.path.join(ROOT, 'web', 'assets')
+WEB = '--web' in sys.argv   # write the real site's page sources (web/_src/pages) instead of the standalone preview
+WEB_PAGES = []
 
 
 def e(s):
@@ -44,7 +46,7 @@ def pad(n):
 
 
 def piece_url(kind, pid):
-    return f'piece-{kind}-{pid}.html'
+    return f'piece.html?k={kind}&amp;id={pid}' if WEB else f'piece-{kind}-{pid}.html'
 
 
 # ------------------------------------------------------------------ shared parts
@@ -59,6 +61,13 @@ NAV = [
     ('book', 'book.html', 'الكتاب', 'The book', False),
     ('commission', '#', 'اطلبوا تصميمًا', 'Request a design', False),
 ]
+
+if WEB:
+    NAV = [('calendars', 'calendar.html', 'التقويم 2027', 'Calendar 2027', True)] + [x for x in NAV[1:4]] + [
+        ('palestine', 'palestine.html', 'تقويم فلسطين', 'Palestine calendar', False),
+        ('gaza', 'gaza.html', 'أماكن من غزة', 'Places in Gaza', False),
+        ('book', 'book.html', 'الكتاب', 'The book', False),
+        ('commission', 'commission.html', 'اطلبوا تصميمًا', 'Request a design', False)]
 
 SVG = {
     'heart': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
@@ -249,6 +258,9 @@ def index_row(items):
 
 
 def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, scripts=''):
+    if WEB:
+        WEB_PAGES.append((name, body))
+        return name
     if layout == 'full':
         top = (ann() + '\n' if cur != 'home' else '') + header_full(cur)
         foot = footer_full()
@@ -268,6 +280,7 @@ def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, sc
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="ref.css">
 <link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="glass.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-title-en="{e(title_en)}">
@@ -288,11 +301,19 @@ def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, sc
 
 
 def btn_add(kind, pid, ar='أضيفوها إلى السلة', en='Add to bag', cls='btn ink'):
+    if WEB:   # the real bag in core.js: data-add=<kind> with data-id (data-cal for a calendar)
+        idattr = f'data-cal="{pid}"' if kind == 'calendar' else f'data-id="{pid}"'
+        return f'<button type="button" class="{cls}" data-add="{kind}" {idattr} data-en="{e(en)}">{ar}</button>'
     return f'<button type="button" class="{cls}" data-add="{kind}:{pid}" data-en="{e(en)}">{ar}</button>'
 
 
+def print_link(cal, ar='اطلبوه مطبوعًا', en='Order it printed', cls='btn ghost'):
+    """The printed copy goes through the real order page (country, shipping); the preview has none."""
+    return f'<a class="{cls}" href="buy.html?cal={cal}&amp;fmt=print" data-en="{e(en)}">{ar}</a>' if WEB else ''
+
+
 def price(kind):
-    return f'€{PRICES[kind]}'
+    return f'{{{{P:{kind}}}}}' if WEB else f'€{PRICES[kind]}'
 
 
 # ------------------------------------------------------------------ home
@@ -365,7 +386,7 @@ def build_calendars():
       </div>
       <div class="ctas">
         <a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a>
-        <a href="#bottles" class="btn ghost" data-en="See the pages">شوفوا الصفحات</a>
+        <a href="#bottles" class="btn ghost" data-en="See the pages">تصفّحوا الصفحات</a>
       </div>
       <div class="stats xc-stats">
         <div><div class="num">3</div><div class="lab" data-en="calendars">تقاويم</div></div>
@@ -392,7 +413,7 @@ def build_calendars():
       <h2 class="disp xc-h2" id="h01" data-en="Twelve months, and a bottle for every month">اثنا عشر شهرًا، وقارورة لكل شهر</h2>
       <p class="xc-lead" data-en="Farah painted something we keep for every month of 2027: a star, a heart, the sea. The weeks start on Saturday, and the cover holds the whole year.">رسمت فرح لكل شهر من 2027 شيئًا نحفظه: نجمة، قلبًا، بحرًا. يبدأ الأسبوع يوم السبت، ويحمل الغلاف السنة كلها.</p>
       <div class="chips-row">{chip('13 صفحة: الغلاف و12 شهرًا', '13 pages: the cover and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}{chip('كرتون مطفأ 300 غرام', '300 gsm matte card')}{chip('PDF أو مطبوع', 'PDF or printed')}</div>
-      <div class="ctas">{btn_add('calendar', 'calendar-2027', 'اطلبوا تقويم القوارير', 'Order the bottles calendar')}<span class="xc-price">{price('calendar')} PDF · €{PRICES['calendarPrint']} {t('مطبوعًا', 'printed')}</span></div>
+      <div class="ctas">{btn_add('calendar', 'calendar-2027', 'اطلبوا تقويم القوارير', 'Order the bottles calendar')}{print_link('calendar-2027')}<span class="xc-price">{price('calendar')} PDF · {price('calendarPrint')} {t('مطبوعًا', 'printed')}</span></div>
     </div>
     <div class="xc-fig">
       <div class="dk" id="desk" data-i="2">
@@ -443,7 +464,7 @@ def build_calendars():
     </div>
   </div>
   <div class="chips-row c">{chip('12 مكانًا، مكان لكل شهر', '12 places, one for each month')}{chip('مقاس 8 × 14 سم', '8 × 14 cm')}{chip('رمز QR لحكاية كل مكان', 'A QR code to each place\'s story')}</div>
-  <div class="ctas c">{btn_add('calendar', 'gaza-2027', 'اطلبوا أماكن من غزة', 'Order Places in Gaza')}<a href="gaza.html" class="btn ghost" data-en="Everything Farah painted of Gaza">كل ما رسمته فرح عن غزة</a></div>
+  <div class="ctas c">{btn_add('calendar', 'gaza-2027', 'اطلبوا أماكن من غزة', 'Order Places in Gaza')}{print_link('gaza-2027') if WEB else '<a href="gaza.html" class="btn ghost" data-en="Everything Farah painted of Gaza">كل ما رسمته فرح عن غزة</a>'}</div>
 </section>
 
 <!-- 04 Palestine, in the owner's own photographs -->
@@ -455,7 +476,7 @@ def build_calendars():
       <p class="xc-lead" data-en="The taboon, the sabat's passage and the old crafts: a month for each, set for 2027 with its holidays. Choose a photograph to see it on its stand.">الطابون وممرّ الساباط والحِرف القديمة: شهر لكلٍّ منها، بتواريخ 2027 وأعيادها. اختاروا صورة لترَوه على حامله.</p>
       <div class="sws" id="psw">{pal_chips}</div>
       <div class="chips-row">{chip('14 صفحة: الغلاف والمقدمة و12 شهرًا', '14 pages: cover, intro and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}</div>
-      <div class="ctas">{btn_add('calendar', 'palestine-2027', 'اطلبوا تقويم فلسطين', 'Order the Palestine calendar')}</div>
+      <div class="ctas">{btn_add('calendar', 'palestine-2027', 'اطلبوا تقويم فلسطين', 'Order the Palestine calendar')}{print_link('palestine-2027')}</div>
     </div>
     <div class="xc-fig"><div class="ph-card"><img id="psimg" src="assets/pm-2.webp" alt="" width="1800" height="1200"></div></div>
   </div>
@@ -477,7 +498,7 @@ def build_calendars():
     </a>
   </div>
   <div class="chips-row c">{chip('24 ملصقًا', '24 stickers')}{chip('15 بطاقة بريدية', '15 postcards')}{chip('PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line')}</div>
-  <div class="ctas c"><a href="stickers.html" class="btn ink" data-en="See the stickers">شوفوا الملصقات</a><a href="postcards.html" class="btn ghost" data-en="See the postcards">شوفوا البطاقات</a></div>
+  <div class="ctas c"><a href="stickers.html" class="btn ink" data-en="See the stickers">تصفّحوا الملصقات</a><a href="postcards.html" class="btn ghost" data-en="See the postcards">تصفّحوا البطاقات</a></div>
 </section>
 
 <!-- 06 how to order -->
@@ -508,7 +529,7 @@ def build_calendars():
     {btn_add('calendar', 'calendar-2027', 'القوارير', 'Bottles', 'btn ink')}
     {btn_add('calendar', 'palestine-2027', 'فلسطين', 'Palestine', 'btn ink')}
     {btn_add('calendar', 'gaza-2027', 'أماكن من غزة', 'Places in Gaza', 'btn ink')}
-  </div>
+  </div>{('<div class="fin-pick">' + print_link('calendar-2027', 'القوارير مطبوعًا', 'Bottles, printed') + print_link('palestine-2027', 'فلسطين مطبوعًا', 'Palestine, printed') + print_link('gaza-2027', 'أماكن من غزة مطبوعًا', 'Places in Gaza, printed') + '</div>') if WEB else ''}
   <a href="index.html#cols" class="btn ghost" data-en="The rest of our work">باقي أعمالنا</a>
 </section>
 '''
@@ -653,7 +674,7 @@ def build_stickers():
       <span class="eye" data-en="The sticker collection">مجموعة الملصقات</span>
       <h1 class="disp sk-h" id="skh"><span data-en="Stickers">ملصقات</span><br><span class="acc2" data-en="from home,">من البلاد،</span><br><span data-en="stuck">تُلصق</span> <span class="acc" data-en="everywhere">في كل مكان</span></h1>
       <p class="lead2" data-en="{len(ss)} stickers that Farah painted: lemons, olives, the clay jug and the sea of Gaza. Choose one, and the file reaches you at once, ready to print and cut.">{len(ss)} ملصقًا رسمتها فرح: ليمون وزيتون وإبريق الفخار وبحر غزة. اختاروا ملصقًا، فيصلكم ملفه فورًا جاهزًا للطباعة والقص.</p>
-      <div class="ctas"><a href="#all" class="btn ink" data-en="See every sticker">شوفوا كل الملصقات</a><a href="#sets" class="btn ghost" data-en="The collections">المجموعات</a></div>
+      <div class="ctas"><a href="#all" class="btn ink" data-en="See every sticker">تصفّحوا كل الملصقات</a><a href="#sets" class="btn ghost" data-en="The collections">المجموعات</a></div>
     </div>
     <div class="fls" aria-hidden="true">{fl}</div>
   </div>
@@ -851,7 +872,7 @@ def build_story():
 </section>
 
 <!-- the call -->
-<section class="sty-call reveal" aria-labelledby="scl">
+<section class="sty-call reveal" id="support" aria-labelledby="scl">
   <h2 class="disp" id="scl" data-en="Art does not bring back what was lost, but it helps us go on">الفنّ لا يعيد ما فُقد، لكنه يساعدنا على الاستمرار</h2>
   <p data-en="{e(sup['text']['en'])}">{sup['text']['ar']}</p>
   <div class="chips-row c">{ways}</div>
@@ -965,7 +986,7 @@ def build_pieces():
   <section class="pc-more" aria-labelledby="pmh">
     <h2 class="pc-h2" id="pmh" data-en="From the same collection">من المجموعة نفسها</h2>
     <div class="pm-grid">{more}</div>
-    <a href="{K[2]}" class="pc-all" data-en="See all {e(K[1].lower())}">شوفوا كل {K[0]}</a>
+    <a href="{K[2]}" class="pc-all" data-en="See all {e(K[1].lower())}">تصفّحوا كل {K[0]}</a>
   </section>
 </div>
 '''

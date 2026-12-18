@@ -62,13 +62,15 @@ for (const f of readdirSync(join(web, '_src/pages')).filter((x) => x.endsWith('.
   // does not already name them (the buy box is in layout.html)
   const has = (p) => existsSync(join(web, p)) && !layout.includes(p);
   const shCss = [].filter((c) => has(`assets/css/${c}.css`)), shJs = ['ev'].filter((c) => has(`assets/js/${c}.js`));
-  const css = ((meta.css || [])).concat(shCss, ['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
+  // pages on the reference layout (meta.layout = 'ref', from drafts/ref-home/_src/to_web.py) bring their own styles: no mx.css
+  const lay = meta.layout ? readFileSync(join(web, `_src/layout-${meta.layout}.html`), 'utf8') : layout;
+  const css = ((meta.css || [])).concat(shCss, meta.layout ? [] : ['mx']).map((c) => `\n<link rel="stylesheet" href="assets/css/${c}.css?v=${v}">`).join('');
   const js = shJs.concat(meta.js || []).map((c) => `\n<script src="assets/js/${c}.js?v=${v}" defer></script>`).join('');
   // indexable pages carry their full, keyword-rich title in the meta; the others get the shop's name added
   const title = meta.seo ? meta.title : `${meta.title} · Mass & Grass`;
   if (!meta.noindex && !routes[f]) throw new Error(`${f}: an indexable page needs a path in web/routes.json`);
   const att = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  let out = layout.replaceAll('{{title}}', att(title)).replaceAll('{{desc}}', att(meta.desc))
+  let out = lay.replaceAll('{{title}}', att(title)).replaceAll('{{desc}}', att(meta.desc))
     .replaceAll('{{canon}}', routes[f] ? abs(routes[f]) : '').replaceAll('{{image}}', absImg(meta.image || 'assets/hero.webp')).replace('{{robots}}', meta.noindex ? '\n<meta name="robots" content="noindex">' : '')
     .replace('{{ld}}', meta.noindex ? '' : jsonld(f, meta))
     .replaceAll('{{v}}', v).replace('{{css}}', css).replace('{{js}}', js).replace('{{main}}', main);
@@ -90,7 +92,7 @@ const today = new Date().toISOString().slice(0, 10);
 // while the Worker runs the calendar-only opening (worker/wrangler.toml ONLY = "calendar"), the shop pages answer "opening soon":
 // they stay out of the sitemap until the shop opens
 let onlyCal = false; try { onlyCal = /^\s*ONLY\s*=\s*"calendar"/m.test(readFileSync(join(web, '../worker/wrangler.toml'), 'utf8')); } catch (e) {}
-const CLOSED = ['shop.html', 'paintings.html', 'postcards.html', 'stickers.html', 'designs.html', 'book.html', 'commission.html'];
+const CLOSED = ['shop.html', 'paintings.html', 'postcards.html', 'stickers.html', 'designs.html', 'book.html', 'commission.html', 'piece.html'];
 const urls = Object.entries(routes).filter(([f]) => metaOf[f] && !metaOf[f].noindex && !(onlyCal && (CLOSED.includes(f) || f === 'index.html'))).map(([, p]) => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`);
 writeFileSync(join(web, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 console.log(`built ${n} pages, assets v=${v}`);

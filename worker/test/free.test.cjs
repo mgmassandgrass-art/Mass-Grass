@@ -27,8 +27,8 @@ const api = async (m, p, body, raw, noCookie) => { const r = await fetch(B + p, 
   await p.fill('#em', 'visitor@example.com'); await p.click('#f [type=submit]'); await p.waitForSelector('.cd', { timeout: 8000 }).catch(() => {});
   ok('the files are on the page', (await p.locator('.cd .cd-files a').count()) === 1);
   ok('the bag is empty after', (await p.textContent('[data-bagn]')) === '0');
-  await p.goto(B + '/shop/paintings#hill', { waitUntil: 'load' }); await p.waitForSelector('dialog.peek[open] .bb-buy');
-  ok('the painting sheet offers it free', /free/i.test(await p.textContent('dialog.peek[open] .bb-buy')));
+  await p.goto(B + '/shop/paintings#hill', { waitUntil: 'load' }); await p.waitForSelector('#piece .pc-buy');
+  ok('the painting page offers it free', /free/i.test(await p.textContent('#piece .pc-buy')));
   ok('no page errors', !errs.length, errs.join('|')); await b.close();
   // limits and figures
   let lim = 0; for (let i = 0; i < 12; i++) { const x = await api('POST', '/api/orders', { email: 'bulk@example.com', items: [{ k: 'hill', kind: 'painting' }] }, null, true); if (x.s === 429) lim++; }

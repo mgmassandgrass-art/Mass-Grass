@@ -518,3 +518,11 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 [dir=rtl] .pc-code,[dir=rtl] .pc-en{text-align:right}
 .mk .mk-st{height:auto;object-fit:contain;transition:none}
 .sty-b h2{position:static}
+
+/* the published story (admin editor): its tag line and photos */
+.sty-tag{margin-top:6px;font-size:13px;font-weight:600;color:var(--quiet)}
+.sty-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
+.sty-ph img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+
+/* the postcard fan never widens the page on phones */
+.pfan{overflow-x:clip}

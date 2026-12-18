@@ -1,0 +1,55 @@
+/* The shop's own moving parts on the reference-layout pages: what core.js draws (the bag sheet, the toast, the
+   account icon, the current page in the menus) in the same white identity. Loaded after ref.css and ref-pages.css. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[data-pg=index] .ann{display:none}
+.hd-nav a[aria-current]{color:var(--ink)}
+.hd-nav a[aria-current]:not(:has(.dot)){box-shadow:inset 0 -2px var(--ink)}
+.chips a[aria-current]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hd-acct{position:relative;display:grid;place-items:center;width:31px;height:31px;color:var(--ink)}
+.hd-acct svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.hd-acct .ini{position:absolute;inset:0;display:none;place-items:center;background:var(--ink);color:#fff;font-size:13px;font-weight:800}
+.hd-acct.in .ini{display:grid}
+.hd-acct img.av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hd-acct:hover{background:var(--grey)}
+.bagb.has .bn{color:var(--yellow)}
+
+/* the bag sheet (core.js openBag) */
+.bagd{margin:0;margin-inline-start:auto;inset-block:0;height:100dvh;max-height:none;width:100%;max-width:440px;padding:0;border:0;background:#fff;color:var(--body-ink);font-family:var(--f)}
+.bagd::backdrop{background:rgba(29,30,33,.45)}
+.bagd[open]{animation:bagIn .35s var(--ease)}
+@keyframes bagIn{from{transform:translateX(40px);opacity:0}}
+[dir=rtl].bagd[open]{animation-name:bagInR}
+@keyframes bagInR{from{transform:translateX(-40px);opacity:0}}
+.bagd-in{height:100%;display:flex;flex-direction:column;overflow:auto;border-inline-start:var(--frame) solid var(--ink)}
+.bagd-in .fill{display:none}
+.bagd-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:var(--frame) solid var(--ink)}
+.bagd h2{font-size:24px;line-height:1.2;font-weight:800;color:var(--ink)}
+.bagd .x{width:44px;height:44px;background:var(--ink);color:#fff;font-size:18px}
+.bagd-ls{list-style:none;margin:0;padding:8px 24px;flex:1}
+.bagd-ls li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.bagd-ls .th{width:64px;height:64px;display:grid;place-items:center;background:var(--grey)}
+.bagd-ls .th img{max-width:54px;max-height:54px;object-fit:contain}
+.bagd-ls b{display:block;font-size:16px;line-height:1.3;color:var(--ink)}
+.bagd-ls small{display:block;font-size:12.8px;color:var(--soft);margin-top:4px}
+.bagd-ls .so{color:var(--coral-ink)}
+.bagd-ls .pr{text-align:end;font-weight:700;color:var(--ink)}
+.bagd-ls .rm{display:block;margin-top:8px;margin-inline-start:auto;padding:4px 0;font-size:12.8px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.bagd-ft{display:grid;gap:16px;padding:20px 24px 24px;border-top:var(--frame) solid var(--ink)}
+.bagd-ft .tt{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.bagd-ft .tt b{font-size:28px;font-weight:800;color:var(--ink)}
+.bagd-ft .ink,.bagd-em .go{display:flex;align-items:center;justify-content:center;height:50px;background:var(--ink);color:#fff;font-weight:700}
+.bagd-ft .ink:hover,.bagd-em .go:hover{background:#000}
+.bagd-ft .note{font-size:12.8px;color:var(--soft);text-align:center}
+.bagd-em{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px}
+.bagd-em p{font-size:19px;font-weight:600;color:var(--ink)}
+.bagd-em .go{padding:0 28px}
+
+/* the toast (core.js) */
+.mgtoast{position:fixed;left:50%;bottom:24px;z-index:120;translate:-50% 16px;margin:0;padding:14px 24px;background:var(--ink);color:#fff;font:600 14px/1.4 var(--f);opacity:0;pointer-events:none;transition:opacity .25s,translate .25s var(--ease)}
+.mgtoast.on{opacity:1;translate:-50% 0}
+
+/* the piece page (piece.html, drawn by ref.js from the catalog) */
+.pc-wait{padding:80px 0;color:var(--quiet)}
+.pc-buy-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.pc-buy-row .btn{margin:0}
+[data-add][aria-pressed=true],[data-add].in{background:var(--sage);color:var(--ink)}
