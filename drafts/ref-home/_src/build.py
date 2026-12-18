@@ -781,20 +781,15 @@ def build_stickers():
     wall = ''.join(sw)
 
     # ---- 02 in real life: a bento of photographs, a real sticker laid on each object
-    mocks = [('sh-sk.webp', 'ورقة ملصقات', 'A sticker sheet', None, 'big'),
-             ('sk-laptop.webp', 'على الحاسوب', 'On a laptop', ('s-jaffa', .13, .15, .75, .70, .2, -6), 'big'),
-             ('sk-notebook.webp', 'على الدفتر', 'On a notebook', ('s-olives', .275, .05, .395, .905, .24, 5), 'mid'),
-             ('sk-phone.webp', 'على الهاتف', 'On a phone', ('s-lemons', .35, .25, .31, .665, .2, -4), 'mid'),
-             ('sk-bottle.webp', 'على قارورة الماء', 'On a water bottle', ('s-pomegranate', .42, .42, .16, .3, .1, 4), 'mid')]
+    mocks = [('sl-sheet.webp', 'ورقة ملصقات', 'A sticker sheet'),
+             ('sl-laptop.webp', 'على الحاسوب', 'On a laptop'),
+             ('sl-notebook.webp', 'على الدفتر', 'On a notebook'),
+             ('sl-phone.webp', 'على الهاتف', 'On a phone'),
+             ('sl-bottle.webp', 'على قارورة الماء', 'On a water bottle')]
 
-    def tile(f, ar, en, st, size):
-        lay = ''
-        if st:
-            k, x, y, w, h, sz, rot = st
-            lay = (f'<img class="bt-st" src="assets/{k}.webp" alt="" loading="lazy" '
-                   f'style="left:{(x + w / 2) * 100:.1f}%;top:{(y + h / 2) * 100:.1f}%;width:{sz * 100:.0f}%;rotate:{rot}deg">')
-        return (f'<figure class="bt {size}" data-lb="assets/{f}" data-cap="{e(ar)}" data-en-cap="{e(en)}" tabindex="0">'
-                f'<span class="bt-pic"><img src="assets/{f}" alt="" loading="lazy">{lay}</span>'
+    def tile(f, ar, en):
+        return (f'<figure class="bt" data-lb="assets/{f}" data-cap="{e(ar)}" data-en-cap="{e(en)}" tabindex="0">'
+                f'<span class="bt-pic"><img src="assets/{f}" alt="{e(ar)}" data-en-alt="{e(en)}" loading="lazy" width="1122" height="1402"></span>'
                 f'<figcaption><span data-en="{e(en)}">{ar}</span></figcaption></figure>')
     bento = ''.join(tile(*m) for m in mocks)
 
@@ -886,7 +881,7 @@ def build_stickers():
     <h2 class="disp" id="mkh" data-en="Stick them wherever you like">الصقوها أينما شئتم</h2>
     <p data-en="On a notebook, a laptop, a water bottle or a phone: the stickers go wherever you go.">على الدفتر واللابتوب وقارورة الماء والهاتف: ترافقكم الملصقات أينما ذهبتم.</p>
   </div>
-  <div class="bento">{bento}</div>
+  <div class="bento tidy">{bento}</div>
 </section>
 
 <div class="dots-rule" aria-hidden="true"></div>
