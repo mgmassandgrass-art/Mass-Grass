@@ -705,7 +705,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
-- Calendar done (round 2, after the reference's `/exclusive/` page): month wheel in the hero, desk calendar as a deck of pages
+- Calendar done (round 2, after the reference's `/exclusive/` page; since 19 Dec it uses the shared site header and footer, named "التقاويم" in the menu, at the owner's request): month wheel in the hero, desk calendar as a deck of pages
   that turn over the top (`.xc-card`, `makeDeck` in ref.js) with a rail of 12, three calendars swaying on a wire, Places in
   Gaza as a deck beside a journey line, Palestine photos by swatch, the set (postcards and stickers), how to order, the countdown.
   Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on

@@ -52,7 +52,7 @@ def piece_url(kind, pid):
 # ------------------------------------------------------------------ shared parts
 
 NAV = [
-    ('calendars', 'calendars.html', 'التقويم 2027', 'Calendar 2027', True),
+    ('calendars', 'calendars.html', 'التقاويم', 'Calendars', True),
     ('paintings', 'paintings.html', 'اللوحات', 'Paintings', False),
     ('stickers', 'stickers.html', 'الملصقات', 'Stickers', False),
     ('postcards', 'postcards.html', 'البطاقات البريدية', 'Postcards', False),
@@ -63,7 +63,7 @@ NAV = [
 ]
 
 if WEB:
-    NAV = [('calendars', 'calendar.html', 'التقويم 2027', 'Calendar 2027', True)] + [x for x in NAV[1:4]] + [
+    NAV = [('calendars', 'calendar.html', 'التقاويم', 'Calendars', True)] + [x for x in NAV[1:4]] + [
         ('palestine', 'palestine.html', 'تقويم فلسطين', 'Palestine calendar', False),
         ('gaza', 'gaza.html', 'أماكن من غزة', 'Places in Gaza', False),
         ('book', 'book.html', 'الكتاب', 'The book', False),
@@ -570,7 +570,7 @@ def build_calendars():
     page('calendars.html', 'calendars', 'تقاويم 2027 · Mass & Grass', 'The 2027 calendars · Mass & Grass',
          'The three 2027 calendars painted by Farah in Gaza, on one page: the months on a turning wheel, '
          'the desk calendar as a deck of pages, the three calendars hanging, twelve places in Gaza, the Palestine calendar '
-         'in photographs, postcards and stickers, how to order, and a countdown to 2027.', body, layout='xc')
+         'in photographs, postcards and stickers, how to order, and a countdown to 2027.', body)
 
 # ------------------------------------------------------------------ paintings
 
