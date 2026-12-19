@@ -781,11 +781,14 @@ def build_stickers():
     wall = ''.join(sw)
 
     # ---- 02 in real life: a bento of photographs, a real sticker laid on each object
-    mocks = [('sl-sheet.webp', 'ورقة ملصقات', 'A sticker sheet'),
+    mocks = [('sl-desk.webp', 'على المكتب', 'On the desk'),
              ('sl-laptop.webp', 'على الحاسوب', 'On a laptop'),
              ('sl-notebook.webp', 'على الدفتر', 'On a notebook'),
              ('sl-phone.webp', 'على الهاتف', 'On a phone'),
-             ('sl-bottle.webp', 'على قارورة الماء', 'On a water bottle')]
+             ('sl-bottle.webp', 'على قارورة الماء', 'On a water bottle'),
+             ('sl-sheet.webp', 'ورقة ملصقات', 'A sticker sheet'),
+             ('sl-market.webp', 'في السوق', 'At the market'),
+             ('sl-peel.webp', 'نزع الملصق', 'Peeling one off')]
 
     def tile(f, ar, en):
         return (f'<figure class="bt" data-lb="assets/{f}" data-cap="{e(ar)}" data-en-cap="{e(en)}" tabindex="0">'

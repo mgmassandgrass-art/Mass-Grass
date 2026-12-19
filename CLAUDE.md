@@ -696,8 +696,8 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   18 Dec with stickers on) cleaned of their stickers by `tools/stickers/clean_object.py` and cropped by `crop_and_measure.py`
   into `tr-{laptop,phone,notebook,sheet}.webp` (replaced 18 Dec by the owner's clean blank photos, sources in `drafts/mockups/stickers-try/`). Peel a sticker off the sheet and carry it (it tilts with the hand, grows to the
   object's scale), let go on the object and it slaps down (`.tr-on` is masked by the object's own cut-out); off the object it
-  flies back. "Stick them wherever you like" (`.bento.tidy`) is the sheet large on one side with the four objects two by two beside it (glass label on each; tablet: sheet across the top, 2x2 under) — five 4:5 photographs the owner sent on
-  18 Dec (`sl-{sheet,laptop,notebook,phone,bottle}.webp`, stickers already in; sources in `drafts/mockups/stickers-life/`),
+  flies back. "Stick them wherever you like" (`.bento.tidy`) is the sheet large on one side with the four objects two by two beside it (glass label on each; tablet: sheet across the top, 2x2 under) — now eight photos on a 12-column grid: the desk photo large (6 cols x 2 rows) with four objects 2x2 beside it, then three larger in a row (sheet, market, peeling); 4:5 photographs the owner sent on
+  18 Dec (`sl-{desk,laptop,notebook,phone,bottle,sheet,market,peel}.webp`, stickers already in; sources in `drafts/mockups/stickers-life/`),
   caption under each, a snap scroller on phones. A tap or Enter sticks it on by itself; stuck ones: arrows move, Delete sends back. The bag button clicks the grid's
   own add buttons (four or more become a pack on the site).
 - Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
