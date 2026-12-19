@@ -974,3 +974,7 @@ html.tr-dragging,html.tr-dragging *{cursor:grabbing!important;user-select:none!i
   .tr.idle .tr-s:first-child .pl,.tr-p.slap .pl,.tr-obj.thud{animation:none}
   .tr-obj{transition:none}
 }
+
+/* ---------- menu: "request a design" stands a little apart from the collections ---------- */
+.hd-nav a[data-req]{margin-inline-start:10px;padding-inline-start:20px;border-inline-start:1px solid var(--line-2);color:var(--ink)}
+.chips a[data-req]{margin-inline-start:10px}

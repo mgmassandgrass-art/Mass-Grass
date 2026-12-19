@@ -56,17 +56,13 @@ NAV = [
     ('paintings', 'paintings.html', 'اللوحات', 'Paintings', False),
     ('stickers', 'stickers.html', 'الملصقات', 'Stickers', False),
     ('postcards', 'postcards.html', 'البطاقات البريدية', 'Postcards', False),
-    ('palestine', 'calendars.html#palestine', 'تقويم فلسطين', 'Palestine calendar', False),
-    ('gaza', 'gaza.html', 'أماكن من غزة', 'Places in Gaza', False),
-    ('book', 'book.html', 'الكتاب', 'The book', False),
+    ('designs', '#', 'تصاميم متنوعة', 'More designs', False),
     ('commission', '#', 'اطلبوا تصميمًا', 'Request a design', False),
 ]
 
 if WEB:
     NAV = [('calendars', 'calendar.html', 'التقاويم', 'Calendars', True)] + [x for x in NAV[1:4]] + [
-        ('palestine', 'palestine.html', 'تقويم فلسطين', 'Palestine calendar', False),
-        ('gaza', 'gaza.html', 'أماكن من غزة', 'Places in Gaza', False),
-        ('book', 'book.html', 'الكتاب', 'The book', False),
+        ('designs', 'designs.html', 'تصاميم متنوعة', 'More designs', False),
         ('commission', 'commission.html', 'اطلبوا تصميمًا', 'Request a design', False)]
 
 SVG = {
@@ -85,6 +81,8 @@ def nav_link(item, cur, chip=False):
     key, href, ar, en, dot = item
     on = ' on' if key == cur else ''
     soon = ' data-soon' if href == '#' else ''
+    if key == 'commission':
+        soon += ' data-req'
     aria = ' aria-current="page"' if key == cur else ''
     if dot:
         return f'<a href="{href}" class="{on.strip()}"{soon}{aria}><i class="dot" aria-hidden="true"></i>{t(ar, en)}</a>'
