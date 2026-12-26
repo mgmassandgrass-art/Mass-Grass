@@ -347,11 +347,11 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 .pl-die .pl-flap i{-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
 .pl-round .pl-flap i{border-radius:50%}
 /* what lifts it: the wall, the grid, the collections, the try-it sheet and stickers already stuck on */
-.cg-s:hover .pl,.ws:hover .pl,.ws:focus-visible .pl,.gc-pic:hover .pl,.gc-pic:focus-visible .pl,.tr-s:hover .pl,.tr-s:focus-visible .pl,.tr-p:hover .pl,.tr-p:focus-visible .pl{--p:1;
+.ws:hover .pl,.ws:focus-visible .pl,.gc-pic:hover .pl,.gc-pic:focus-visible .pl,.tr-s:hover .pl,.tr-s:focus-visible .pl,.tr-p:hover .pl,.tr-p:focus-visible .pl{--p:1;
   transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(-1.6deg) scale(1.035)}
-.cg-s:hover .pl.pl-l,.ws:hover .pl.pl-l,.ws:focus-visible .pl.pl-l,.gc-pic:hover .pl.pl-l,.gc-pic:focus-visible .pl.pl-l,.tr-s:hover .pl.pl-l,.tr-p:hover .pl.pl-l{
+.ws:hover .pl.pl-l,.ws:focus-visible .pl.pl-l,.gc-pic:hover .pl.pl-l,.gc-pic:focus-visible .pl.pl-l,.tr-s:hover .pl.pl-l,.tr-p:hover .pl.pl-l{
   transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(1.6deg) scale(1.035)}
-.cg-s:hover .pl-pic,.ws:hover .pl-pic,.ws:focus-visible .pl-pic,.gc-pic:hover .pl-pic,.gc-pic:focus-visible .pl-pic,.tr-s:hover .pl-pic,.tr-p:hover .pl-pic{
+.ws:hover .pl-pic,.ws:focus-visible .pl-pic,.gc-pic:hover .pl-pic,.gc-pic:focus-visible .pl-pic,.tr-s:hover .pl-pic,.tr-p:hover .pl-pic{
   filter:drop-shadow(0 2px 2px rgba(29,30,33,.14)) drop-shadow(0 30px 28px rgba(84,64,36,.34))}
 .ws-glow,.gc-glow{position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,75,.55),transparent);opacity:0;filter:blur(20px);transition:opacity .35s;pointer-events:none}
 .ws:hover .ws-glow,.ws:focus-visible .ws-glow{opacity:1}
@@ -979,32 +979,41 @@ html.tr-dragging,html.tr-dragging *{cursor:grabbing!important;user-select:none!i
 .hd-nav a[data-req]{margin-inline-start:10px;padding-inline-start:20px;border-inline-start:1px solid var(--line-2);color:var(--ink)}
 .chips a[data-req]{margin-inline-start:10px}
 
-/* ---------- home: the calendar among the stickers, and the truck's road ---------- */
+/* ---------- home: the three calendars side by side, and the truck's road ---------- */
 .cg{position:relative;overflow:clip}
-.cg-in{position:relative;max-width:1560px;margin:0 auto;padding:34px 40px 0;display:grid;grid-template-columns:minmax(230px,310px) minmax(0,1fr);gap:24px;align-items:center}
-.cg-h{font-size:42px;line-height:1.25;white-space:nowrap}
-.cg-p{margin-top:8px;font-size:15px;line-height:1.9;color:var(--soft)}
-.cg .ctas{margin-top:18px;gap:8px}
-.cg-cd{margin-top:16px;font-size:12.5px;color:var(--quiet)}
+.cg-top{max-width:1260px;margin:0 auto;padding:26px 40px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;position:relative;z-index:4}
+.cg-h{font-size:38px;line-height:1.3}
+.cg-p{font-size:18px;line-height:1.7;color:var(--soft)}
+.cg-act{display:flex;align-items:center;gap:22px}
+.cg-act .ctas{margin:0;gap:8px}
+.cg-cd{font-size:12.5px;color:var(--quiet)}
 .cg-cd b{color:var(--coral-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cg-stage{--mx:0;--my:0;position:relative;justify-self:center;width:min(100%,calc((100svh - 185px)*1.36));min-width:min(100%,720px);aspect-ratio:1.36}
-.cg-cal{position:absolute;left:50%;top:-9%;width:86%;translate:-52% 0;aspect-ratio:1100/1187;z-index:2;pointer-events:none;
-  transform:translate(calc(var(--mx)*-10px),calc(var(--my)*-8px));transition:transform .5s var(--ease)}
-.cg-cal img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s ease .25s}
-.cg-cal img.on{opacity:1;transition:opacity .6s ease}
-.cg-s{position:absolute;z-index:3;opacity:0;transform:translate(calc(var(--mx)*var(--dp,30)*1px),calc(var(--my)*var(--dp,30)*1px));transition:transform .5s var(--ease)}
-.cg-s[data-depth="0.4"],.cg-s[data-depth="0.5"]{--dp:14;z-index:1}
-.cg-s[data-depth="0.9"],.cg-s[data-depth="1"]{--dp:46}
-.cg.in .cg-s{animation:cgSlap .7s var(--ease) var(--d) both}
-.cg.in .cg-cal{animation:cgRise 1s var(--ease) both}
-.cg-w{display:block;rotate:var(--r);animation:cgSway var(--wt) ease-in-out 1.4s infinite alternate}
-.cg-s .pl{--amt:.22}
-.cg-s:hover,.cg-s:focus-visible{z-index:6}
-.cg-s:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:12px}
-@keyframes cgSlap{from{opacity:0;scale:1.5;translate:0 -40px}60%{opacity:1;scale:.96}to{opacity:1;scale:1;translate:0 0}}
-@keyframes cgRise{from{opacity:0;translate:-52% 34px}to{opacity:1;translate:-52% 0}}
-@keyframes cgSway{from{transform:translateY(-5px) rotate(-1.6deg)}to{transform:translateY(5px) rotate(1.6deg)}}
-.cg-road{position:relative;z-index:5;height:150px;margin-top:-74px;pointer-events:none;direction:ltr}
+.cg-trio{--mx:0;--s:clamp(330px,min(calc(100svh - 352px),40vw),660px);position:relative;height:calc(var(--s)*1.03 + 46px);direction:ltr}
+.cg-k{--w:calc(var(--s)*1.262);--x:0;--z:1;--dp:10;position:absolute;left:50%;bottom:0;width:var(--w);aspect-ratio:1100/1187;margin-bottom:calc(var(--w)*-.142);
+  pointer-events:none;transform-origin:52.4% 86.8%;z-index:var(--o,2);
+  transform:translateX(calc(-52.4% + var(--s)*var(--x) + var(--mx)*var(--dp)*1px)) scale(var(--z));transition:transform .7s var(--ease)}
+.cg-k.s0{--o:3;--dp:-14}
+.cg-k.s1{--x:.83;--z:.9;--o:2;--dp:16}
+.cg-k.s2{--x:-.84;--z:.84;--o:2;--dp:16}
+.cg-im{position:absolute;inset:0;transition:transform .55s var(--ease);transform-origin:52.4% 86.8%}
+.cg-im::after{content:"";position:absolute;left:20%;right:15%;top:13%;bottom:13%;pointer-events:auto}
+.cg-im img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease .2s}
+.cg-im img.on{opacity:1;transition:opacity .5s ease}
+.cg-n{position:absolute;left:0;right:0;top:4.4%;text-align:center;font-size:calc(20px/var(--z));line-height:1.6;color:var(--soft);white-space:nowrap;translate:-3% 0;transition:color .3s,translate .55s var(--ease)}
+.cg-k[data-k=cdp] .cg-n{top:6.6%}
+@media (hover:hover){
+  .cg-trio:has(.cg-k:hover) .cg-k:not(:hover) .cg-im{transform:scale(.965)}
+  .cg-k:hover{z-index:4}
+  .cg-k:hover .cg-im{transform:scale(1.05) rotate(-.6deg)}
+  .cg-k:hover .cg-n{color:var(--coral-ink);translate:-3% -28px}
+}
+.cg-k:focus-visible{outline:none}
+.cg-k:focus-visible .cg-n{outline:2px solid var(--ink);outline-offset:4px;border-radius:8px}
+.cg .cg-k{opacity:0}
+.cg.in .cg-k{animation:cgRise .95s var(--ease) both}
+.cg.in .cg-k.s1{animation-delay:.16s}.cg.in .cg-k.s2{animation-delay:.3s}
+@keyframes cgRise{from{opacity:0;translate:0 46px}to{opacity:1;translate:0 0}}
+.cg-road{position:relative;z-index:5;height:150px;margin-top:-40px;pointer-events:none;direction:ltr}
 .cg-road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cg-road path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .cg-road .rd{stroke:var(--beige-2);stroke-width:26}
@@ -1016,18 +1025,19 @@ html.tr-dragging,html.tr-dragging *{cursor:grabbing!important;user-select:none!i
 .veh.hop{animation:cgHop .55s var(--ease),cgBump .2s ease-in-out .55s infinite alternate}
 @keyframes cgBump{to{translate:0 -1.2px}}
 @keyframes cgHop{35%{transform:translateY(-16px) rotate(2deg)}70%{transform:translateY(0) rotate(-1deg)}}
-@media (max-width:1100px){.cg-in{grid-template-columns:minmax(200px,230px) minmax(0,1fr);padding:28px 24px 0;gap:12px}.cg-h{font-size:36px}.cg-stage{min-width:0}}
 @media (max-width:860px){
-  .cg-in{display:flex;flex-direction:column;align-items:stretch;padding:14px 16px 0;gap:0}
-  .cg-stage{order:-1;width:100%;min-width:0;aspect-ratio:1.02;align-self:center;max-width:560px}
-  .cg-cal{width:104%;top:-6%}
-  .cg-s.m-hide{display:none}
-  .cg-txt{text-align:center;padding-top:4px}
-  .cg-h{font-size:32px}.cg-p{font-size:14px;margin-top:4px}.cg .ctas{justify-content:center;margin-top:14px}.cg-cd{margin-top:12px}
-  .cg-road{height:120px;margin-top:48px}
+  .cg-top{flex-direction:column;align-items:center;text-align:center;padding:16px 16px 0;gap:0}
+  .cg-h{font-size:29px}.cg-p{font-size:16px}
+  .cg-act{display:contents}.cg-act .ctas{margin-top:10px;justify-content:center}
+  .cg-cd{order:3;margin-top:8px}
+  .cg-trio{--s:clamp(230px,66vw,400px);margin-top:4px;height:calc(var(--s)*1.03 + 52px)}
+  .cg-k.s1{--x:.44;--z:.76}.cg-k.s2{--x:-.46;--z:.74}
+  .cg-n{transition:opacity .3s;font-size:18px}
+  .cg-k:not(.s0) .cg-n{opacity:0}
+  .cg-road{height:110px;margin-top:-26px}
   .cg-road .rd{stroke-width:20}
 }
-@media (prefers-reduced-motion:reduce){.cg-s{opacity:1}.cg .cg-s,.cg .cg-cal,.cg-w,.veh{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cg .cg-k{opacity:1}.cg .cg-k,.veh{animation:none!important}}
 
 /* ---------- smaller type, larger pictures (owner, 26 Dec 2026) ---------- */
 .hero2-h,.ph-h,.sk-h{font-size:clamp(34px,4.2vw,58px)}
@@ -1047,3 +1057,15 @@ html.tr-dragging,html.tr-dragging *{cursor:grabbing!important;user-select:none!i
 .xc-h1-a,html:not([dir=rtl]) .xc-h1-a{font-size:clamp(38px,4.6vw,68px)}.xc-h1-b{font-size:clamp(20px,2vw,29px)}
 .xc-h2{font-size:clamp(25px,2.5vw,35px)}.xc-fin-h{font-size:clamp(28px,3.2vw,44px)}
 @media (min-width:1101px){.hero2-grid{max-width:1360px;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:36px 40px}}
+
+/* ---------- the two faces (owner, 26 Dec 2026): the site's sans + a light hand (Playpen Sans Arabic, OFL) for small lines ---------- */
+@font-face{font-family:'Playpen Hand';font-weight:300;font-display:swap;src:url(../../fonts/playpen-sans-latin-300.woff2) format('woff2')}
+@font-face{font-family:'Playpen Hand';font-weight:300;font-display:swap;src:url(../../fonts/playpen-sans-arabic-300.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+:root{--hand:'Playpen Hand','Readex Pro',cursive;
+  /* Thmanyah comes first as soon as thmanyah.css is there (tools/thmanyah.py); until then Figtree and Readex Pro stand in */
+  --f:'Thmanyah Sans','Figtree','Readex Pro',system-ui,sans-serif;--fd:'Thmanyah Serif Display','Figtree','Readex Pro',system-ui,sans-serif}
+.disp,.st-q,.cc h3{font-family:var(--fd)}
+.hand,.eye,.ab-eye,.cc-k,.hs-eye{font-family:var(--hand);font-weight:300}
+html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;text-transform:none}
+:is(.eye,.ab-eye,.hs-eye){font-size:16px;color:var(--soft)}
+.cc-k{font-size:14.5px}

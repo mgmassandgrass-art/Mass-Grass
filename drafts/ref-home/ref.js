@@ -150,7 +150,7 @@
   }
   $$('.pl').forEach(plSrc);
   document.addEventListener('pointerover', function (e) {
-    var t = e.target.closest && e.target.closest('.ws,.cg-s,.gc-pic,.tr-s,.tr-p');
+    var t = e.target.closest && e.target.closest('.ws,.gc-pic,.tr-s,.tr-p');
     if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
     var pl = t.querySelector('.pl'); if (!pl) return;
     var r = t.getBoundingClientRect();
@@ -463,35 +463,41 @@
   /* ---------- home: the calendar among the stickers; its months change, the truck drives along its road ---------- */
   (function () {
     var cg = $('cg'); if (!cg) return;
-    var cgs = $('cgs'), cgcal = $('cgcal'), cgVis = true;
+    var cgs = $('cgs'), ks = $$('.cg-k', cgs), cgVis = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { cgVis = es[es.length - 1].isIntersecting; }).observe(cg);
     requestAnimationFrame(function () { cg.classList.add('in'); });
     if (Date.now() >= END) $$('.cg-cd', cg).forEach(function (q) { q.hidden = true; });
 
-    // the cover, then a month every 3.4s (the next photograph is fetched before it is shown)
+    // the calendars turn to their next month by turns, one every 2.4s (the next photograph is fetched before it is shown)
+    var turnK = function (k) {
+      if (k.dataset.busy) return;
+      var box = k.querySelector('.cg-im'), now = box.querySelector('img.on');
+      var n = +k.dataset.n + 1; if (n > 12) n = k.dataset.k === 'cdp' ? 0 : 1;
+      var id = 'cgm' + k.dataset.k + n, im = $(id);
+      var show = function () { k.dataset.busy = ''; k.dataset.n = n; now.classList.remove('on'); im.classList.add('on'); };
+      if (im) return show();
+      k.dataset.busy = 1; im = new Image(1100, 1187); im.alt = ''; im.id = id;
+      im.onload = function () { box.appendChild(im); void im.offsetWidth; show(); };
+      im.onerror = function () { k.dataset.busy = ''; k.dataset.n = n; };
+      im.src = now.getAttribute('src').replace(/-\d\d(?=\.webp)/, '-' + (n < 10 ? '0' : '') + n);
+    };
+    ks.forEach(function (k) { k.querySelector('img').id = 'cgm' + k.dataset.k + k.dataset.n; });
     if (!reduced) {
-      var cgi = 0, cgImgs = [$$('img', cgcal)[0]], cgBusy = false;
-      setInterval(function () {
-        if (!cgVis || document.hidden || cgBusy) return;
-        var n = (cgi + 1) % 13, im = cgImgs[n];
-        var show = function () {
-          cgBusy = false; cgImgs[cgi].classList.remove('on'); cgi = n; im.classList.add('on');
-        };
-        if (im) return show();
-        cgBusy = true;
-        im = cgImgs[n] = new Image(1100, 1187); im.alt = '';
-        im.onload = function () { cgcal.appendChild(im); void im.offsetWidth; show(); };
-        im.onerror = function () { cgBusy = false; cgImgs[n] = null; };
-        im.src = cgImgs[0].getAttribute('src').replace('cdp-00', 'cdp-' + (n < 10 ? '0' : '') + n);
-      }, 3400);
+      var turnI = 0;
+      setTimeout(function () {
+        setInterval(function () { if (cgVis && !document.hidden) turnK(ks[turnI++ % ks.length]); }, 2400);
+      }, 1200);
     }
-
-    // stickers and calendar follow the pointer a little, each by its depth
+    // on phones the two at the back come to the front with a tap (the one in front opens its page)
+    cgs.addEventListener('click', function (e) {
+      var k = e.target.closest('.cg-k');
+      if (!k || k.classList.contains('s0') || !matchMedia('(max-width:860px)').matches) return;
+      e.preventDefault(); e.stopPropagation();
+      var f = cgs.querySelector('.s0'), was = k.classList.contains('s1') ? 's1' : 's2';
+      f.classList.replace('s0', was); k.classList.replace(was, 's0');
+    });
     if (!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      cg.addEventListener('pointermove', function (e) {
-        cgs.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3));
-        cgs.style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3));
-      });
+      cg.addEventListener('pointermove', function (e) { cgs.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); });
     }
 
     // the road: a soft hill across the page; the truck keeps to it, leans with it, and its wheels turn by the distance
