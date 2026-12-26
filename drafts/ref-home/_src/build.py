@@ -316,10 +316,28 @@ def price(kind):
 
 # ------------------------------------------------------------------ home
 
+CG_STK = [  # sticker, left %, top %, width %, turn, depth, on phones: round the calendar, never over its page
+    ('s-lemons', 3, 1, 21, -9, .9, 1), ('s-jaffa', 76, 0, 22, 8, .7, 1),
+    ('s-kaak', -4, 44, 20, 5, .5, 1), ('s-olives', 80, 34, 20, -7, 1, 1),
+    ('s-pomegranate', 78, 65, 20, 6, .6, 1), ('s-jug', 11.5, 31, 13, -5, .4, 0),
+    ('s-coast', 21, 2, 12, 6, .5, 0), ('s-cactus', 9, 70, 20, -4, .8, 0)]
+
+
+def cg_stickers():
+    by = {p['id']: p for p in KIND['sticker']}
+    out = []
+    for i, (k, x, y, w, r, z, ph) in enumerate(CG_STK):
+        p = by[k]
+        out.append(f'<a class="cg-s{"" if ph else " m-hide"}" href="{piece_url("sticker", k)}" data-depth="{z}" '
+                   f'style="left:{x}%;top:{y}%;width:{w}%;--r:{r}deg;--d:{.35 + i * .09:.2f}s;--wt:{5.4 + i % 4 * .7:.1f}s" '
+                   f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}"><span class="cg-w">{peel(stk_img(p), "die", False)}</span></a>')
+    return '\n      '.join(out)
+
+
 def build_home():
-    body = open(os.path.join(HERE, 'home.html')).read()
+    body = open(os.path.join(HERE, 'home.html')).read().replace('<!--CG_STICKERS-->', cg_stickers())
     links = {
-        'See the calendars': 'calendars.html', 'Order it printed': 'calendars.html#order', 'All pieces': 'calendars.html',
+        'See the calendars': 'calendars.html', 'Order the calendar': 'calendars.html#order', 'All pieces': 'calendars.html',
         'Request a design': '#', 'Read the whole story': 'story.html',
     }
     # point the stand-in links of step 2 at the new pages

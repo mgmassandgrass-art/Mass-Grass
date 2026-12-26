@@ -150,7 +150,7 @@
   }
   $$('.pl').forEach(plSrc);
   document.addEventListener('pointerover', function (e) {
-    var t = e.target.closest && e.target.closest('.ws,.gc-pic,.tr-s,.tr-p');
+    var t = e.target.closest && e.target.closest('.ws,.cg-s,.gc-pic,.tr-s,.tr-p');
     if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
     var pl = t.querySelector('.pl'); if (!pl) return;
     var r = t.getBoundingClientRect();
@@ -460,26 +460,80 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
   }
 
-  /* ---------- home: the calendar stage, one set per visit ---------- */
-  var stage = $('stage');
-  if (stage) {
-    var SETS = [
-      { tone: 'var(--sage)', imgs: ['cdp-04', 'cdp-01', 'cdp-07'], cap: ['تقويم المكتب A5 · أشياء نحفظها في قوارير', 'Desk calendar A5 · Things kept in bottles'] },
-      { tone: 'var(--aqua)', imgs: ['pdp-04', 'pdp-01', 'pdp-07'], cap: ['تقويم A5 · فلسطين عبر الزمان', 'Calendar A5 · Palestine through time'] },
-      { tone: 'var(--lilac)', imgs: ['gzs-04', 'gzs-01', 'gzs-08'], cap: ['تقويم صغير 8 × 14 سم · أماكن من غزة', 'Small calendar 8 × 14 cm · Places in Gaza'] }
-    ];
-    var pick = Math.floor(Math.random() * SETS.length);
-    try { var last = +sessionStorage.getItem('refSet'); if (last === pick) pick = (pick + 1) % SETS.length; sessionStorage.setItem('refSet', pick); } catch (e) {}
-    var set = SETS[pick], stset = $('stset');
-    stage.style.setProperty('--tone', set.tone);
-    stset.innerHTML = set.imgs.map(function (k, i) {
-      return '<img class="' + ['l', 'c', 'r'][i] + '" src="assets/' + k + '.webp" alt="">';
-    }).join('');
-    var paintStage = function () { $('captxt').textContent = EN ? set.cap[1] : set.cap[0]; };
-    hooks.push(paintStage); paintStage();
-    if (reduced) { stage.classList.add('in'); stset.classList.add('in'); }
-    else requestAnimationFrame(function () { stage.classList.add('in'); stset.classList.add('in'); });
-  }
+  /* ---------- home: the calendar among the stickers; its months change, the truck drives along its road ---------- */
+  (function () {
+    var cg = $('cg'); if (!cg) return;
+    var cgs = $('cgs'), cgcal = $('cgcal'), cgVis = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { cgVis = es[es.length - 1].isIntersecting; }).observe(cg);
+    requestAnimationFrame(function () { cg.classList.add('in'); });
+    if (Date.now() >= END) $$('.cg-cd', cg).forEach(function (q) { q.hidden = true; });
+
+    // the cover, then a month every 3.4s (the next photograph is fetched before it is shown)
+    if (!reduced) {
+      var cgi = 0, cgImgs = [$$('img', cgcal)[0]], cgBusy = false;
+      setInterval(function () {
+        if (!cgVis || document.hidden || cgBusy) return;
+        var n = (cgi + 1) % 13, im = cgImgs[n];
+        var show = function () {
+          cgBusy = false; cgImgs[cgi].classList.remove('on'); cgi = n; im.classList.add('on');
+        };
+        if (im) return show();
+        cgBusy = true;
+        im = cgImgs[n] = new Image(1100, 1187); im.alt = '';
+        im.onload = function () { cgcal.appendChild(im); void im.offsetWidth; show(); };
+        im.onerror = function () { cgBusy = false; cgImgs[n] = null; };
+        im.src = cgImgs[0].getAttribute('src').replace('cdp-00', 'cdp-' + (n < 10 ? '0' : '') + n);
+      }, 3400);
+    }
+
+    // stickers and calendar follow the pointer a little, each by its depth
+    if (!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      cg.addEventListener('pointermove', function (e) {
+        cgs.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3));
+        cgs.style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3));
+      });
+    }
+
+    // the road: a soft hill across the page; the truck keeps to it, leans with it, and its wheels turn by the distance
+    var road = $('cgroad'), svg = $('cgsvg'), trk = $('cgtruck'), veh = trk.firstElementChild, ws = $$('.w', trk);
+    var RW = 0, RH = 0, TW = 0, tx = 0, dist = 0, spd = 1, want = 1, tl = 0;
+    var ry = function (x) { return RH * (.62 + .13 * Math.sin(x / RW * 6.283 + .6) + .05 * Math.sin(x / RW * 14 + 1)); };
+    var layRoad = function (first) {
+      var k = RW ? tx / RW : .74;
+      RW = road.clientWidth; RH = road.clientHeight; TW = trk.offsetWidth; tx = k * RW;
+      var d = '';
+      for (var x = -20; x <= RW + 20; x += 20) d += (d ? 'L' : 'M') + x + ' ' + ry(x).toFixed(1);
+      svg.setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
+      $$('path', svg).forEach(function (q) { q.setAttribute('d', d); });
+      put();
+    };
+    var put = function () {
+      var a = ry(tx + TW * .18), b = ry(tx + TW * .77);
+      trk.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ((a + b) / 2).toFixed(1) + 'px) translateY(-100%) rotate(' +
+        (Math.atan2(b - a, TW * .59) * 57.3).toFixed(2) + 'deg)';
+      ws.forEach(function (w) { w.style.transform = 'rotate(' + (-dist / (TW * .085) * 57.3).toFixed(1) + 'deg)'; });
+    };
+    var roll = function (now) {
+      requestAnimationFrame(roll);
+      var dt = Math.min(.05, (now - tl) / 1000); tl = now;
+      if (!cgVis || document.hidden) return;
+      spd += (want - spd) * Math.min(1, dt * 2.2);
+      var v = RW / 19 * spd * dt;                       // about 19 seconds from side to side
+      tx -= v; dist += v;
+      if (tx < -TW - 30) tx = RW + 30;
+      put();
+    };
+    layRoad(); addEventListener('resize', layRoad);
+    if (!reduced) {
+      requestAnimationFrame(roll);
+      trk.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') want = .25; });
+      trk.addEventListener('pointerleave', function () { want = 1; });
+      trk.addEventListener('click', function () {
+        want = 3.4; veh.classList.remove('hop'); void veh.offsetWidth; veh.classList.add('hop');
+        setTimeout(function () { want = 1; }, 1500);
+      });
+    }
+  })();
 
   /* ---------- home: turning collections (4.2s, only on screen, pauses under the pointer) ---------- */
   var hs = $('hs');

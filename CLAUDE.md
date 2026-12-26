@@ -710,3 +710,9 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Gaza as a deck beside a journey line, Palestine photos by swatch, the set (postcards and stickers), how to order, the countdown.
   Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on
   the Worker. Next: book, story, home, piece.
+- Home, first section (owner, 26 Dec): `.cg` in `_src/home.html`: the 2027 desk calendar cut out (`cdp-00` cover, made by
+  `tools/cover_on_stand.py`, then `cdp-01..12` changing every 3.4s), eight peeling stickers round it (`CG_STK` in build.py; five on
+  phones), little text at the side, and Farah's lemon truck (`truck-l`, `wheel_wr/wf`; the owner calls it "الباص") driving right to
+  left on a curved road (`#cgroad`, code in ref.js; slows under the pointer, a click makes it hop and speed up).
+- Type is smaller and pictures larger on all the reference pages (owner, 26 Dec): overrides at the end of `pages.css`.
+- Menu: calendars, paintings, stickers, postcards, more designs, then "Request a design" set apart (`data-req`).
