@@ -463,7 +463,7 @@
   /* ---------- home: the calendars hang in their frame; push them and they swing, choose one and it comes forward ---------- */
   (function () {
     var cg = $('cg'); if (!cg) return;
-    var fr = $('cgs'), ks = $$('.cg-k', fr), tabs = $$('.cg-tabs button', fr), cgVis = true, over = false;
+    var fr = $('cgs'), ks = $$('.cg-k', fr), cgVis = true, over = false;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { cgVis = es[es.length - 1].isIntersecting; }).observe(cg);
     requestAnimationFrame(function () { cg.classList.add('in'); });
     setTimeout(function () { cg.classList.add('set'); }, 1500);
@@ -489,16 +489,10 @@
       var f = fr.querySelector('.s0'); if (k === f) return;
       var was = k.classList.contains('s1') ? 's1' : 's2';
       f.classList.replace('s0', was); k.classList.replace(was, 's0');
-      ks.forEach(function (q) { q.tabIndex = q === k ? 0 : -1; });
-      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.t === k.dataset.k)); });
       fr.dataset.f = k.dataset.k;
       push(k, was === 's1' ? 34 : -34); push(f, was === 's1' ? -24 : 24);
     };
-    ks.forEach(function (q) { q.tabIndex = q.classList.contains('s0') ? 0 : -1; });
     var held = 0;                                        // a choice of the visitor's rests the change of calendars for a while
-    tabs.forEach(function (t) {
-      t.addEventListener('click', function () { held = Date.now(); front(fr.querySelector('.cg-k[data-k=' + t.dataset.t + ']')); });
-    });
     // one at the back comes forward with a click; the one in front opens its page
     var drag = null, moved = false;
     fr.addEventListener('click', function (e) {
