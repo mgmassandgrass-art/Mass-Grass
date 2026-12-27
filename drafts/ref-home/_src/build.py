@@ -318,7 +318,7 @@ def price(kind):
 # ------------------------------------------------------------------ home
 
 def build_home():
-    body = open(os.path.join(HERE, 'home.html')).read()
+    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar'))
     links = {
         'See the calendars': 'calendars.html', 'Order the calendar': 'calendars.html#order', 'All pieces': 'calendars.html',
         'Request a design': '#', 'Read the whole story': 'story.html',
