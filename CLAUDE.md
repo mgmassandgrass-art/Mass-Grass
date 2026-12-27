@@ -714,8 +714,8 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   (`.cg` in `_src/home.html`, code in ref.js, styles in pages.css). In the frame the three 2027 calendars hang from one wire by
   their flat pages (`v2-MM`, `ps-MM`, `gz-MM`): the front one turns its months every 2.4s, after a few months the next calendar
   comes forward. The frame is beige (three close sand tones by `data-f`; the owner asked for beige, not the strong colours), and under the
-  pointer a calendar shows its name and price in a small light chip, after the stickers' (`.cg-tag`; on phones the front one always shows it). In the frame's foot (`.cg-bar`) the days left to 2027 and "All calendars"; no name buttons (owner, 28 Dec). They are pendulums: the pointer nudges
-  them, a drag swings them, a click (or Enter) brings one forward, the front one opens its page. On phones
+  pointer a calendar shows its name and price in a dark chip like the stickers' (`.cg-tag`; on phones the front one always shows it). They are pendulums: the pointer nudges
+  them, a drag swings them, a click or one of the three name buttons brings one forward, the front one opens its page. On phones
   the frame comes right after the heading. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives on the road under it.
   Tried and dropped: stickers round one calendar; the three cut out on their stands (`pdc-*`, `gzc-*`, `tools/calendar_trio.py`).
 - Type (owner, 26-27 Dec): Thmanyah for Arabic and English (Serif Display bold for headings, Sans 400/500/700 for text) + a light
