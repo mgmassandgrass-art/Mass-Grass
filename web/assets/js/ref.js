@@ -17,7 +17,7 @@
      runs the pages' moving parts and follows MG's language; the standalone preview keeps its stand-ins below */
   var MG = window.MG && window.MG.page ? window.MG : null;
   function J(id) { var el = $(id); return el ? JSON.parse(el.dataset.json || el.textContent) : null; }
-  var toast;
+  var toast, setLang;
   if (MG) {
     EN = !MG.ar;
     toast = MG.toast;
@@ -30,7 +30,7 @@
     var alt = $$('[data-en-alt]');
     alt.forEach(function (el) { el.dataset.arAlt = el.getAttribute('alt') || ''; });
     var titleAr = document.title, titleEn = document.body.dataset.titleEn || titleAr;
-    function setLang() {
+    setLang = function () {
       html.lang = EN ? 'en' : 'ar'; html.dir = EN ? 'ltr' : 'rtl';
       tx.forEach(function (el) { el.innerHTML = EN ? el.dataset.en : el.dataset.ar; });
       lbl.forEach(function (el) { el.setAttribute('aria-label', EN ? el.dataset.enLabel : el.dataset.arLabel); });
@@ -42,7 +42,7 @@
       }
       document.title = EN ? titleEn : titleAr;
       hooks.forEach(function (f) { f(); });
-    }
+    };
     if ($('lang')) $('lang').addEventListener('click', function () {
       EN = !EN; try { localStorage.setItem('refLang', EN ? 'en' : 'ar'); } catch (e) {}
       setLang();
@@ -460,44 +460,93 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
   }
 
-  /* ---------- home: the calendar among the stickers; its months change, the truck drives along its road ---------- */
+  /* ---------- home: the calendars hang in their frame; push them and they swing, choose one and it comes forward ---------- */
   (function () {
     var cg = $('cg'); if (!cg) return;
-    var cgs = $('cgs'), ks = $$('.cg-k', cgs), cgVis = true;
+    var fr = $('cgs'), ks = $$('.cg-k', fr), tabs = $$('.cg-tabs button', fr), cgVis = true, over = false;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { cgVis = es[es.length - 1].isIntersecting; }).observe(cg);
     requestAnimationFrame(function () { cg.classList.add('in'); });
+    setTimeout(function () { cg.classList.add('set'); }, 1500);
     if (Date.now() >= END) $$('.cg-cd', cg).forEach(function (q) { q.hidden = true; });
 
-    // the calendars turn to their next month by turns, one every 2.4s (the next photograph is fetched before it is shown)
+    // the front calendar turns to its next month: the page lifts over the top, the next one is under it (fetched first)
     var turnK = function (k) {
       if (k.dataset.busy) return;
       var box = k.querySelector('.cg-im'), now = box.querySelector('img.on');
-      var n = +k.dataset.n + 1; if (n > 12) n = k.dataset.k === 'cdp' ? 0 : 1;
-      var id = 'cgm' + k.dataset.k + n, im = $(id);
-      var show = function () { k.dataset.busy = ''; k.dataset.n = n; now.classList.remove('on'); im.classList.add('on'); };
-      if (im) return show();
-      k.dataset.busy = 1; im = new Image(1100, 1187); im.alt = ''; im.id = id;
-      im.onload = function () { box.appendChild(im); void im.offsetWidth; show(); };
+      var n = (+k.dataset.n + 1) % 13, im = new Image();
+      k.dataset.busy = 1; im.alt = ''; im.draggable = false;
+      im.onload = function () {
+        box.insertBefore(im, now); im.className = 'on'; now.className = 'off'; k.dataset.n = n;
+        setTimeout(function () { now.remove(); k.dataset.busy = ''; }, reduced ? 0 : 960);
+      };
       im.onerror = function () { k.dataset.busy = ''; k.dataset.n = n; };
       im.src = now.getAttribute('src').replace(/-\d\d(?=\.webp)/, '-' + (n < 10 ? '0' : '') + n);
     };
-    ks.forEach(function (k) { k.querySelector('img').id = 'cgm' + k.dataset.k + k.dataset.n; });
-    if (!reduced) {
-      var turnI = 0;
-      setTimeout(function () {
-        setInterval(function () { if (cgVis && !document.hidden) turnK(ks[turnI++ % ks.length]); }, 2400);
-      }, 1200);
-    }
-    // on phones the two at the back come to the front with a tap (the one in front opens its page)
-    cgs.addEventListener('click', function (e) {
-      var k = e.target.closest('.cg-k');
-      if (!k || k.classList.contains('s0') || !matchMedia('(max-width:860px)').matches) return;
-      e.preventDefault(); e.stopPropagation();
-      var f = cgs.querySelector('.s0'), was = k.classList.contains('s1') ? 's1' : 's2';
+    // the swing: each calendar is a pendulum on its pin
+    var sw = ks.map(function (k, i) { return { k: k, el: k.querySelector('.cg-sw'), a: 0, v: 0, ph: i * 2.1 }; });
+    var push = function (k, v) { sw.forEach(function (s) { if (s.k === k) s.v += v; }); };
+    var front = function (k) {
+      var f = fr.querySelector('.s0'); if (k === f) return;
+      var was = k.classList.contains('s1') ? 's1' : 's2';
       f.classList.replace('s0', was); k.classList.replace(was, 's0');
+      ks.forEach(function (q) { q.tabIndex = q === k ? 0 : -1; });
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.t === k.dataset.k)); });
+      fr.dataset.f = k.dataset.k;
+      push(k, was === 's1' ? 34 : -34); push(f, was === 's1' ? -24 : 24);
+    };
+    ks.forEach(function (q) { q.tabIndex = q.classList.contains('s0') ? 0 : -1; });
+    var held = 0;                                        // a choice of the visitor's rests the change of calendars for a while
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { held = Date.now(); front(fr.querySelector('.cg-k[data-k=' + t.dataset.t + ']')); });
     });
-    if (!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      cg.addEventListener('pointermove', function (e) { cgs.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); });
+    // one at the back comes forward with a click; the one in front opens its page
+    var drag = null, moved = false;
+    fr.addEventListener('click', function (e) {
+      var k = e.target.closest('.cg-k'); if (!k) return;
+      if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (k.classList.contains('s0')) return;
+      e.preventDefault(); e.stopPropagation(); held = Date.now(); front(k);
+    });
+    if (!reduced) {
+      var step = 0;
+      setInterval(function () {
+        if (!cgVis || document.hidden || drag) return;
+        var f = fr.querySelector('.s0');
+        if (++step % 4 === 0 && !over && Date.now() - held > 12000) front(fr.querySelector('.s2'));
+        else turnK(f);
+      }, 2400);
+      var lx = 0, lt = 0;
+      fr.addEventListener('pointerenter', function (e) { over = e.pointerType === 'mouse'; lx = e.clientX; lt = e.timeStamp; });
+      fr.addEventListener('pointerleave', function () { over = false; fr.style.setProperty('--mx', 0); fr.style.setProperty('--my', 0); });
+      fr.addEventListener('pointerdown', function (e) {
+        moved = false; var k = e.target.closest('.cg-k'); if (!k || e.button) return;
+        drag = { s: sw[ks.indexOf(k)], x: e.clientX, a: sw[ks.indexOf(k)].a, id: e.pointerId };
+      });
+      addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var d = e.clientX - drag.x; if (Math.abs(d) > 6) moved = true;
+        drag.s.a = Math.max(-24, Math.min(24, drag.a - d * .09)); drag.s.v = 0;
+      });
+      var drop = function () { drag = null; };
+      addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+      fr.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = fr.getBoundingClientRect(), dt = Math.max(8, e.timeStamp - lt), vx = (e.clientX - lx) / dt; lx = e.clientX; lt = e.timeStamp;
+        fr.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+        fr.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+        var k = e.target.closest && e.target.closest('.cg-k');
+        if (k && !drag) push(k, Math.max(-3, Math.min(3, -vx * 1.6)));      // a passing hand nudges it
+      });
+      var pt = 0, sway = function (now) {
+        requestAnimationFrame(sway);
+        var dt = Math.min(.04, (now - pt) / 1000); pt = now;
+        if (!cgVis || document.hidden) return;
+        sw.forEach(function (s) {
+          if (!drag || drag.s !== s) { s.v += (-26 * s.a - 1.5 * s.v) * dt; s.a += s.v * dt; }
+          s.el.style.transform = 'rotate(' + (s.a + Math.sin(now / 1500 + s.ph) * .45).toFixed(3) + 'deg)';
+        });
+      };
+      requestAnimationFrame(sway);
     }
 
     // the road: a soft hill across the page; the truck keeps to it, leans with it, and its wheels turn by the distance

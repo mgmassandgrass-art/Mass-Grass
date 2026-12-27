@@ -710,14 +710,18 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Gaza as a deck beside a journey line, Palestine photos by swatch, the set (postcards and stickers), how to order, the countdown.
   Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on
   the Worker. Next: book, story, home, piece.
-- Home, first section (owner, 26 Dec, latest): `.cg` in `_src/home.html`: the three 2027 calendars side by side, no stickers, cut out
-  on their own stands: `cdp-MM` (bottles, white tent; cover `cdp-00` by `tools/cover_on_stand.py`), `pdc-MM` (Palestine, acrylic) and
-  `gzc-MM` (Gaza, wood), both by `tools/calendar_trio.py` from the owner's photographs. They turn a month by turns every 2.4s; the
-  one under the pointer comes forward; on phones a tap brings a back one to the front. Farah's lemon truck (`truck-l`, the owner
-  calls it "الباص") drives on the curved road under them (`#cgroad`, code in ref.js).
-- Type (owner, 26 Dec): Thmanyah for Arabic and English + a light hand. The hand is Playpen Sans Arabic 300 (OFL, `.hand`, `--hand`:
-  names, eyebrows). Thmanyah's licence (font.thmanyah.com/licenses) allows commercial websites but only files downloaded from the
-  official site (form with an e-mail: the owner does it), embedded, never as separate font files: when the owner sends the zip run
-  `tools/thmanyah.py`, link `thmanyah.css` in build.py / to_web.py. `--f` / `--fd` already name it first; Figtree + Readex Pro stand in.
+- Home, first section (owner, 27 Dec, latest; after the reference's hero): words on one side, a rounded frame on the other
+  (`.cg` in `_src/home.html`, code in ref.js, styles in pages.css). In the frame the three 2027 calendars hang from one wire by
+  their flat pages (`v2-MM`, `ps-MM`, `gz-MM`): the front one turns its months every 2.4s, after a few months the next calendar
+  comes forward and the frame changes colour (`data-f`: v2 terracotta, ps olive, gz sea). They are pendulums: the pointer nudges
+  them, a drag swings them, a click or one of the three name buttons brings one forward, the front one opens its page. On phones
+  the frame comes right after the heading. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives on the road under it.
+  Tried and dropped: stickers round one calendar; the three cut out on their stands (`pdc-*`, `gzc-*`, `tools/calendar_trio.py`).
+- Type (owner, 26-27 Dec): Thmanyah for Arabic and English (Serif Display bold for headings, Sans 400/500/700 for text) + a light
+  hand, Playpen Sans Arabic 300 (OFL, `.hand`, `--hand`). The owner sent the official zip. Its licence allows commercial websites
+  but forbids offering the font files for download, and THIS REPOSITORY IS PUBLIC: `thmanyah.css` (the fonts inside it as base64)
+  is git-ignored. In a new session ask the owner for the zip, run `python3 -I tools/thmanyah.py ZIP` BEFORE any deploy (it writes
+  drafts/ref-home and web/assets/css); without it the pages fall back to Figtree + Readex Pro and the link answers 404. The
+  Worker's CSP has `font-src 'self' data:` for it.
 - Type is smaller and pictures larger on all the reference pages (owner, 26 Dec): overrides at the end of `pages.css`.
 - Menu: calendars, paintings, stickers, postcards, more designs, then "Request a design" set apart (`data-req`).

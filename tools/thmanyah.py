@@ -2,11 +2,12 @@
 
 Licence (font.thmanyah.com/licenses, read 26 Dec 2026): free for commercial websites, but the files must come from the official
 site, must not be modified, and must not be offered as separate font files. So the weights the site uses are written inside
-one stylesheet (base64), unmodified, and no font file is added to web/fonts or to the repository.
+one stylesheet (base64), unmodified, and no font file is added to web/fonts. The GitHub repository is public,
+so thmanyah.css is git-ignored: run this again from the owner's zip in a new session, before a deploy.
 
-Run: python3 tools/thmanyah.py thmanyah.zip  ->  drafts/ref-home/thmanyah.css  (then build.py, to_web.py, build-web.mjs)"""
+Run: python3 tools/thmanyah.py thmanyah.zip  ->  drafts/ref-home/thmanyah.css and web/assets/css/thmanyah.css"""
 import base64, os, re, sys, zipfile
-WANT = {('sans', 'light'): 300, ('sans', 'regular'): 400, ('sans', 'medium'): 500, ('sans', 'bold'): 700, ('display', 'medium'): 500, ('display', 'bold'): 700}
+WANT = {('sans', 'regular'): 400, ('sans', 'medium'): 500, ('sans', 'bold'): 700, ('display', 'bold'): 700}
 NAMES = {'sans': 'Thmanyah Sans', 'display': 'Thmanyah Serif Display'}
 
 
@@ -33,6 +34,7 @@ for name, data in files(sys.argv[1]):
                % (NAMES[fam], WANT[key], base64.b64encode(data).decode()))
 missing = set(WANT) - seen
 if missing: sys.exit(f'missing weights: {sorted(missing)}')
-dst = os.path.join(os.path.dirname(__file__), '..', 'drafts', 'ref-home', 'thmanyah.css')
-open(dst, 'w').write('/* Thmanyah (c) Thmanyah Publishing & Distribution, font.thmanyah.com/licenses. Not to be extracted or redistributed. */\n' + '\n'.join(out) + '\n')
-print('written', len(out), 'weights', os.path.getsize(dst) // 1024, 'KB')
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+css = ('/* Thmanyah (c) Thmanyah Publishing & Distribution, font.thmanyah.com/licenses. Not to be extracted or redistributed. */\n' + '\n'.join(out) + '\n')
+for d in ('drafts/ref-home', 'web/assets/css'): open(os.path.join(root, d, 'thmanyah.css'), 'w').write(css)
+print('written', len(out), 'weights', len(css) // 1024, 'KB')

@@ -124,7 +124,7 @@ def layout():
           '<figure><img alt=""><figcaption></figcaption></figure></div>')
     scripts = ''.join(f'\n<script src="assets/js/{s}.js?v={{{{v}}}}" defer></script>' for s in ('routes', 'catalog', 'art', 'core', 'ev', 'ref'))
     return (head + '<body>\n<a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>\n'
-            + header() + '\n\n{{main}}\n\n' + footer() + '\n' + lb + scripts + '{{js}}\n</body>\n</html>\n')
+            + header() + '\n\n{{main}}\n\n' + footer() + '\n' + lb + '\n<link rel="stylesheet" href="assets/css/thmanyah.css?v={{v}}">' + scripts + '{{js}}\n</body>\n</html>\n')
 
 
 def meta_of(f):

@@ -290,6 +290,7 @@ def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, sc
 {foot}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="إغلاق" data-en-label="Close"></button><figure><img alt=""><figcaption></figcaption></figure></div>
+<link rel="stylesheet" href="thmanyah.css">
 <script src="ref.js" defer></script>
 </body>
 </html>
