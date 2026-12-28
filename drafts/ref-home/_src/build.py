@@ -1057,8 +1057,8 @@ def build_postcards():
     def enveloped(n):
         return f'''<div class="ev ev-x" aria-hidden="true">{pic('env-flap', 'ev-flap')}{pic('env-in', 'ev-in')}</div>
       {wcard(n)}
-      <div class="ev ev-y" id="ev{n}" aria-hidden="true"><div class="ev-flip">
-        <div class="ev-b">{pic('env-in', 'ev-in')}{pic('env-pocket', 'ev-pk')}<div class="ev-lid">{pic('env-flap', 'ev-flap')}</div>{pic('pm-seal', 'ev-seal')}</div>
+      <div class="ev ev-y" id="ev{n}" aria-hidden="true"><div class="ev-flip"><i class="ev-mid"></i><i class="ev-mid"></i>
+        <div class="ev-b">{pic('env-in', 'ev-in')}{pic('env-pocket', 'ev-pk')}<div class="ev-lid"><div class="ev-hinge">{pic('env-flap', 'ev-flap')}{pic('env-lid', 'ev-out')}</div></div>{pic('pm-seal', 'ev-seal')}</div>
         <div class="ev-f">{pic('env-face', 'ev-in')}
           <p class="ev-from"><i data-en="From">من</i> <b data-wc="efrom" dir="auto"></b></p>
           <p class="ev-to"><i data-en="To">إلى</i> <b data-wc="eto" dir="auto"></b></p>

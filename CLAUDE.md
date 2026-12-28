@@ -711,11 +711,12 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   fills in by hand, "send" marks it with love, puts it in its envelope (below), then WhatsApp, e-mail, copy link or save as a picture (canvas). The whole card is base64url JSON
   after `#c=` in the link, never sent to or kept on the server; opening the link shows the envelope arriving (`dialog#wr`), a press opens it, the card comes out front then back, with "write one
   back". All text goes in with `textContent` and `wOpen()` checks it. In the preview the ways only show what the receiver will see. Code: `.wc-*` / `.wr-*`, ref.js.
-- The post (owner, 28 Dec): `tools/post/make.py` makes one stamp per postcard (`st-<id>`: real comb perforation, painting, logo, غزة | GAZA, artist / number /
-  year, lettered in the painting's own colour; decorative, never postage), the round postmark (`pm-ring`, its date is live text), `pm-love`, the seal
-  `pm-seal` and the envelope layers `env-{in,pocket,flap,face}` cut from the real kraft photograph (`make.py envelope` = only those). The box `.ep` walks
-  through `p1`..`p7` (open envelope, card in, flap shut, seal, turned over, name + stamp, postmark); `wRun()` in ref.js runs it forwards to send and
-  backwards to open. A new postcard needs its `st-` stamp: run make.py.
+- The post (owner, 28 Dec; round 2 more real): `tools/post/make.py [envelope|seal]` makes one stamp per postcard (`st-<id>`: torn comb perforation, paper grain,
+  painting, logo, غزة | GAZA, artist / number / year in the painting's own colour; decorative, never postage), the postmark (`pm-ring`, its date is live
+  text), `pm-love`, the wax seal `pm-seal` (logo pressed into a blank photograph) and the envelope layers `env-{in,pocket,flap,lid,face}`, cut from blank
+  photographs in `drafts/mockups/post/` (Canva, holder page 60). The box `.ep` walks through `p1`..`p7` (open envelope, card in, flap shut, wax, turned
+  over, names + stamp, postmark); `wRun()` in ref.js runs it forwards to send and backwards to open, `wLift()` picks it up as it turns; the envelope has
+  thickness (`--t`, `.ev-mid`) and its faces darken as they turn away. A new postcard needs its `st-` stamp: run make.py.
 - Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):
   (1) `.rg` in pages.css / ref.js: the words on one side, the twelve bottles on a true circle (never an oval) in a beige frame of exactly the calendars' stage size (`.rg-box`) on the other (owner's correction the same day); nothing is pinned: the page scrolls and the ring rolls with it, eased (owner, 28 Dec), and a mouse wheel glides on every reference page; under the pointer (tap, focus) a paper tag with the month and its line hangs by a string tied at `NECK[i]`, always
   towards the middle, the words fade; a mouse click goes down to that month. (2) Three calendars, one layout (`.cy`): photograph

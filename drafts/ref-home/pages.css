@@ -675,59 +675,73 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .wc-card.stamped.hit .pk-flip{animation:wcJolt .45s .16s ease-out}
 @keyframes wcHit{0%{opacity:0;transform:scale(1.9)}38%{opacity:1;transform:scale(.96)}100%{opacity:.92;transform:none}}
 @keyframes wcJolt{0%,100%{translate:0}25%{translate:0 5px}}
-/* the envelope: p1 it comes up open, p2 the card goes in, p3 the flap shuts, p4 the seal, p5 it turns over, p6 name and stamp, p7 the
+/* the envelope: p1 it comes up open, p2 the card goes in, p3 the flap shuts, p4 the wax seal, p5 it turns over, p6 names and stamp, p7 the
    postmark. Opening one runs the same steps backwards. All sizes are parts of the 4:3 box around it. */
-.ep .wc-card{z-index:2;transition:transform .75s cubic-bezier(.5,.05,.2,1),rotate .6s}
+.ep .wc-card{z-index:2;transition:transform .85s cubic-bezier(.45,.05,.2,1),rotate .6s}
 .ep .wc-card .pk-face{transition:box-shadow .4s}
-.ev{position:absolute;left:8cqw;top:11.7cqw;width:84cqw;aspect-ratio:1000/615;z-index:1;pointer-events:none;opacity:0;
-  transform:translateY(62cqw) scale(.643);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.ev-y{z-index:3;perspective:240cqw}
+.ev{--t:.32cqw;position:absolute;left:9cqw;top:9.3cqw;width:82cqw;aspect-ratio:1400/963;z-index:1;pointer-events:none;opacity:0;
+  transform:translateY(62cqw) scale(.61);transition:transform .95s cubic-bezier(.25,.75,.2,1),opacity .3s}
+.ev-y{z-index:3;perspective:210cqw}
 .ev img{display:block;user-select:none}
 .ev-in,.ev-pk{position:absolute;left:0;top:0;width:100%;height:100%}
-.ev-x .ev-in{filter:brightness(.9)}
-.ev-x{filter:drop-shadow(0 1.6cqw 1.8cqw rgba(84,58,28,.3))}
-.ev-flap{position:absolute;left:0;bottom:99.4%;width:100%}
-.ev-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,.05,.2,1)}
+.ev-x{filter:drop-shadow(0 .4cqw .5cqw rgba(64,42,16,.3)) drop-shadow(0 2cqw 2.4cqw rgba(84,58,28,.28))}
+.ev-flap{position:absolute;left:0;bottom:99.7%;width:100%}
+.ev-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.15s cubic-bezier(.5,.02,.2,1)}
 .ev-b,.ev-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.ev-f{transform:rotateY(180deg);color:var(--ink-c,#2f3f73)}
+.ev-b{transform:translateZ(var(--t))}
+.ev-f{transform:rotateY(180deg) translateZ(var(--t));color:var(--ink-c,#2f3f73)}
+/* the envelope has a card in it: two sheets between its faces make its edge */
+.ev-mid{position:absolute;inset:.35% .3% .4%;background:#8a6a40;border-radius:.4cqw;visibility:hidden}.ev-mid+.ev-mid{background:#a27d4f;transform:translateZ(calc(var(--t)/2))}
+/* the light leaves one side as it turns away, and comes up on the other */
+.ev-b::after,.ev-f::after{content:"";position:absolute;inset:0;border-radius:.4cqw;pointer-events:none;opacity:0;transition:opacity .5s}
+.ev-b::after{background:linear-gradient(90deg,rgba(46,28,8,.2),rgba(46,28,8,.66))}
+.ev-f::after{background:linear-gradient(90deg,rgba(46,28,8,.6),rgba(46,28,8,.15));opacity:1}
 .ev-b>.ev-in{visibility:hidden}
-.ev-pk{filter:drop-shadow(0 -.25cqw .3cqw rgba(74,48,20,.28))}
-.ev-lid{position:absolute;inset:0;perspective:190cqw;visibility:hidden;filter:drop-shadow(0 0 0 transparent)}
-.ev-lid .ev-flap{transform-origin:50% 100%;transition:transform .7s cubic-bezier(.5,.05,.3,1),filter .7s}
-.ev-seal{position:absolute;left:50%;top:69%;width:17%;translate:-50% -50%;opacity:0;transform:scale(1.7) rotate(16deg);filter:drop-shadow(0 .25cqw .3cqw rgba(60,30,15,.4));transition:transform .32s cubic-bezier(.3,.9,.4,1),opacity .16s}
-.ep.p1 .wc-card{rotate:0deg;transform:translateY(-8.3cqw) scale(calc(47.5/var(--cw)))}
-.ep.p1 .ev{opacity:1;transform:translateY(18cqw) scale(.643)}
-.ep.p2 .wc-card{transform:translateY(18.1cqw) scale(calc(47/var(--cw)))}
-.ep.p2 .wc-card .pk-face{box-shadow:none}
-.ep.p2 .ev-lid{visibility:visible;transition:visibility 0s .78s}
-.ep.p2 .ev-x .ev-flap{transition:visibility 0s .72s}
+.ev-pk{filter:drop-shadow(0 -.2cqw .28cqw rgba(60,38,14,.42))}
+.ev-lid{position:absolute;inset:0;perspective:190cqw;visibility:hidden}
+.ev-hinge{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,.05,.3,1)}
+.ev-hinge>img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ev-out{position:absolute;left:0;top:0;width:100%;transform:rotateX(180deg);transform-origin:50% 0}
+.ev-seal{position:absolute;left:50%;top:60.5%;width:18.5%;translate:-50% -50%;opacity:0;transform:scale(1.55) rotate(14deg);
+  filter:drop-shadow(.1cqw .25cqw .25cqw rgba(40,16,8,.5)) drop-shadow(0 .8cqw .9cqw rgba(40,16,8,.28));transition:transform .34s cubic-bezier(.3,.9,.4,1),opacity .16s}
+.ep.p1 .wc-card{rotate:0deg;transform:translateY(-9.6cqw) scale(calc(45/var(--cw)))}
+.ep.p1 .ev{opacity:1;transform:translateY(16.8cqw) scale(.61)}
+.ep.p2 .wc-card{transform:translateY(17.3cqw) scale(calc(45/var(--cw)))}
+.ep.p2 .wc-card .pk-face{box-shadow:0 -.2cqw 1cqw rgba(50,32,12,.35)}
+.ep.p2 .ev-lid{visibility:visible;transition:visibility 0s .88s}
+.ep.p2 .ev-x .ev-flap{transition:visibility 0s .82s}
 .ep.p3 .ev-x .ev-flap{visibility:hidden;transition:none}
-.ep.p3 .ev-lid{filter:drop-shadow(0 .5cqw .55cqw rgba(74,48,20,.42));transition:filter .3s .4s}
-.ep.p3 .ev-lid .ev-flap{transform:rotateX(-180deg);filter:brightness(1.05)}
+.ep.p3 .ev-lid{filter:drop-shadow(0 .4cqw .45cqw rgba(60,38,14,.5));transition:filter .3s .5s}
+.ep.p3 .ev-hinge{transform:rotateX(-180deg)}
 .ep.p4 .ev-seal{opacity:1;transform:rotate(-7deg)}
-.ep.p4 .ev-b>.ev-in{visibility:visible}
+.ep.p4 :is(.ev-b>.ev-in,.ev-mid){visibility:visible}
 .ep.p5 :is(.ev-x,.wc-card){visibility:hidden}
 .ep.p5 .ev{transform:none}
-.ep.p5 .ev-y{filter:drop-shadow(0 2.6cqw 2.6cqw rgba(84,58,28,.32))}
+.ep.p4 .ev-y{filter:drop-shadow(0 .35cqw .4cqw rgba(64,42,16,.36)) drop-shadow(0 2.6cqw 2.8cqw rgba(84,58,28,.3))}
 .ep.p5 .ev-flip{transform:rotateY(180deg)}
+.ep.p5 .ev-b::after{opacity:1}.ep.p5 .ev-f::after{opacity:0;transition-delay:.42s}
 .ep.p5.over .ev-flip{transform:none}
-.ev-f p{position:absolute;margin:0;font-family:var(--hand);font-weight:300;line-height:1.35;white-space:nowrap;mix-blend-mode:multiply}
-.ev-f p i{font-style:normal;opacity:.72}.ev-f p b{font-weight:300;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.ep.p5.over .ev-b::after{opacity:0;transition-delay:.42s}.ep.p5.over .ev-f::after{opacity:1;transition-delay:0s}
+/* the address side: both names in one hand, near in size */
+.ev-f p{position:absolute;margin:0;font-family:var(--hand);font-weight:300;line-height:1.4;white-space:nowrap;opacity:.94}
+.ev-f p i{font-style:normal;font-size:.68em;opacity:.8;margin-inline-end:.18em}.ev-f p b{font-weight:300;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 [dir=rtl] .ev-f p{direction:rtl}[dir=ltr] .ev-f p{direction:ltr}
-.ev-from{left:5%;top:7%;max-width:40%;font-size:2.7cqw}
-.ev-to{left:12%;right:12%;top:57%;font-size:7.4cqw;text-align:center}
-.ev-to i{font-size:.5em}.ev-to b{max-width:84%}
+.ev-from{left:6.5%;top:8.5%;max-width:36%;font-size:3.7cqw;rotate:-1deg}
+.ev-to{left:14%;right:14%;top:57%;font-size:6.2cqw;text-align:center;rotate:-1.6deg}
+.ev-to b{max-width:82%}
 .ev-f p{clip-path:inset(-20% 0 -20% 100%)}[dir=ltr] .ev-f p{clip-path:inset(-20% 100% -20% 0)}
-.ep.p6 .ev-f p{clip-path:inset(-20% 0 -20% 0)!important;transition:clip-path .8s ease-in-out}.ep.p6 .ev-f .ev-from{transition-delay:.12s}
-.ev-st{position:absolute;right:4.5%;top:7%;width:17.5%;opacity:0;transform:translateY(-3cqw) scale(1.5) rotate(9deg);filter:drop-shadow(0 .2cqw .28cqw rgba(50,30,10,.45))}
-.ep.p6 .ev-st{opacity:1;transform:rotate(1.5deg);transition:transform .38s .55s cubic-bezier(.3,.9,.4,1),opacity .15s .55s}
-.ev-pm{position:absolute;right:7.5%;top:9%;width:47%;aspect-ratio:1860/1000;rotate:-5deg;opacity:0;transform:scale(1.5);mix-blend-mode:multiply}
+.ep.p6 .ev-f p{clip-path:inset(-20% 0 -20% 0)!important;transition:clip-path .9s ease-in-out}.ep.p6 .ev-f .ev-from{transition-delay:.12s}
+.ev-st{position:absolute;right:5.5%;top:8%;width:20%;opacity:0;transform:translateY(-3cqw) scale(1.4) rotate(9deg);
+  filter:drop-shadow(0 .08cqw .1cqw rgba(50,30,10,.55)) drop-shadow(.1cqw .35cqw .4cqw rgba(50,30,10,.32))}
+.ep.p6 .ev-st{opacity:1;transform:rotate(1.6deg);transition:transform .4s .6s cubic-bezier(.3,.9,.4,1),opacity .15s .6s}
+.ev-pm{position:absolute;right:13.5%;top:12.5%;width:45%;aspect-ratio:1860/1000;rotate:-6deg;opacity:0;transform:scale(1.45);mix-blend-mode:multiply}
 .ev-pm img{width:100%;height:100%}
-.ev-pm span{position:absolute;left:26.9%;top:50%;translate:-50% -50%;font:700 1.62cqw/1 Figtree,sans-serif;letter-spacing:.04em;color:#1f2436;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ep.p7 .ev-pm{opacity:.88;transform:none;transition:transform .2s cubic-bezier(.4,0,.6,1),opacity .1s}
-.ep.p7:not(.still) .ev-f{animation:evJolt .4s .18s ease-out}
-@keyframes evJolt{0%,100%{translate:0}25%{translate:0 .7cqw}}
+.ev-pm span{position:absolute;left:26.9%;top:50%;translate:-50% -50%;font:700 1.52cqw/1 Figtree,sans-serif;letter-spacing:.04em;color:#1f2436;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ep.p7 .ev-pm{opacity:.84;transform:none;transition:transform .2s cubic-bezier(.4,0,.6,1),opacity .1s}
+.ep.p7:not(.still) .ev-f>*{animation:evJolt .4s .18s ease-out}
+@keyframes evJolt{0%,100%{translate:0}25%{translate:0 .5cqw}}
 .ep.still :is(.ev,.ev *,.wc-card){transition:none!important}
+.ep.still :is(.ev-b,.ev-f)::after{transition:none!important}
 .wc-ln{position:absolute;left:55%;right:5.5%;top:47%;height:9.5%;border-bottom:1px solid #cfcac0;display:flex;align-items:flex-end;gap:1.4cqw;padding-bottom:.7cqw}
 .wc-ln+.wc-ln{top:59%}.wc-ln+.wc-ln+.wc-ln{top:71%}
 [dir=rtl] .wc-ln{direction:rtl}
@@ -825,8 +839,8 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
   .pk-meta b{font-size:.92rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .wr[open],.wr[open] .wr-card,.wc-card.stamped .wc-love,.wc-card.stamped .pk-flip,.ep .ev-f{animation:none!important}
-  .ep :is(.ev,.ev *,.wc-card){transition:none!important}
+  .wr[open],.wr[open] .wr-card,.wc-card.stamped .wc-love,.wc-card.stamped .pk-flip,.ep .ev-f>*{animation:none!important}
+  .ep :is(.ev,.ev *,.wc-card),.ep :is(.ev-b,.ev-f)::after{transition:none!important}
   .pk-ci,.pk-lean,.pk-flip,.pk-th,.wc-th,.wc-w,.pk-pic,.pol,.pol-ph img{transition:none!important}
   .pk-sea .sv-c .pk-pic,.pk-home .sv-c .pk-flip,.pk-dreams .sv-c .pk-pic,.pol-f{animation:none!important}
   .js .pk.reveal{opacity:1;transform:none}

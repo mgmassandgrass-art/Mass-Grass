@@ -1247,7 +1247,14 @@ wFit(q('msg'));
       $$('.wc-ink').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.ink === wc.i ? 'true' : 'false'); });
     };
     // the envelope: a box stands at step 0 (the card alone) to 7 (sealed, stamped, postmarked); the css knows each step
-    var wAt = function (box, n) { for (var j = 1; j < 8; j++) box.classList.toggle('p' + j, j <= n); };
+    var wLift = function (el, up) {                         // a hand picks it up a little and sets it down as it turns
+      if (reduced || !el.animate) return;
+      el.animate([{ translate: '0 0', scale: '1' }, { translate: '0 ' + -up + 'px', scale: '1.035', offset: .42 }, { translate: '0 0', scale: '1' }], { duration: 1150, easing: 'cubic-bezier(.4,0,.3,1)' });
+    };
+    var wAt = function (box, n) {
+      if (box.classList.contains('p5') !== n > 4 && !box.classList.contains('still')) wLift(box.querySelector('.ev-y'), 14);
+      for (var j = 1; j < 8; j++) box.classList.toggle('p' + j, j <= n);
+    };
     var wRun = function (box, steps, done) {                // [[ms to wait, step], ...]; a new run ends the one before
       clearTimeout(box._t); box.classList.remove('over', 'still');
       if (reduced) steps = [[0, steps[steps.length - 1][1]]];
@@ -1255,8 +1262,8 @@ wFit(q('msg'));
       (function next() { if (j === steps.length) { box._end = null; if (done) done(); return; } box._t = setTimeout(function () { wAt(box, steps[j++][1]); next(); }, steps[j][0]); })();
     };
     var WB = $('wcs'), RB = $('wrc');
-    var SEAL_IT = [[850, 1], [850, 2], [850, 3], [720, 4], [520, 5], [820, 6], [1150, 7]], OPEN_IT = [[60, 4], [980, 3], [300, 2], [780, 1], [850, 0]];
-    var wSide = function (back) { W1.classList.toggle('turn', back); };
+    var SEAL_IT = [[850, 1], [950, 2], [960, 3], [820, 4], [620, 5], [1080, 6], [1250, 7]], OPEN_IT = [[60, 4], [1200, 3], [320, 2], [880, 1], [900, 0]];
+    var wSide = function (back) { if (W1.classList.contains('turn') !== back) wLift(W1, 10); W1.classList.toggle('turn', back); };
     var wStep = function (n) { $$('.wc-step', WF).forEach(function (x) { x.hidden = x.dataset.step !== n; }); if (n === 'write') W1.classList.remove('stamped', 'hit'); };
     var wUndo = function () { if (WB.classList.contains('p1') || WB._end) wRun(WB, WB.classList.contains('p5') ? [[0, 4], [760, 2], [520, 1], [420, 0]] : [[0, 1], [420, 0]]); };
     // the card <-> the link
@@ -1289,10 +1296,10 @@ wFit(q('msg'));
     var wUnseal = function () {
       if (RB._end) return;
       RB.offsetWidth; wFace(true);
-      wRun(RB, OPEN_IT, function () { clearTimeout(wTm); wTm = setTimeout(function () { wFit(W2.querySelector('.wc-msg')); W2.classList.add('turn'); }, reduced ? 1200 : 1500); });
+      wRun(RB, OPEN_IT, function () { clearTimeout(wTm); wTm = setTimeout(function () { wFit(W2.querySelector('.wc-msg')); wLift(W2, 10); W2.classList.add('turn'); }, reduced ? 1200 : 1500); });
     };
     var wHash = function () { var m = /^#c=([\w-]+)$/.exec(location.hash), d = m && m[1].length < 4000 && wOpen(m[1]); if (d) wShow(d); else if (m) toast(T('رابط البطاقة غير مكتمل. انسخوه كاملًا وافتحوه من جديد.', 'This card’s link is incomplete. Copy all of it and open it again.')); };
-    var wTurn2 = function () { if (RB._end) return; if (RB.classList.contains('p7')) { wUnseal(); return; } clearTimeout(wTm); W2.classList.toggle('turn'); };
+    var wTurn2 = function () { if (RB._end) return; if (RB.classList.contains('p7')) { wUnseal(); return; } clearTimeout(wTm); wLift(W2, 10); W2.classList.toggle('turn'); };
     $('wropen').addEventListener('click', wUnseal);
     $('wrc').addEventListener('click', wTurn2);
     $('wrc').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wTurn2(); } });
@@ -1318,7 +1325,7 @@ wFit(q('msg'));
     });
     $('wcturn').addEventListener('click', function () { wSide(!W1.classList.contains('turn')); });
     WB.addEventListener('click', function () {              // while it is being sealed: straight to the end; then: the envelope's two sides
-      if (WB._end) WB._end(); else if (WB.classList.contains('p7')) WB.classList.toggle('over'); else wSide(!W1.classList.contains('turn'));
+      if (WB._end) WB._end(); else if (WB.classList.contains('p7')) { WB.classList.toggle('over'); wLift(WB.querySelector('.ev-y'), 14); } else wSide(!W1.classList.contains('turn'));
     });
     $('wcgo').addEventListener('click', function () {
       if (!wc.m.trim()) { wmsg.classList.add('bad'); wmsg.focus(); toast(T('اكتبوا كلمتكم أولًا.', 'Write your words first.')); return; }
