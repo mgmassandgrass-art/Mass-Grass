@@ -341,7 +341,7 @@ def home_scenes():
                      f'<span class="pk-face pk-back"><img src="assets/pcb-{pid}-1200.webp" alt="" loading="lazy" draggable="false"></span></span>', 'k-card')
 
     def art(pid, x, y, w, r, k, cls=''):
-        return piece('painting', pid, x, y, w, r, k, f'<img class="hc-print" src="assets/t-{pid}.webp" alt="" loading="lazy" draggable="false">', 'k-art ' + cls)
+        return piece('painting', pid, x, y, w, r, k, glass_pic(f't-{pid}.webp'), 'k-art ' + cls)
 
     def cal(pre, ms, href, ar, en, x, y, w, r, k):
         im = lambda m, c: f'<span class="hc-pg {c}"><img src="assets/{pre}-{m}.webp" alt="" loading="lazy" draggable="false"></span>'
@@ -350,7 +350,7 @@ def home_scenes():
                   f'<span class="hc-pgs" data-ms="{" ".join(ms)}" data-pre="{pre}" style="aspect-ratio:{w0}/{h0}">{im(ms[1], "un")}{im(ms[0], "up")}</span>', 'k-cal')
 
     n = {k: len(KIND[k]) for k in ('painting', 'sticker', 'postcard')}
-    book = '<img class="hc-print bk" src="assets/book/pg-01.webp" alt="" loading="lazy" draggable="false">'
+    book = glass_pic('book/pg-01.webp')
     scenes = [
         ('stk', 'stickers.html', 'الملصقات', 'Stickers', f'{n["sticker"]} ملصقًا', f'{n["sticker"]} stickers',
          stk('s-lemons', 3, 7, 16, -7, 0) + stk('s-olives', 28, 2, 17, 5, 1) + stk('s-kaak', 54, 6, 16, -4, 2) + stk('s-pomegranate', 79, 3, 17, 7, 3)
@@ -360,17 +360,17 @@ def home_scenes():
          card('hero', 1, 10, 31, -5, 0) + card('dovegirl', 34, 4, 31, 3, 1) + card('boatman', 67, 11, 31, 6, 2)
          + card('house', 4, 54, 31, 4, 3) + card('pflower', 36, 50, 31, -3, 4) + card('waves', 68, 56, 30, -6, 5)),
         ('art', 'paintings.html', 'اللوحات', 'Paintings', f'{n["painting"]} لوحة', f'{n["painting"]} paintings',
-         art('deirbalah', 31, 17, 38, -27, 0, 'f1') + art('pelephant', 31, 13, 38, 27, 1, 'f5') + art('alley', 31, 14, 38, -13.5, 2, 'f2')
-         + art('guitar', 31, 13, 38, 13.5, 3, 'f4') + art('sparklers', 30.5, 9, 39, 0, 4, 'f3')),
+         art('deirbalah', 32.5, 13, 35, -30, 0, 'f1') + art('seafish', 32.5, 11, 35, 30, 1, 'f5') + art('pmoonsleep', 32.5, 12, 35, -15, 2, 'f2')
+         + art('alley', 32.5, 12, 35, 15, 3, 'f4') + art('sparklers', 32.5, 8, 35, 0, 4, 'f3 front')),
         ('cal', 'calendars.html', 'تقاويم 2027', 'Calendars 2027', 'ثلاثة تقاويم', 'three calendars',
-         cal('ps', ['06', '07', '09', '04'], 'calendars.html#palestine', 'فلسطين عبر الزمان', 'Palestine through time', 1, 17, 34, -6, 0)
-         + cal('gz', ['10', '11', '12', '08'], 'gaza.html', 'أماكن من غزة', 'Places in Gaza', 69, 13, 29, 6, 1)
-         + cal('v2', ['01', '02', '03', '04'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 31, 4, 39, 0, 2)),
+         cal('ps', ['06', '07', '09', '04'], 'calendars.html#palestine', 'فلسطين عبر الزمان', 'Palestine through time', 8, 22, 26, -6, 0)
+         + cal('gz', ['10', '11', '12', '08'], 'gaza.html', 'أماكن من غزة', 'Places in Gaza', 67, 19, 23, 6, 1)
+         + cal('v2', ['01', '02', '03', '04'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 35, 13, 30, 0, 2)),
         ('mix', '#cols', 'المنوّعات', 'A bit of everything', 'من كل مجموعة قطعة', 'one of each',
-         art('seafish', 4, 6, 28, -7, 0) + card('boattop', 63, 5, 35, 6, 1)
-         + cal('v2', ['05', '06', '08', '10'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 69, 42, 27, -5, 2)
-         + it(31, 14, 36, 2, 3, 'book.html', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', book, 'k-art')
-         + stk('s-kaak', 10, 68, 19, 6, 4) + stk('s-jaffa', 53, 73, 19, -8, 5)),
+         art('pmoon', 5, 8, 27, -7, 0) + card('boattop', 63, 5, 35, 6, 1)
+         + cal('v2', ['05', '06', '08', '10'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 69, 42, 24, -5, 2)
+         + it(33, 15, 32, 2, 3, 'book.html', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', book, 'k-art')
+         + stk('s-kaak', 12, 66, 17, 6, 4) + stk('s-jaffa', 53, 70, 17, -8, 5)),
     ]
     st = ''.join(f'<div class="hc hc-{k}{" on" if i == 0 else ""}" data-i="{i}">{x}</div>' for i, (k, u, a, en, ca, ce, x) in enumerate(scenes))
     cap = ''.join(f'<a href="{u}" class="hs-cap"{"" if i == 0 else " hidden"}><span class="hs-eye" data-en="From the collections">من المجموعات</span>'
@@ -382,22 +382,57 @@ def home_scenes():
             f'<div class="hs-dots" id="hsdots" role="group" aria-label="المجموعات" data-en-label="Collections">{dots}</div></div>\n    </div>')
 
 
+def glass_pic(f, cls=''):
+    """A picture that fills its frame to the edge, under a thin sheet of glass (no white border)."""
+    w, h = pic_size(f)
+    return f'<span class="gl {cls}" style="aspect-ratio:{w}/{h}"><img src="assets/{f}" alt="" loading="lazy" draggable="false"></span>'
+
+
+def home_cards():
+    """The seven collections (the reference's cards: 2+1, 3, 1+2): a well with the pieces themselves, a number on its edge,
+    the kind in the card's own accent. The pieces open out as the card arrives and answer the pointer."""
+    n = {k: len(KIND[k]) for k in ('painting', 'sticker', 'postcard')}
+    cut = lambda f, c: f'<img class="{c}" src="assets/{f}.webp" alt="" loading="lazy" draggable="false">'
+    pc = lambda k, c: (f'<span class="{c} pcf"><span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
+                       f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></span>')
+    stk = ''.join(f'<span class="sx" style="left:{x}%;top:{y}%;width:{w}%;rotate:{r}deg;--i:{i}">{peel(k + ".webp")}</span>' for i, (k, x, y, w, r) in enumerate([
+        ('s-pomegranate', 5, 6, 29, -7), ('s-kaak', 37, 3, 27, 5), ('s-olives', 67, 6, 29, -5),
+        ('s-jug', 7, 52, 26, 5), ('s-cactus', 36, 52, 29, -5), ('s-lemons', 69, 50, 26, 7)]))
+    C = [
+        ('big', 'paintings.html', '#25697a', 'gal', glass_pic('t-pmoonsleep.webp', 'l') + glass_pic('t-deirbalah.webp', 'r') + glass_pic('t-sparklers.webp', 'c'),
+         'لوحات', 'Paintings', 'لوحات للطباعة والتأطير', 'Paintings to print and frame',
+         'إحدى وعشرون لوحة مائية للبحر والأزقة والبيت، بملفات عالية الدقة.', 'Twenty-one watercolours of the sea, the alleys and home, as high-resolution files.'),
+        ('', 'calendars.html#bottles', '#7c5f22', 'cuts', cut('cdp-04', 'l') + cut('cdp-07', 'r') + cut('cdp-01', 'c'),
+         'تقويم', 'Calendar', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 'تقويم المكتب لسنة 2027: قارورة لكل شهر.', 'The 2027 desk calendar: a bottle for every month.'),
+        ('', 'calendars.html#palestine', '#5d6b2c', 'cuts two', cut('pdc-10', 'l') + cut('pdc-06', 'c'),
+         'تقويم', 'Calendar', 'فلسطين عبر الزمان', 'Palestine through time', 'اثنا عشر مكانًا وحرفته، مكان لكل شهر.', 'Twelve places and their crafts, one for each month.'),
+        ('', 'stickers.html', '#b03a24', 'stks', stk,
+         'ملصقات', 'Stickers', 'ملصقات من البلاد', 'Stickers from home', 'ليمون وكعك وزيتون وإبريق الفخار، مقصوصة على حوافها.', 'Lemons, ka’ak, olives and the clay jug, cut along their edges.'),
+        ('', 'postcards.html', '#2c6484', 'pcs', pc('boattop', 'l') + pc('dovegirl', 'r') + pc('hero', 'c'),
+         'بطاقات', 'Postcards', 'البطاقات البريدية', 'Postcards', 'خمس عشرة لوحة على بطاقات، وعلى ظهرها كلمة من فرح.', 'Fifteen paintings as postcards, with Farah’s note on the back.'),
+        ('', 'gaza.html', '#a04a22', 'cuts two', cut('gzc-08', 'l') + cut('gzc-10', 'c'),
+         'تقويم', 'Calendar', 'أماكن من غزة', 'Places in Gaza', 'تقويم صغير لأماكن من غزة، وفي كل صفحة حكاية تُفتح.', 'A small calendar of places in Gaza; every page opens a story.'),
+        ('big', 'book.html', '#6d5130', 'gal', glass_pic('book/pg-02.webp', 'l') + glass_pic('book/pg-03.webp', 'r') + glass_pic('book/pg-01.webp', 'c'),
+         'كتاب', 'The book', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', 'نص نجلاء عبد اللطيف ورسوم فرح: كيف لم يُضِع أجدادنا شيئًا.', 'Text by Najla Abdellatif, drawings by Farah: how our grandparents wasted nothing.'),
+    ]
+    return ''.join(
+        f'<a href="{u}" class="cc {b} reveal" style="--acc:{acc}"><div class="cc-pic"><div class="cmp cmp-{m}">{x}</div></div>'
+        f'<div class="cc-body"><span class="cc-no">{pad(i + 1)}</span><span class="cc-k" data-en="{e(ken)}">{kar}</span><h3 data-en="{e(ten)}">{tar}</h3>'
+        f'<span class="cc-rule" aria-hidden="true"></span><p data-en="{e(den)}">{dar}</p><span class="cc-go" data-en="Browse the collection">تصفّحوا المجموعة</span></div></a>'
+        for i, (b, u, acc, m, x, kar, ken, tar, ten, dar, den) in enumerate(C))
+
+
 def pic_size(f):
     from PIL import Image
     return Image.open(os.path.join(ASSETS, f)).size
 
 
 def build_home():
-    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar')).replace('%HS%', home_scenes())
+    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar')).replace('%HS%', home_scenes()).replace('%CARDS%', home_cards())
     links = {
         'See the calendars': 'calendars.html', 'Order the calendar': 'calendars.html#order', 'All pieces': 'calendars.html',
         'Request a design': '#', 'Read the whole story': 'story.html',
     }
-    # point the stand-in links of step 2 at the new pages
-    hrefs = ['paintings.html', 'calendars.html#bottles', 'calendars.html#palestine', 'stickers.html',
-             'postcards.html', 'gaza.html', 'book.html']
-    cards = iter(hrefs)
-    body = re.sub(r'<a href="#" class="cc([^"]*)" data-soon', lambda m: f'<a href="{next(cards)}" class="cc{m.group(1)}"', body)
     for en, href in links.items():
         if href == '#':
             continue

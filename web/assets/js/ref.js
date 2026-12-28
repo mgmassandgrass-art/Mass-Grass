@@ -588,6 +588,14 @@
     addEventListener('pointerup', end); addEventListener('pointercancel', function () { x0 = null; });
     st.addEventListener('click', function (e) { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
 
+    // the fan of paintings: the one under the pointer comes to the front and stays there until another is chosen
+    var fan = sc.filter(function (x) { return x.classList.contains('hc-art'); })[0];
+    var front = function (k) { $$('.hc-i', fan).forEach(function (x) { x.classList.toggle('front', x === k); }); };
+    if (fan) {
+      fan.addEventListener('pointerover', function (e) { var k = e.pointerType === 'mouse' && e.target.closest('.hc-i'); if (k) front(k); });
+      fan.addEventListener('focusin', function (e) { front(e.target.closest('.hc-i')); });
+    }
+
     // a calendar turns its month over the top; the next one is already lying under it
     var turnPg = function (k) {
       var b = k.querySelector('.hc-pgs'), up = b.querySelector('.up'), un = b.querySelector('.un');
@@ -628,6 +636,7 @@
       var l = $$('.hc-i', sc[cur]), k = l[Math.floor(Math.random() * l.length)];
       $$('.hc-i.play', hs).forEach(function (x) { x.classList.remove('play'); });
       if (k.classList.contains('k-cal')) { turnPg(k); return; }
+      if (sc[cur] === fan) { front(k); return; }
       k.classList.add('play'); setTimeout(function () { k.classList.remove('play'); }, 1200);
     }, 1500);
   })();

@@ -720,6 +720,11 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   build.py puts them in place of `%HS%`; `.hc-*` in pages.css; code in ref.js): eleven small stickers slapped on, peeling under the pointer;
   six postcards posted in, turning to their backs; five paintings opening as a fan; the three calendars swinging in, their months turning
   over the top under the pointer; a mixed table (`.hc-mix`). Dots, swipe; on phones the pieces show their trick by themselves.
+  Paintings fill their frame under glass (`glass_pic()` / `.gl`: rim of light + sheen, never a white border); in the fan the one under the
+  pointer comes to the front (`.front`). The stage is always 4:3 (`.hs-stage` width follows the window's height), so pieces never reach the caption.
+- Home, the rest (owner, 28 Dec, after the reference): seven glass cards (`home_cards()`, `.cc` + `.cmp-*`, each with its accent `--acc`;
+  the pieces open out on arrival, and peel / flip / spread under the pointer); the story on a glass sheet over the painting `hero.webp`
+  (`.st-g`); about and questions as frosted rows that open smoothly.
 - One pair of edges for the whole site (owner, 28 Dec): `--gut` / `--edge` at the end of `pages.css` (5vw, 18-64px; content at most
   1280px) for header, sections and footer of the reference pages; `--mx-side` in `web/assets/css/mx.css` is the same for the older
   pages. New containers go in that list; never give a section its own max-width or side padding.
