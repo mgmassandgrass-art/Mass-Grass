@@ -346,3 +346,15 @@ dialog.peek[open]{animation:mxFade .25s ease both}
 /* the first introduction of a page is short, so the pieces start in the first screen */
 main>section:first-child .mx-intro{padding-top:clamp(40px,5.6vw,80px);padding-bottom:clamp(32px,3.4vw,48px)}
 main>section:first-child .mx-intro h1{margin:12px 0 16px}
+
+/* ---------- buttons and fields: the same small soft corner as the rest of the site (owner, 28 Dec 2026) ---------- */
+:root{--rb:8px}
+html body :is(.ink,.ghost,.go,.order,.add,.pbtn,.tbtn,.bk-btn,.mx-up,.x,.sheetx,.linkb.danger,.mxc-add,.mxc-tg,.shr,.pk-z,.pk-ar,.psb,.by-row .qty,.co-ls .qty,.peek .pk-th button,.mn-lang button,.by-ab,.skip,.bagb .bn){border-radius:var(--rb)!important}
+html body :is(input:not([type=radio],[type=checkbox],.sr),select,textarea){border-radius:var(--rb)!important}
+html body :is(.by-row .qty,.co-ls .qty){overflow:hidden}
+html body .shipf .tel :is(.dial,span){border-radius:0!important;border-start-start-radius:var(--rb)!important;border-end-start-radius:var(--rb)!important}
+html body .shipf .tel input{border-start-start-radius:0!important;border-end-start-radius:0!important}
+html body :is(.by-o,.bb-opt,.by-th button,.cm-pick img){border-radius:var(--rb)}
+/* joined choices: only the row's outer corners */
+@media (min-width:561px){html body .cm-what label:nth-of-type(1){border-start-start-radius:var(--rb);border-end-start-radius:var(--rb)}html body .cm-what label:nth-of-type(4){border-start-end-radius:var(--rb);border-end-end-radius:var(--rb)}}
+@media (max-width:560px){html body .cm-what label:nth-of-type(1){border-start-start-radius:var(--rb)}html body .cm-what label:nth-of-type(2){border-start-end-radius:var(--rb)}html body .cm-what label:nth-of-type(3){border-end-start-radius:var(--rb)}html body .cm-what label:nth-of-type(4){border-end-end-radius:var(--rb)}}

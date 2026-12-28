@@ -736,3 +736,5 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Worker's CSP has `font-src 'self' data:` for it.
 - Type is smaller and pictures larger on all the reference pages (owner, 26 Dec): overrides at the end of `pages.css`.
 - Menu: calendars, paintings, stickers, postcards, more designs, then "Request a design" set apart (`data-req`).
+- Buttons (owner, 28 Dec): a small soft corner everywhere, never a pill: `--rb` 8px (buttons, chips, tabs, arrows, fields) and `--rb-o` 12px
+  (the tray round tabs) in `_src/glass.css`; the older pages get the same `--rb` at the end of `mx.css`. Never write 999px on a button.
