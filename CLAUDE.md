@@ -705,11 +705,15 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
-- Calendar done (round 2, after the reference's `/exclusive/` page; since 19 Dec it uses the shared site header and footer, named "التقاويم" in the menu, at the owner's request): month wheel in the hero, desk calendar as a deck of pages
-  that turn over the top (`.xc-card`, `makeDeck` in ref.js) with a rail of 12, three calendars swaying on a wire, Places in
-  Gaza as a deck beside a journey line, Palestine photos by swatch, the set (postcards and stickers), how to order, the countdown.
-  Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on
-  the Worker. Next: book, story, home, piece.
+- Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):
+  (1) `.rg` in pages.css / ref.js: only the twelve bottles on an oval round "تقويم 2027"; the section is sticky and the scroll turns
+  the ring; under the pointer (tap, focus) a paper tag with the month and its line hangs by a string tied at `NECK[i]`, always
+  towards the middle, the words fade; a mouse click goes down to that month. (2) Three calendars, one layout (`.cy`): photograph
+  stage + words + the twelve pages under it (`pages12()`, press = large page and the calendar turns to it). `makeCal()` draws the
+  front page as a bent WebGL2 mesh textured with the month's own photograph (`QUAD` = page corners in the photo), the next month's
+  photograph underneath: the desk calendar (`cd-MM`) is torn along the rings and falls, the cards of Palestine (`pdc-MM`) and Gaza
+  (`gzc-MM`) are drawn up out of the stand; it follows the hand when dragged; no WebGL or reduced motion = a plain swap. Then how to
+  order, the countdown, postcards and stickers. `checks/calendars.json` passes. Next: book, story, piece.
 - Home, first section (owner, 28 Dec, latest): words on one side; on the other, with no box, three cut-out calendars on their stands
   (`.cg-st#cgs`, `cdp-*` bottles, `pdc-*` Palestine, `gzc-*` Gaza, made by `tools/calendar_trio.py`): one in front, two a little smaller (.84; the owner found big ones too much)
   behind. They go round every 4.2s and a calendar changes its month while it is at the back; a click on a back one, a dot or a swipe

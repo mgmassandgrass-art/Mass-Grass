@@ -465,38 +465,38 @@ def build_calendars():
     cp, gp = C['pages'], G['pages']
     mar = [p['n'][1] for p in cp[1:]]
     men = [p['n'][0] for p in cp[1:]]
-    dtone = cal_tones([f't-v2-{pad(i+1)}.webp' for i in range(12)])
-    gtone = cal_tones([f'gz-{pad(i+1)}.webp' for i in range(12)], .28)
-    ptone = ['#ecd9cc', '#dfe3d2', '#d9e2e2']
+    pp = P['pages']
     data = {
-        'desk': [{'n': [mar[i], men[i]], 'q': [cp[i+1]['q'][1], cp[i+1]['q'][0]], 'tone': dtone[i]} for i in range(12)],
-        'gaza': [{'n': [gp[i+1]['n'][1], gp[i+1]['n'][0]], 'q': [gp[i+1]['q'][1], gp[i+1]['q'][0]], 'tone': gtone[i]} for i in range(12)],
-        'pal': ptone,
+        'desk': [{'n': [mar[i], men[i]], 'q': [cp[i+1]['q'][1], cp[i+1]['q'][0]]} for i in range(12)],
+        'pal': [{'n': [mar[i], men[i]], 'q': [pp[i+1]['n'][1], pp[i+1]['n'][0]]} for i in range(12)],
+        'gaza': [{'n': [gp[i+1]['n'][1], gp[i+1]['n'][0]], 'q': [gp[i+1]['q'][1], gp[i+1]['q'][0]]} for i in range(12)],
     }
-    slots = ''.join(
-        f'<button type="button" class="xc-slot{" is-on" if i == 0 else ""}" style="--a:{i*30}deg" data-i="{i}" aria-label="{e(mar[i])}" data-en-label="{e(men[i])}">'
-        f'<span class="xc-up"><img src="assets/t-v2-{pad(i+1)}.webp" alt="" width="220" height="309"></span></button>' for i in range(12))
-    deck = lambda pre, w, h, lab: ''.join(
-        f'<button type="button" class="xc-card" data-i="{i}" style="--k:{min(i, 5)};z-index:{40 - i}"{" tabindex=-1 aria-hidden=true" if i else ""}'
-        f' aria-label="{e(lab[i][0])}" data-en-label="{e(lab[i][1])}"><img src="assets/{pre}-{pad(i+1)}.webp" alt="" width="{w}" height="{h}"'
-        f'{" loading=lazy" if i > 2 else ""}></button>' for i in range(12))
-    dlab = [(mar[i], men[i]) for i in range(12)]
-    glab = [(gp[i+1]['n'][1], gp[i+1]['n'][0]) for i in range(12)]
-    rail = ''.join(
-        f'<button type="button" class="xc-rail-i{" is-on" if i == 0 else ""}" data-i="{i}" style="--tone:{dtone[i]}">'
-        f'<img class="xc-rail-f" src="assets/t-v2-{pad(i+1)}.webp" alt="" width="220" height="309" loading="lazy"><b>{pad(i+1)}</b>'
-        f'<span data-en="{e(men[i])}">{mar[i]}</span></button>' for i in range(12))
-    stops = ''.join(
-        f'<li><button type="button" class="xc-stop{" is-on" if i == 0 else ""}" data-i="{i}"><i aria-hidden="true"></i><span class="xc-stop-n">{pad(i+1)}</span>'
-        f'<b data-en="{e(gp[i+1]["n"][0])}">{gp[i+1]["n"][1]}</b></button></li>' for i in range(12))
-    pal = [('pm-2', 'حزيران على حامله', 'June on its stand', 'var(--coral)'), ('pm-3', 'شباط وأيار', 'February and May', 'var(--sage)'),
-           ('pm-4', 'تشرين الأول وكانون الأول', 'October and December', 'var(--aqua)')]
-    pal_sw = ''.join(
-        f'<button type="button" class="xc-swatch{" is-on" if i == 0 else ""}" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}"><i style="--sw:{c}"></i>{t(ar, en)}</button>'
-        for i, (k, ar, en, c) in enumerate(pal))
-    pal_ph = ''.join(
-        f'<img class="xc-cw{" is-on" if i == 0 else ""}" src="assets/{k}.webp" alt="" width="1800" height="1200"{" loading=lazy" if i else ""}>'
-        for i, (k, ar, en, c) in enumerate(pal))
+    bottles = ''.join(
+        f'<li class="rg-b"><button type="button" data-i="{i}" aria-label="{e(mar[i])}" data-en-label="{e(men[i])}">'
+        f'<img src="assets/bt-{pad(i+1)}.webp" alt="" width="250" height="360" draggable="false"></button></li>' for i in range(12))
+
+    def stage(key, pre, w, h, k0, q0):
+        """the calendar itself (a real photograph per month); ref.js takes its front page off"""
+        return f'''<div class="cy-stage {'desk' if key == 'desk' else 'cut'} reveal xc-rv" id="cy-{key}" data-cy="{key}" data-pre="{pre}" tabindex="0" role="group" aria-label="التقويم، شهرًا بعد شهر" data-en-label="The calendar, month by month">
+      <img class="cy-base" src="assets/{pre}-01.webp" alt="" width="{w}" height="{h}" draggable="false">
+      <canvas class="cy-gl" aria-hidden="true"></canvas>
+      <div class="cy-ctl">
+        <button type="button" class="arr" data-d="-1" aria-label="الشهر السابق" data-en-label="Previous month">{SVG['prev']}</button>
+        <span class="cy-at"><b>01</b> / 12</span>
+        <button type="button" class="arr" data-d="1" aria-label="الشهر التالي" data-en-label="Next month">{SVG['next']}</button>
+      </div>
+    </div>'''
+
+    def pages12(key, pre, w, h, tw, items):
+        """the twelve pages under a calendar: a press opens the page large and turns the calendar to it"""
+        return (f'<ol class="cy-pages reveal xc-rv" id="pg-{key}">' + ''.join(
+            f'<li><button type="button" class="cy-pg{" is-on" if i == 0 else ""}" data-i="{i}" data-lb="assets/{pre}-{pad(i+1)}.webp" data-cap="{e(ar)}" data-en-cap="{e(en)}">'
+            f'<img src="assets/{pre}-{pad(i+1)}.webp" srcset="assets/t-{pre}-{pad(i+1)}.webp {tw}w, assets/{pre}-{pad(i+1)}.webp {w}w" sizes="(max-width:860px) 30vw, 15vw" alt="" width="{w}" height="{h}" loading="lazy">'
+            f'<span><b>{pad(i+1)}</b> <span data-en="{e(en)}">{ar}</span></span></button></li>' for i, (ar, en) in enumerate(items)) + '</ol>')
+
+    def now(d):
+        return (f'<p class="cy-now" aria-live="polite"><b class="cy-n">{d[0]["n"][0]}</b><span class="cy-q hand">{d[0]["q"][0]}</span></p>')
+    names = [(mar[i], men[i]) for i in range(12)]
     chip = lambda ar, en: f'<span class="chip" data-en="{e(en)}">{ar}</span>'
     cd = '''<div class="cd" data-cd role="timer" aria-live="off">
     <span class="cd-c"><b data-k="d">00</b><small data-en="days">أيام</small></span>
@@ -504,119 +504,95 @@ def build_calendars():
     <span class="cd-c"><b data-k="m">00</b><small data-en="minutes">دقائق</small></span>
     <span class="cd-c"><b data-k="s">00</b><small data-en="seconds">ثوانٍ</small></span>
   </div>'''
-    wall = lambda href, src, w, h, ar, en, sar, sen, cls='': (
-        f'<a href="{href}" class="xc-wall-i reveal xc-rv{cls}"><span class="xc-hang"><span class="xc-pin" aria-hidden="true"></span>'
-        f'<span class="xc-swing"><span class="xc-string" aria-hidden="true"></span><span class="xc-clip" aria-hidden="true"></span>'
-        f'<span class="xc-sheet"><img src="assets/{src}.webp" alt="" width="{w}" height="{h}" loading="lazy"><i class="xc-sheen" aria-hidden="true"></i></span></span></span>'
-        f'<b class="xc-wall-n" data-en="{e(en)}">{ar}</b><small data-en="{e(sen)}">{sar}</small></a>')
     body = f'''<script type="application/json" id="caldata">{json.dumps(data, ensure_ascii=False)}</script>
 
-<!-- hero: the twelve months on a turning wheel round the year -->
-<section class="xc-hero" id="xtop" aria-labelledby="xch">
-  <div class="xc-hgrid">
-    <div class="xc-txt reveal xc-rv">
-      <span class="eye"><i class="dot xc-pulse" aria-hidden="true"></i><span data-en="New · until the first day of 2027">جديد · حتى أول يوم في 2027</span></span>
-      <h1 class="disp xc-h1" id="xch"><span class="xc-h1-a" data-en="Calendar 2027">تقويم 2027</span><span class="xc-h1-b" data-en="A whole year of stories">سنةٌ كاملة من الحكايات</span></h1>
-      <p class="lead xc-lead" data-en="Three calendars that Farah painted in Gaza: a desk calendar with a bottle for every month, Palestine through time and space, and a small calendar of places in Gaza. A high-resolution PDF, or printed on card and shipped with its stand.">ثلاثة تقاويم رسمتها فرح في غزة: تقويم مكتب بقارورة لكل شهر، وفلسطين عبر الزمان والمكان، وتقويم صغير لأماكن من غزة. ملف PDF عالي الدقة، أو مطبوعًا على كرتون ويصلكم مع حامله.</p>
-      <div class="ctas">
-        <a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a>
-        <a href="#bottles" class="btn ghost" data-en="See the pages">تصفّحوا الصفحات</a>
-      </div>
-      <div class="xc-facts">
-        <div><b>3</b><span data-en="calendars">تقاويم</span></div>
-        <div><b>12</b><span data-en="months in each">شهرًا في كل تقويم</span></div>
-        <div><b>39</b><span data-en="painted pages">صفحة مرسومة</span></div>
-        <div><b>2</b><span data-en="ways: PDF or printed">صيغتان: PDF ومطبوع</span></div>
-      </div>
+<!-- the twelve bottles of the calendar stand round the year and turn with the scroll; a bottle under the pointer hangs its paper tag -->
+<section class="rg" id="xtop" aria-labelledby="xch">
+  <div class="rg-in" id="rg">
+    <ul class="rg-list" id="rglist">{bottles}</ul>
+    <div class="rg-mid">
+      <h1 class="disp" id="xch" data-en="Calendar 2027">تقويم 2027</h1>
+      <p class="hand" data-en="A bottle for every month">قارورة لكل شهر</p>
+      <a href="#bottles" class="btn ink" data-en="See the calendars">تصفّحوا التقاويم</a>
     </div>
-    <div class="xc-stage xc-hst reveal xc-rv" id="hst" style="--tone:{dtone[0]}">
-      <div class="xc-wheel">
-        <div class="xc-ring" id="ring" style="--rot:0deg">{slots}</div>
-        <div class="xc-hub"><b>2027</b><span id="rgm" data-en="{e(men[0])}">{mar[0]}</span><small id="rgq">{cp[1]['q'][1]}</small></div>
-      </div>
-      <p class="xc-cap" data-en="Things kept in bottles, the 2027 desk calendar">أشياء نحفظها في قوارير، تقويم المكتب 2027</p>
-    </div>
+    <svg class="rg-cord" aria-hidden="true"><path/><path/><path/></svg>
+    <div class="rg-tag" id="rgtag" role="status"><i></i><b></b><span class="hand"></span></div>
   </div>
 </section>
 
-<!-- 01 the desk calendar: a deck of pages, the front one turned over the top -->
-<section class="xc-sec" id="bottles" aria-labelledby="h01">
-  <div class="xc-dgrid">
-    <div class="xc-stage xc-dst reveal xc-rv" id="dks" style="--tone:{dtone[0]}">
-      <span class="xc-word" id="dkw" aria-hidden="true">{mar[0]}</span>
-      <div class="xc-deck" id="dkd">{deck('v2', 1100, 1545, dlab)}</div>
-      <div class="xc-ctl">
-        <button type="button" class="xc-btn" data-d="-1" aria-label="الشهر السابق" data-en-label="Previous month">{SVG['prev']}</button>
-        <p class="xc-dcap"><b id="dkn">01</b> <span id="dkm">{mar[0]}</span></p>
-        <button type="button" class="xc-btn" data-d="1" aria-label="الشهر التالي" data-en-label="Next month">{SVG['next']}</button>
-      </div>
-    </div>
+<!-- 01 the desk calendar -->
+<section class="xc-sec cy" id="bottles" aria-labelledby="h01">
+  <div class="cy-grid">
+    {stage('desk', 'cd', 1440, 1080, 0, 0)}
     <div class="xc-copy reveal xc-rv">
       <span class="xc-no"><b>01</b>{t('تقويم المكتب · A5', 'Desk calendar · A5')}</span>
-      <h2 class="disp xc-h2" id="h01" data-en="Twelve months, and a bottle for every month">اثنا عشر شهرًا، وقارورة لكل شهر</h2>
-      <p class="xc-lead" data-en="Farah painted something we keep for every month of 2027: a star, a heart, the sea. The weeks start on Saturday, and the cover holds the whole year.">رسمت فرح لكل شهر من 2027 شيئًا نحفظه: نجمة، قلبًا، بحرًا. يبدأ الأسبوع يوم السبت، ويحمل الغلاف السنة كلها.</p>
-      <p class="xc-q" id="dkq">{cp[1]['q'][1]}</p>
-      <div class="chips-row">{chip('13 صفحة: الغلاف و12 شهرًا', '13 pages: the cover and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}{chip('كرتون مطفأ 300 غرام', '300 gsm matte card')}</div>
+      <h2 class="disp xc-h2" id="h01" data-en="Things kept in bottles">أشياء نحفظها في قوارير</h2>
+      <p class="xc-lead" data-en="Farah painted something we keep for every month of 2027: a star, a heart, the sea. The weeks start on Saturday.">رسمت فرح لكل شهر من 2027 شيئًا نحفظه: نجمة، قلبًا، بحرًا. يبدأ الأسبوع يوم السبت.</p>
+      {now(data['desk'])}
       <div class="ctas">{btn_add('calendar', 'calendar-2027', 'اطلبوا تقويم القوارير', 'Order the bottles calendar')}{print_link('calendar-2027')}</div>
-      <p class="xc-price">{price('calendar')} PDF · {price('calendarPrint')} {t('مطبوعًا', 'printed')}</p>
+      <p class="xc-price">{price('calendar')} PDF · {price('calendarPrint')} {t('مطبوعًا مع حامله', 'printed, with its stand')}</p>
     </div>
   </div>
-  <div class="xc-rail-row reveal xc-rv" id="dkrow">{rail}</div>
+  {pages12('desk', 'v2', 1100, 1545, 220, names)}
 </section>
 
-<!-- 02 the three calendars, hanging on one wire -->
-<section class="xc-sec" id="three" aria-labelledby="h02">
-  <div class="xc-head reveal xc-rv">
-    <span class="xc-no"><b>02</b>{t('ثلاثة تقاويم · 2027', 'Three calendars · 2027')}</span>
-    <h2 class="disp xc-h2" id="h02" data-en="Three calendars, three stories">ثلاثة تقاويم، ثلاث حكايات</h2>
-    <p class="xc-lead" data-en="Things kept in a bottle, Palestine's crafts and places across time, and the places of Gaza that Farah passed through. Each one holds a whole year.">أشياء نحفظها في قارورة، وحِرف فلسطين وأماكنها عبر الزمان، وأماكن من غزة مرّت بها فرح. وكل تقويم يحمل سنة كاملة.</p>
-  </div>
-  <div class="xc-walls">
-    <span class="xc-rail" aria-hidden="true"></span>
-    {wall('#bottles', 'v2-00', 1100, 1545, 'أشياء نحفظها في قوارير', 'Things kept in bottles', 'A5 · 2027', 'A5 · 2027')}
-    {wall('#palestine', 'ps-00', 1100, 1561, 'فلسطين، عبر الزمان والمكان', 'Palestine, through time and space', 'A5 · 2027', 'A5 · 2027')}
-    {wall('#gaza', 'gz-00', 628, 1100, 'أماكن من غزة', 'Places in Gaza', '8 × 14 سم · 2027', '8 × 14 cm · 2027', ' slim')}
-  </div>
-  <div class="ctas c"><a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a></div>
-</section>
-
-<!-- 03 places in Gaza: the pages beside the journey through the twelve places -->
-<section class="xc-sec" id="gaza" aria-labelledby="h03">
-  <div class="xc-head reveal xc-rv">
-    <span class="xc-no"><b>03</b>{t('أماكن من غزة · تقويم صغير', 'Places in Gaza · small calendar')}</span>
-    <h2 class="disp xc-h2" id="h03" data-en="Twelve places, in one year">اثنا عشر مكانًا، في سنة واحدة</h2>
-    <p class="xc-lead" data-en="From the road to Deir al-Balah in January to the old house in December: each month a place in Gaza that Farah painted, and a QR code on every page that opens its story.">من الطريق إلى دير البلح في كانون الثاني إلى البيت القديم في كانون الأول: لكل شهر مكان من غزة رسمته فرح، وعلى كل صفحة رمز QR يفتح حكايته.</p>
-  </div>
-  <div class="xc-cgrid">
-    <div class="xc-stage xc-gst reveal xc-rv" id="gzs" style="--tone:{gtone[0]}">
-      <div class="xc-deck slim" id="gzd">{deck('gz', 628, 1100, glab)}</div>
-      <div class="xc-ctl">
-        <button type="button" class="xc-btn" data-d="-1" aria-label="المكان السابق" data-en-label="Previous place">{SVG['prev']}</button>
-        <p class="xc-dcap"><b id="gzn">01</b> <span id="gzm">{gp[1]['n'][1]}</span></p>
-        <button type="button" class="xc-btn" data-d="1" aria-label="المكان التالي" data-en-label="Next place">{SVG['next']}</button>
-      </div>
-    </div>
-    <div class="xc-line reveal xc-rv">
-      <span class="xc-line-bar" aria-hidden="true"><i id="gzbar"></i></span>
-      <ol id="gzlist" aria-label="الأماكن" data-en-label="The places">{stops}</ol>
-      <p class="xc-q" id="gzq">{gp[1]['q'][1]}</p>
-    </div>
-  </div>
-  <div class="ctas c">{btn_add('calendar', 'gaza-2027', 'اطلبوا أماكن من غزة', 'Order Places in Gaza')}{print_link('gaza-2027') if WEB else '<a href="gaza.html" class="btn ghost" data-en="Everything Farah painted of Gaza">كل ما رسمته فرح عن غزة</a>'}</div>
-</section>
-
-<!-- 04 Palestine, in the owner's own photographs -->
-<section class="xc-sec" id="palestine" aria-labelledby="h04">
-  <div class="xc-pgrid">
+<!-- 02 Palestine -->
+<section class="xc-sec cy" id="palestine" aria-labelledby="h02">
+  <div class="cy-grid flip">
+    {stage('pal', 'pdc', 1100, 1187, 0, 0)}
     <div class="xc-copy reveal xc-rv">
-      <span class="xc-no"><b>04</b>{t('فلسطين · A5', 'Palestine · A5')}</span>
-      <h2 class="disp xc-h2" id="h04" data-en="Palestine, through time and space">فلسطين، عبر الزمان والمكان</h2>
+      <span class="xc-no"><b>02</b>{t('فلسطين · A5', 'Palestine · A5')}</span>
+      <h2 class="disp xc-h2" id="h02" data-en="Palestine, through time and space">فلسطين، عبر الزمان والمكان</h2>
       <p class="xc-lead" data-en="The taboon, the sabat's passage and the old crafts: a month for each, set for 2027 with its holidays.">الطابون وممرّ الساباط والحِرف القديمة: شهر لكلٍّ منها، بتواريخ 2027 وأعيادها.</p>
-      <div class="xc-sws" id="psw">{pal_sw}</div>
-      <div class="chips-row">{chip('14 صفحة: الغلاف والمقدمة و12 شهرًا', '14 pages: cover, intro and 12 months')}{chip('مقاس A5: 14.8 × 21 سم', 'A5: 14.8 × 21 cm')}</div>
+      {now(data['pal'])}
       <div class="ctas">{btn_add('calendar', 'palestine-2027', 'اطلبوا تقويم فلسطين', 'Order the Palestine calendar')}{print_link('palestine-2027')}</div>
+      <p class="xc-price">{price('calendar')} PDF · {price('calendarPrint')} {t('مطبوعًا مع حامله', 'printed, with its stand')}</p>
     </div>
-    <div class="xc-stage xc-pst reveal xc-rv" id="pst" style="--tone:{ptone[0]}"><div class="xc-pw">{pal_ph}</div></div>
+  </div>
+  {pages12('pal', 'ps', 1100, 1561, 240, names)}
+</section>
+
+<!-- 03 Places in Gaza -->
+<section class="xc-sec cy" id="gaza" aria-labelledby="h03">
+  <div class="cy-grid">
+    {stage('gaza', 'gzc', 1100, 1187, 0, 0)}
+    <div class="xc-copy reveal xc-rv">
+      <span class="xc-no"><b>03</b>{t('تقويم صغير · 8 × 14 سم', 'Small calendar · 8 × 14 cm')}</span>
+      <h2 class="disp xc-h2" id="h03" data-en="Places in Gaza">أماكن من غزة</h2>
+      <p class="xc-lead" data-en="Each month a place in Gaza that Farah painted, and a QR code on every page that opens its story.">لكل شهر مكان من غزة رسمته فرح، وعلى كل صفحة رمز QR يفتح حكايتها.</p>
+      {now(data['gaza'])}
+      <div class="ctas">{btn_add('calendar', 'gaza-2027', 'اطلبوا أماكن من غزة', 'Order Places in Gaza')}{print_link('gaza-2027')}</div>
+      <p class="xc-price">{price('calendar')} PDF · {price('calendarPrint')} {t('مطبوعًا مع حامله', 'printed, with its stand')}</p>
+    </div>
+  </div>
+  {pages12('gaza', 'gz', 628, 1100, 206, [(x['n'][0], x['n'][1]) for x in data['gaza']])}
+</section>
+
+<!-- 04 how to order -->
+<section class="xc-sec" id="how" aria-labelledby="h04">
+  <div class="xc-head reveal xc-rv">
+    <span class="xc-no"><b>04</b>{t('طريقة الطلب', 'How to order')}</span>
+    <h2 class="disp xc-h2" id="h04" data-en="Three steps, and your year is ready">ثلاث خطوات، وسنتكم جاهزة</h2>
+  </div>
+  <ol class="xc-how">
+    <li class="reveal xc-rv" style="--j:0"><b>01</b><h3 data-en="Choose your calendar">اختاروا تقويمكم</h3><p data-en="Bottles, Palestine or Places in Gaza: as a PDF to print, or printed and shipped with its stand.">القوارير أو فلسطين أو أماكن من غزة: ملفًا تطبعونه، أو مطبوعًا يصلكم مع حامله.</p></li>
+    <li class="reveal xc-rv" style="--j:1"><b>02</b><h3 data-en="Pay by card or PayPal">ادفعوا بالبطاقة أو PayPal</h3><p data-en="The price includes everything. Printed copies show the shipping to your country before you pay.">السعر شامل. وللنسخة المطبوعة يظهر الشحن إلى بلدكم قبل الدفع.</p></li>
+    <li class="reveal xc-rv" style="--j:2"><b>03</b><h3 data-en="Receive it">استلموه</h3><p data-en="The PDF reaches you at once, on the page and by e-mail; the printed calendar comes by post.">يصلكم الملف فورًا على الصفحة وبالبريد الإلكتروني، والمطبوع بالبريد.</p></li>
+  </ol>
+</section>
+
+<!-- the last call -->
+<section class="xc-final" id="order" aria-labelledby="hfin">
+  <div class="xc-fin reveal xc-rv">
+  <span class="eye" data-en="New · the 2027 calendars">جديد · تقاويم 2027</span>
+  <h2 class="disp xc-fin-h" id="hfin" data-en="Before the year begins">قبل أن تبدأ السنة</h2>
+  <span class="cd-l" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
+  {cd}
+  <div class="fin-pick">
+    {btn_add('calendar', 'calendar-2027', 'القوارير', 'Bottles', 'btn ink')}
+    {btn_add('calendar', 'palestine-2027', 'فلسطين', 'Palestine', 'btn ink')}
+    {btn_add('calendar', 'gaza-2027', 'أماكن من غزة', 'Places in Gaza', 'btn ink')}
+  </div>{('<div class="fin-pick">' + print_link('calendar-2027', 'القوارير مطبوعًا', 'Bottles, printed') + print_link('palestine-2027', 'فلسطين مطبوعًا', 'Palestine, printed') + print_link('gaza-2027', 'أماكن من غزة مطبوعًا', 'Places in Gaza, printed') + '</div>') if WEB else ''}
   </div>
 </section>
 
@@ -640,40 +616,10 @@ def build_calendars():
     </div>
   </div>
 </section>
-
-<!-- 06 how to order -->
-<section class="xc-sec" id="how" aria-labelledby="h06">
-  <div class="xc-head reveal xc-rv">
-    <span class="xc-no"><b>06</b>{t('طريقة الطلب', 'How to order')}</span>
-    <h2 class="disp xc-h2" id="h06" data-en="Three steps, and your year is ready">ثلاث خطوات، وسنتكم جاهزة</h2>
-  </div>
-  <ol class="xc-how">
-    <li class="reveal xc-rv" style="--j:0"><b>01</b><h3 data-en="Choose your calendar">اختاروا تقويمكم</h3><p data-en="Bottles, Palestine or Places in Gaza: as a PDF to print, or printed and shipped with its stand.">القوارير أو فلسطين أو أماكن من غزة: ملفًا تطبعونه، أو مطبوعًا يصلكم مع حامله.</p></li>
-    <li class="reveal xc-rv" style="--j:1"><b>02</b><h3 data-en="Pay by card or PayPal">ادفعوا بالبطاقة أو PayPal</h3><p data-en="The price includes everything. Printed copies show the shipping to your country before you pay.">السعر شامل. وللنسخة المطبوعة يظهر الشحن إلى بلدكم قبل الدفع.</p></li>
-    <li class="reveal xc-rv" style="--j:2"><b>03</b><h3 data-en="Receive it">استلموه</h3><p data-en="The PDF reaches you at once, on the page and by e-mail; the printed calendar comes by post.">يصلكم الملف فورًا على الصفحة وبالبريد الإلكتروني، والمطبوع بالبريد.</p></li>
-  </ol>
-</section>
-
-<!-- the last call -->
-<section class="xc-final" id="order" aria-labelledby="hfin">
-  <div class="xc-fin reveal xc-rv">
-  <span class="eye" data-en="New · the 2027 calendars">جديد · تقاويم 2027</span>
-  <h2 class="disp xc-fin-h" id="hfin" data-en="Before the year begins">قبل أن تبدأ السنة</h2>
-  <span class="cd-l" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
-  {cd}
-  <div class="fin-pick">
-    {btn_add('calendar', 'calendar-2027', 'القوارير', 'Bottles', 'btn ink')}
-    {btn_add('calendar', 'palestine-2027', 'فلسطين', 'Palestine', 'btn ink')}
-    {btn_add('calendar', 'gaza-2027', 'أماكن من غزة', 'Places in Gaza', 'btn ink')}
-  </div>{('<div class="fin-pick">' + print_link('calendar-2027', 'القوارير مطبوعًا', 'Bottles, printed') + print_link('palestine-2027', 'فلسطين مطبوعًا', 'Palestine, printed') + print_link('gaza-2027', 'أماكن من غزة مطبوعًا', 'Places in Gaza, printed') + '</div>') if WEB else ''}
-  <a href="index.html#cols" class="btn ghost" data-en="The rest of our work">باقي أعمالنا</a>
-  </div>
-</section>
 '''
     page('calendars.html', 'calendars', 'تقاويم 2027 · Mass & Grass', 'The 2027 calendars · Mass & Grass',
-         'The three 2027 calendars painted by Farah in Gaza, on one page: the months on a turning wheel, '
-         'the desk calendar as a deck of pages, the three calendars hanging, twelve places in Gaza, the Palestine calendar '
-         'in photographs, postcards and stickers, how to order, and a countdown to 2027.', body)
+         'The three 2027 calendars painted by Farah in Gaza, on one page: a ring of twelve bottles, '
+         'then the desk calendar, Palestine and Places in Gaza, each with its twelve pages, how to order, and a countdown to 2027.', body)
 
 # ------------------------------------------------------------------ paintings
 

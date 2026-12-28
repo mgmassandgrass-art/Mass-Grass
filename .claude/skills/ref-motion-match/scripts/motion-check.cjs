@@ -36,7 +36,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
         for (const s of steps) {
           try {
             if (s.do === 'click') await p.click(s.sel);
-            else if (s.do === 'hover') await p.hover(s.sel);
+            else if (s.do === 'hover') await p.hover(s.sel, { force: true });
             else if (s.do === 'press') await p.keyboard.press(s.key);
             else if (s.do === 'scroll') await p.locator(s.sel).scrollIntoViewIfNeeded();
             await p.waitForTimeout(s.ms ?? 500);

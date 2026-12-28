@@ -641,158 +641,256 @@
     }, 1500);
   })();
 
-  /* ---------- calendars (round 2): the wheel, two decks, the journey, the photographs ---------- */
+  /* ---------- calendars (round 3): the ring of bottles, and three calendars whose front page comes off ---------- */
   var cal = $('caldata') ? J('caldata') : null;
   if (cal) {
-    var seen = function (el, cb) {
-      if (!('IntersectionObserver' in window)) { cb(true); return; }
-      new IntersectionObserver(function (e) { cb(e[0].isIntersecting); }, { threshold: 0.2 }).observe(el);
+    var hdEl = document.querySelector('header'), setHH = function () {
+      var h = hdEl && /sticky|fixed/.test(getComputedStyle(hdEl).position) ? hdEl.offsetHeight : 0;
+      document.documentElement.style.setProperty('--hh', h + 'px');
+      var above = $('xtop') ? $('xtop').getBoundingClientRect().top + scrollY - h : 0;   // the strip over the header, on the first screen
+      document.documentElement.style.setProperty('--an', Math.max(0, above) + 'px');
     };
-    var nm = function (d) { return EN ? d.n[1] : d.n[0]; };
+    setHH(); addEventListener('resize', setHH);
+    var nm = function (d) { return EN ? d.n[1] : d.n[0]; }, qt = function (d) { return EN ? d.q[1] : d.q[0]; };
+    var CY = {};
 
-    // a deck of pages: the front one turns over the top (xcLeave), the rest move up one place
-    var makeDeck = function (stage, deckEl, list, paint) {
-      var cards = $$('.xc-card', deckEl), N = cards.length, cur = 0, busy = 0;
-      var place = function () {
-        cards.forEach(function (c, j) {
-          var k = (j - cur + N) % N;
-          c.style.setProperty('--k', Math.min(k, 5));
-          c.style.zIndex = 40 - k;
-          c.classList.toggle('is-gone', k > 5);
-          c.tabIndex = k ? -1 : 0;
-          if (k) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+    /* the bottles stand on an oval at equal steps and stay upright; the scroll turns them once round. Under the pointer
+       (or a tap, or the keyboard) a bottle hangs its paper tag by a string tied round its neck. */
+    (function () {
+      var sec = $('xtop'), box = $('rg'), ul = $('rglist'), tag = $('rgtag'), cord = box.querySelector('.rg-cord'), pt = cord.querySelectorAll('path');
+      var li = $$('.rg-b', ul), N = li.length, W, H, bh, rx, ry, tab, open = -1, turn = 0, idle = 0, last = 0, seen = true, P = [];
+      // where each neck is on its painting: x, y, half its width (parts of the picture)
+      var NECK = [[.52, .13, .14], [.49, .33, .14], [.5, .2, .15], [.53, .1, .14], [.5, .12, .13], [.62, .1, .11], [.53, .1, .12], [.52, .25, .1], [.45, .2, .13], [.52, .24, .2], [.47, .17, .13], [.5, .12, .14]];
+      var size = function () {
+        W = box.clientWidth; H = box.clientHeight;
+        bh = Math.min(H * .25, W < 700 ? W * .245 : 190);
+        rx = Math.min(W / 2 - bh * .42 - (W < 700 ? 4 : 30), W < 700 ? 400 : 590); ry = H / 2 - bh * .56 - 10;
+        box.style.setProperty('--bh', bh.toFixed(1) + 'px');
+        tab = [0]; var px = rx, py = 0, L = 0;
+        for (var k = 1; k <= 360; k++) { var a = k * Math.PI / 180, x = Math.cos(a) * rx, y = Math.sin(a) * ry; L += Math.hypot(x - px, y - py); tab.push(L); px = x; py = y; }
+      };
+      var at = function (f) {            // a part of the way round (0..1) -> the angle there
+        f = (f % 1 + 1) % 1; var t = f * tab[360], a = 0, b = 360;
+        while (b - a > 1) { var m = (a + b) >> 1; if (tab[m] <= t) a = m; else b = m; }
+        return (a + (t - tab[a]) / (tab[b] - tab[a] || 1)) * Math.PI / 180;
+      };
+      var hang = function () {
+        var o = P[open], im = li[open].querySelector('img'), s = 1.14, bw = im.offsetWidth * s, hh = im.offsetHeight * s, tw = tag.offsetWidth, th = tag.offsetHeight;
+        // from the bottle towards the middle, just far enough to leave the bottle free
+        var vx = W / 2 - o.x, vy = H / 2 - o.y, d = Math.hypot(vx, vy) || 1; vx /= d; vy /= d;
+        var gap = W < 700 ? 16 : 40, k = Math.min((bw / 2 + tw / 2 + gap) / Math.max(.001, Math.abs(vx)), (hh / 2 + th / 2 + gap * .7) / Math.max(.001, Math.abs(vy)));
+        var cx = o.x + vx * k, cy = o.y + vy * k;
+        cx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, cx)); cy = Math.max(th / 2 + 8, Math.min(H - th / 2 - 8, cy));
+        var left = cx < o.x, tx = cx - tw / 2, ty = cy - th / 2;
+        tag.classList.toggle('pr', left);
+        tag.style.setProperty('--tilt', (left ? 3 : -3) + 'deg'); tag.style.setProperty('--ox', left ? 'calc(100% - 17px)' : '17px');
+        tag.style.translate = tx.toFixed(1) + 'px ' + ty.toFixed(1) + 'px';
+        var n = NECK[open], nx = o.x + (n[0] - .5) * bw, ny = o.y + (n[1] - .5) * hh, hw = n[2] * bw, sd = left ? -1 : 1, kx = nx + sd * hw, ky = ny + 1;
+        var ex = left ? tx + tw - 17 : tx + 17, ey = ty + th / 2, dx = ex - kx, f = function (v) { return v.toFixed(1); };
+        pt[0].setAttribute('d', 'M' + f(nx - hw) + ' ' + f(ny - 1) + 'Q' + f(nx) + ' ' + f(ny + 5) + ' ' + f(nx + hw) + ' ' + f(ny - 1));
+        pt[1].setAttribute('d', 'M' + f(kx) + ' ' + f(ky - 3) + 'q' + sd * 6 + ' 1 ' + sd * 3 + ' 7M' + f(kx) + ' ' + f(ky) + 'q' + sd * 8 + ' 4 ' + sd * 9 + ' 11');
+        pt[2].setAttribute('d', 'M' + f(kx) + ' ' + f(ky) + 'C' + f(kx + sd * 22) + ' ' + f(ky + 26 + Math.max(0, ey - ky) * .3) + ' ' + f(ex - sd * 34) + ' ' + f(ey + 14) + ' ' + f(ex) + ' ' + f(ey));
+      };
+      var show = function (i) {
+        if (i === open) return;
+        if (open >= 0) li[open].classList.remove('on');
+        open = i; var on = i >= 0;
+        sec.classList.toggle('has-tag', on); tag.classList.toggle('on', on); cord.classList.toggle('on', on);
+        if (!on) return;
+        li[i].classList.add('on'); tag.querySelector('b').textContent = nm(cal.desk[i]); tag.querySelector('span').textContent = qt(cal.desk[i]);
+        if (reduced) hang();
+      };
+      var draw = function (now) {
+        var dt = Math.min(60, now - (last || now)); last = now;
+        var r = sec.getBoundingClientRect(), hh = parseFloat(getComputedStyle(box).top) || 0, run = r.height - H;
+        var to = run > 10 ? Math.max(0, Math.min(1, (hh - r.top) / run)) : 0;
+        if (open < 0) idle += dt * .000006;
+        turn += (to - turn) * (reduced ? 1 : Math.min(1, dt * .007));
+        var dir = EN ? 1 : -1;
+        li.forEach(function (el, i) {
+          var a = at((i / N + turn * .9 + idle) * dir - .25), t = now / 1000 + i * 1.7;
+          var x = W / 2 + Math.cos(a) * rx, y = H / 2 + Math.sin(a) * ry, still = reduced || i === open;
+          if (!still) y += Math.sin(t * 1.1) * 4;
+          P[i] = { x: x, y: y };
+          el.style.zIndex = i === open ? 3 : 1;
+          el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (still ? 0 : Math.sin(t * .6) * 2.5).toFixed(2) + 'deg)';
         });
-        stage.style.setProperty('--tone', list[cur].tone);
-        paint(cur);
+        if (open >= 0) hang();
+        if (seen && !reduced) requestAnimationFrame(draw); else last = 0;
       };
-      var clear = function (c, cls) {
-        var done = function () { c.classList.remove(cls); c.removeEventListener('animationend', done); };
-        c.addEventListener('animationend', done);
-        setTimeout(done, 1300);
+      size(); draw(performance.now());
+      addEventListener('resize', function () { size(); if (reduced) draw(performance.now()); });
+      li.forEach(function (el, i) { el.style.setProperty('--d', i * .06 + 's'); });
+      requestAnimationFrame(function () { ul.classList.add('in'); }); setTimeout(function () { ul.classList.add('done'); }, 1700);
+      new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(draw); } seen = v; if (!v) show(-1); }).observe(sec);
+      ul.addEventListener('pointerover', function (e) { var b = e.target.closest('button'); if (b && e.pointerType === 'mouse') show(+b.dataset.i); });
+      ul.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.rg-b'))) show(-1); });
+      ul.addEventListener('focusin', function (e) { var b = e.target.closest('button'); if (b && b.matches(':focus-visible')) show(+b.dataset.i); });
+      ul.addEventListener('focusout', function () { show(-1); });
+      var pen = 'mouse'; ul.addEventListener('pointerdown', function (e) { pen = e.pointerType; });
+      // a press with a mouse (or Enter) goes down to that month on the calendar; a tap shows or hides the tag
+      ul.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return; var i = +b.dataset.i;
+        if (pen !== 'mouse' && e.detail) { show(open === i ? -1 : i); return; }
+        $('bottles').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); setTimeout(function () { CY.desk.go(i); }, reduced ? 0 : 900);
+      });
+      document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && !e.target.closest('.rg-b')) show(-1); });
+      addEventListener('keydown', function (e) { if (e.key === 'Escape') show(-1); });
+      hooks.push(function () { show(-1); if (reduced) draw(performance.now()); });
+    })();
+
+    /* one calendar. The picture under is the photograph of the month to come; over it a sheet of paper (a bent mesh in WebGL)
+       carries the page cut from the photograph of this month, so at rest nothing shows. On the desk calendar the corner is
+       pulled, the page tears along the rings and falls; the cards of the other two are drawn up out of their stands. */
+    var QUAD = { cd: [393, 111, 1043, 114, 1020, 1013, 362, 966], pdc: [221, 133, 747, 133, 890, 965, 384, 1012], gzc: [222, 127, 712, 128, 848, 840, 355, 849] };
+    var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec2 a;uniform vec2 q[4];uniform vec2 res,off,img;uniform float s,p,sh,tear;uniform vec2 jit;out vec2 uv,st;out vec3 w;out float fr;' +
+      'float S(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}' +
+      'void main(){vec2 b=mix(mix(q[0],q[1],a.x),mix(q[3],q[2],a.x),a.y);uv=b/img;st=a;vec3 P=vec3(b,0.);float W=q[1].x-q[0].x,H=q[3].y-q[0].y;vec2 c=(q[0]+q[2])*.5;' +
+      'if(tear>.5){float lift=S(0.,.34,p),fall=clamp((p-.44)/.56,0.,1.);fr=1.25-1.7*S(.2,.52,p);' +
+      // the corner under the hand curls towards the eye, round a slanted roll
+      'vec2 d=normalize(vec2(.62,.78));float far=dot(q[2]-q[0],d),e=dot(b-q[0],d),s0=far-lift*W*1.15*(1.-.35*fall);float R=W*mix(.34,.75,S(0.,.6,fall)),t=e-s0;' +
+      'if(t>0.){float m=mix(1.25,.7,fall),g=min(t/R,m),r=t-g*R;float al=R*sin(g)+r*cos(g);P.xy+=d*(al-t);P.z=R*(1.-cos(g))+r*sin(g);}' +
+      // the part already torn sinks and swings on what still holds
+      'float loose=S(0.,.45,(a.x-fr)+a.y*.75*S(.22,.5,p));float an=.13*S(.24,.6,p)*loose+.22*fall*fall;vec2 pv=vec2(mix(q[0].x+W*clamp(fr,0.,1.),c.x,fall),q[0].y);vec2 o=P.xy-pv;P.xy=pv+vec2(o.x*cos(an)-o.y*sin(an),o.x*sin(an)+o.y*cos(an));' +
+      'P.z+=loose*(1.-a.y)*W*.10*S(.24,.5,p);' +
+      // and then it falls, the air under it
+      'float tl=fall*.95;float yy=P.y-c.y;P.y=c.y+yy*cos(tl)+P.z*sin(tl)*.35;P.z=P.z*cos(tl)-yy*sin(tl)*.55+sin(a.x*3.1+fall*7.)*26.*fall;P.y+=1650.*fall*fall+60.*fall;P.x+=sin(fall*4.)*-46.;P.z+=230.*fall;}' +
+      'else{fr=2.;float g=p*p*(1.6-.6*p);vec2 up=normalize((q[0]+q[1])*.5-(q[3]+q[2])*.5);P.xy+=up*g*1500.;float bend=S(0.,.4,p)*(1.-.4*p);P.z=bend*(26.*sin(a.y*3.1416)+190.*p);' +
+      'float an=.10*S(.1,.9,p);vec2 o=P.xy-c;P.xy=c+vec2(o.x*cos(an)-o.y*sin(an),o.x*sin(an)+o.y*cos(an));}' +
+      'w=P;if(sh>.5){float z=max(P.z,0.);P.xy+=vec2(.30,.42)*z+jit*(3.+z*.16);P.z=0.;}' +
+      'float k=2600./(2600.-P.z);vec2 v=img*.5;vec2 o=(v+(P.xy-v)*k)*s+off;gl_Position=vec4(o.x/res.x*2.-1.,1.-o.y/res.y*2.,-P.z/3000.,1.);}';
+    var FS = '#version 300 es\nprecision highp float;in vec2 uv,st;in vec3 w;in float fr;uniform sampler2D tx;uniform float sh,tear,p;out vec4 o;' +
+      'float h(float x){return fract(sin(x*127.1)*43758.5);}float n(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}' +
+      'void main(){float ed=.0345+.006*(n(st.x*34.)-.5)+.003*(n(st.x*160.)-.5),torn=step(fr,st.x),d=st.y-ed;' +
+      'if(tear>.5&&torn>.5&&d<0.)discard;if(sh>.5){o=vec4(0.,0.,0.,sh-1.);return;}' +
+      'vec4 c=texture(tx,uv);vec3 N=normalize(cross(dFdx(w),dFdy(w)));bool back=N.z>0.;if(!back)N=-N;' +
+      'vec3 L=normalize(vec3(-.5,-.55,.95));float lit=dot(N,L)/L.z;' +
+      'if(!gl_FrontFacing){vec3 pp=vec3(.955,.94,.91);c=vec4(mix(pp,c.rgb*pp,.10),1.);lit=mix(1.,lit,.7)*.93;}' +
+      'lit=mix(1.,lit,.62);c.rgb*=clamp(lit,.5,1.035);if(tear>.5&&torn>.5&&d<.0035)c.rgb=mix(vec3(.98,.97,.94),c.rgb,.25);o=c;}';
+    var makeCal = function (stage) {
+      var key = stage.dataset.cy, pre = stage.dataset.pre, list = cal[key], base = stage.querySelector('.cy-base'), cv = stage.querySelector('.cy-gl');
+      var desk = pre === 'cd', IW = desk ? 1440 : 1100, IH = desk ? 1080 : 1187, sec = stage.closest('section'), pgs = $$('.cy-pg', sec);
+      var cur = 0, busy = false, want = null, vis = false, held = 0, G = null, imgs = {};
+      var load = function (i) {
+        i = (i + 12) % 12;
+        return imgs[i] || (imgs[i] = new Promise(function (ok, no) { var m = new Image(); m.onload = function () { ok(m); }; m.onerror = function () { delete imgs[i]; no(); }; m.src = 'assets/' + pre + '-' + pad(i + 1) + '.webp'; }));
       };
-      var go = function (i) {
-        i = (i + N) % N;
-        if (i === cur) return;
-        var d = (i - cur + N) % N;
-        if (reduced) { cur = i; place(); return; }
-        if (d === 1) {                       // next: the front page leaves over the top
-          var f = cards[cur]; f.classList.add('is-leaving'); clear(f, 'is-leaving');
-          cur = i; place();
-        } else if (d === N - 1) {            // back: the page comes down again
-          cur = i; var b = cards[cur]; b.classList.add('is-back'); clear(b, 'is-back'); place();
-        } else {                             // a jump: the deck fades, swaps, comes back
-          var my = ++busy;
-          deckEl.classList.add('is-jump');
-          setTimeout(function () {
-            if (my !== busy) return;
-            deckEl.classList.add('no-tr'); cur = i; place(); void deckEl.offsetWidth;
-            deckEl.classList.remove('no-tr'); deckEl.classList.remove('is-jump');
-          }, 260);
+      var gl0 = function () {
+        if (G !== null) return G;
+        var g = !reduced && cv.getContext('webgl2', { antialias: true, premultipliedAlpha: true, alpha: true });
+        if (!g) return (G = false);
+        var pr = g.createProgram(), ok = [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]].every(function (x) {
+          var s = g.createShader(x[0]); g.shaderSource(s, x[1]); g.compileShader(s); g.attachShader(pr, s);
+          return g.getShaderParameter(s, g.COMPILE_STATUS) || (console.warn(g.getShaderInfoLog(s)), false);
+        });
+        g.linkProgram(pr); if (!ok || !g.getProgramParameter(pr, g.LINK_STATUS)) return (G = false);
+        g.useProgram(pr);
+        var nx = 60, ny = 80, v = [], ix = [], x, y;
+        for (y = 0; y <= ny; y++) for (x = 0; x <= nx; x++) v.push(x / nx, y / ny);
+        for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) { var a = y * (nx + 1) + x; ix.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+        g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(v), g.STATIC_DRAW);
+        g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), g.STATIC_DRAW);
+        g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+        var U = {}; ['q', 'res', 'off', 'img', 's', 'p', 'sh', 'tear', 'jit'].forEach(function (k) { U[k] = g.getUniformLocation(pr, k); });
+        g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        [[g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(function (x) { g.texParameteri(g.TEXTURE_2D, x[0], x[1]); });
+        g.uniform2fv(U.q, QUAD[pre]); g.uniform2f(U.img, IW, IH); g.uniform1f(U.tear, desk ? 1 : 0);
+        g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.frontFace(g.CCW);
+        cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G = false; cv.style.visibility = 'hidden'; });
+        return (G = { g: g, U: U, n: ix.length });
+      };
+      var skin = function (m) { var g = G.g; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, m); g.generateMipmap(g.TEXTURE_2D); };
+      var paint = function (p) {
+        var g = G.g, U = G.U, W = stage.clientWidth, H = stage.clientHeight, r = Math.min(2, devicePixelRatio || 1);
+        if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+        var s = desk ? Math.max(W / IW, H / IH) : Math.min(W * .94 / IW, H * .94 / IH);
+        g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U.res, W, H); g.uniform1f(U.s, s); g.uniform2f(U.off, (W - IW * s) / 2, (H - IH * s) / 2); g.uniform1f(U.p, p);
+        g.clearColor(0, 0, 0, 0); g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+        g.disable(g.DEPTH_TEST);
+        if (p > .002) for (var k = 0; k < 16; k++) {     // a soft shadow: the sheet laid flat sixteen times, a little apart
+          var a = k * 2.4, q = Math.sqrt((k + .5) / 16); g.uniform1f(U.sh, 1.026); g.uniform2f(U.jit, Math.cos(a) * q, Math.sin(a) * q); g.drawElements(g.TRIANGLES, G.n, g.UNSIGNED_SHORT, 0);
         }
+        g.enable(g.DEPTH_TEST); g.uniform1f(U.sh, 0); g.drawElements(g.TRIANGLES, G.n, g.UNSIGNED_SHORT, 0);
       };
-      stage.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-d]'); if (b) { go(cur + (+b.dataset.d)); return; }
-        var c = e.target.closest('.xc-card'); if (c) go(cur + 1);
-      });
-      stage.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-        var fwd = (e.key === 'ArrowLeft') === !EN; e.preventDefault(); go(cur + (fwd ? 1 : -1));
-      });
-      var sx = null;
-      stage.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-      stage.addEventListener('pointerup', function (e) {
-        if (sx === null) return; var dx = e.clientX - sx; sx = null;
-        if (Math.abs(dx) > 40) go(cur + ((dx < 0) === !EN ? 1 : -1));
-      });
-      var vis = false;
-      seen(stage, function (v) { vis = v; });
-      if (!reduced) setInterval(function () {
-        if (vis && !document.hidden && !stage.matches(':hover') && !stage.contains(document.activeElement)) go(cur + 1);
-      }, 3600);
-      place();
-      return { go: go, at: function () { return cur; }, place: place };
-    };
-
-    // 01 the desk
-    var dks = $('dks'), rails = $$('.xc-rail-i'), dkw = $('dkw'), wordT;
-    var desk = makeDeck(dks, $('dkd'), cal.desk, function (i) {
-      var d = cal.desk[i];
-      $('dkn').textContent = pad(i + 1); $('dkm').textContent = nm(d);
-      $('dkq').textContent = EN ? d.q[1] : d.q[0];
-      if (dkw.textContent !== nm(d)) {
-        if (reduced) dkw.textContent = nm(d);
-        else { dkw.classList.add('is-swap'); clearTimeout(wordT); wordT = setTimeout(function () { dkw.textContent = nm(d); dkw.classList.remove('is-swap'); }, 420); }
-      }
-      rails.forEach(function (b, j) { b.classList.toggle('is-on', j === i); b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
-    });
-    $('dkrow').addEventListener('click', function (e) { var b = e.target.closest('.xc-rail-i'); if (b) desk.go(+b.dataset.i); });
-
-    // the hero wheel: one month steps to the top every 3s (the ring turns -30deg), or the one pressed
-    var ring = $('ring'), hst = $('hst'), slots = $$('.xc-slot', ring), ri = 0, rot = 0, rVis = true;
-    var paintRing = function () {
-      ring.style.setProperty('--rot', rot + 'deg');
-      slots.forEach(function (b, j) { b.classList.toggle('is-on', j === ri); b.setAttribute('aria-pressed', j === ri ? 'true' : 'false'); });
-      var d = cal.desk[ri];
-      hst.style.setProperty('--tone', d.tone);
-      $('rgm').textContent = nm(d);
-      $('rgq').textContent = EN ? d.q[1] : d.q[0];
-    };
-    var turnTo = function (i) {
-      var d = ((i - ri) % 12 + 12) % 12; if (d > 6) d -= 12;
-      ri = (i + 12) % 12; rot -= d * 30; paintRing();
-    };
-    ring.addEventListener('click', function (e) {
-      var b = e.target.closest('.xc-slot'); if (!b) return;
-      turnTo(+b.dataset.i); desk.go(+b.dataset.i);
-    });
-    seen(hst, function (v) {
-      rVis = v;
-      var hd = $('hd'); if (hd) hd.classList.toggle('is-past', !v && hst.getBoundingClientRect().top < 0);
-    });
-    if (!reduced) setInterval(function () { if (rVis && !document.hidden && !hst.matches(':hover')) turnTo(ri + 1); }, 3000);
-    paintRing();
-
-    // 03 places in Gaza: the deck and the journey line
-    var stops = $$('.xc-stop'), bar = $('gzbar');
-    var gaza = makeDeck($('gzs'), $('gzd'), cal.gaza, function (i) {
-      var d = cal.gaza[i];
-      $('gzn').textContent = pad(i + 1); $('gzm').textContent = nm(d);
-      $('gzq').textContent = EN ? d.q[1] : d.q[0];
-      stops.forEach(function (b, j) {
-        b.classList.toggle('is-on', j === i); b.classList.toggle('is-past', j < i);
-        b.setAttribute('aria-current', j === i ? 'step' : 'false');
-      });
-      if (stops[i]) {
-        var li = stops[i].parentNode, ol = li.parentNode;
-        bar.style.setProperty('--fill', (li.offsetTop + li.offsetHeight / 2) / Math.max(1, ol.offsetHeight) * 100 + '%');
-      }
-    });
-    $('gzlist').addEventListener('click', function (e) { var b = e.target.closest('.xc-stop'); if (b) gaza.go(+b.dataset.i); });
-
-    // 04 Palestine: the swatches cross-fade the photographs
-    var pst = $('pst'), cws = $$('.xc-cw', pst), sws = $$('.xc-swatch');
-    $('psw').addEventListener('click', function (e) {
-      var b = e.target.closest('.xc-swatch'); if (!b) return;
-      var i = +b.dataset.i;
-      sws.forEach(function (x, j) { x.classList.toggle('is-on', j === i); x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
-      cws.forEach(function (x, j) { x.classList.toggle('is-on', j === i); });
-      pst.style.setProperty('--tone', cal.pal[i]);
-    });
-
-    hooks.push(function () { paintRing(); desk.place(); gaza.place(); });
-
-    // the compact header marks the section in view
-    var links = $$('.xc-nav a');
-    if ('IntersectionObserver' in window) {
-      var so = new IntersectionObserver(function (es) {
-        es.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+      var tell = function (i) {
+        var d = list[i]; sec.querySelector('.cy-n').textContent = nm(d); sec.querySelector('.cy-q').textContent = qt(d); stage.querySelector('.cy-at b').textContent = pad(i + 1);
+        pgs.forEach(function (b, j) { b.classList.toggle('is-on', j === i); });
+      };
+      var S = { p: 0, raf: 0, to: null };            // the sheet in the air: how far it is, and the month under it
+      var done = function (i) {
+        cur = i; busy = false; S.p = 0; S.to = null; cv.style.visibility = 'hidden'; stage.dataset.p = ''; tell(cur); load(cur + 1);
+        if (want !== null) { var w2 = want; want = null; go(w2); }
+      };
+      var ready = function (sheet, under) {           // the picture of `under` goes below, the page of `sheet` lies over it
+        return Promise.all([load(sheet), load(under)]).then(function (m) {
+          skin(m[0]); paint(S.p); cv.style.visibility = 'visible'; base.src = m[1].src;
+          return base.decode ? base.decode().catch(function () {}) : null;
         });
-      }, { rootMargin: '-45% 0px -50% 0px' });
-      links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) so.observe(s); });
-    }
+      };
+      var run = function (a, b, ms, end) {
+        var t0 = performance.now();
+        var f = function (t) {
+          var k = Math.min(1, (t - t0) / ms); S.p = a + (b - a) * k; paint(S.p); stage.dataset.p = S.p.toFixed(3);
+          if (k < 1) S.raf = requestAnimationFrame(f); else end();
+        };
+        S.raf = requestAnimationFrame(f);
+      };
+      var MS = desk ? 1750 : 1000;
+      var go = function (i) {
+        i = (i + 12) % 12; held = Date.now();
+        if (busy) { want = i; return; }
+        if (i === cur) return;
+        if (!gl0()) { load(i).then(function (m) { base.src = m.src; done(i); }); busy = true; return; }
+        busy = true; var fwd = (i - cur + 12) % 12 <= 6;
+        S.p = fwd ? 0 : 1;
+        // forward: this month's page comes off the next; back: the earlier page returns to its place
+        (fwd ? ready(cur, i) : ready(i, cur)).then(function () { tell(i); run(fwd ? 0 : 1, fwd ? 1 : 0, fwd ? MS : MS * .8, function () {
+          if (fwd) { done(i); return; }
+          load(i).then(function (m) { base.src = m.src; return base.decode ? base.decode().catch(function () {}) : null; }).then(function () { done(i); });
+        }); }).catch(function () { busy = false; cv.style.visibility = 'hidden'; });
+      };
+      stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go((want === null ? cur : want) + (+b.dataset.d)); });
+      stage.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); go(cur + ((e.key === 'ArrowLeft') === !EN ? 1 : -1));
+      });
+      // the page follows the hand: pull it (down with a mouse, sideways with a finger) and it comes off, let go early and it lies back
+      var dg = null;
+      stage.addEventListener('pointerdown', function (e) {
+        if (busy || e.button || e.target.closest('.cy-ctl') || !gl0()) return;
+        dg = { x: e.clientX, y: e.clientY, on: false, id: e.pointerId, m: e.pointerType === 'mouse', p: 0 };
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!dg || e.pointerId !== dg.id) return;
+        var dx = Math.abs(e.clientX - dg.x), dy = dg.m ? Math.abs(e.clientY - dg.y) : 0, d = Math.max(dx, dy);
+        if (!dg.on) {
+          if (d < 6) return;
+          dg.on = true; busy = true; held = Date.now(); S.p = 0; stage.setPointerCapture(e.pointerId);
+          var g = dg; ready(cur, (cur + 1) % 12).then(function () { g.ok = true; paint(g.p); });
+        }
+        dg.p = Math.min(desk ? .44 : .5, d / stage.clientHeight * .8);
+        if (dg.ok) { S.p = dg.p; paint(dg.p); stage.dataset.p = dg.p.toFixed(3); }
+      });
+      var drop = function (e) {
+        if (!dg || e.pointerId !== dg.id) return; var g = dg; dg = null; if (!g.on) return;
+        held = Date.now();
+        var end = function () {
+          if (e.type === 'pointerup' && g.p > .2) { tell((cur + 1) % 12); run(g.p, 1, MS * (1 - g.p), function () { done((cur + 1) % 12); }); }
+          else run(g.p, 0, 260, function () { load(cur).then(function (m) { base.src = m.src; return base.decode ? base.decode().catch(function () {}) : null; }).then(function () { done(cur); }); });
+        };
+        if (g.ok) end(); else ready(cur, (cur + 1) % 12).then(end);
+      };
+      stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+      pgs.forEach(function (b, i) { b.addEventListener('click', function () { go(i); }); });
+      new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !vis) held = Math.max(held, Date.now() - 1800); vis = v; if (vis) { load(cur); load(cur + 1); } }, { threshold: .45 }).observe(stage);
+      if (!reduced) setInterval(function () {
+        if (vis && !document.hidden && !busy && !dg && !stage.matches(':hover') && !stage.matches(':focus-visible') && Date.now() - held > 3400) go(cur + 1);
+      }, 400);
+      hooks.push(function () { tell(cur); });
+      return (CY[key] = { go: go, at: function () { return cur; } });
+    };
+    $$('.cy-stage').forEach(makeCal);
   }
+
 
   /* ---------- paintings: the stage (a turning 3D row; arrows, keys, drag, strip of thumbnails) ---------- */
   var pvs = $('pvs');
