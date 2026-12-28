@@ -1036,6 +1036,77 @@ def build_postcards():
         f'<span class="pol-cap" data-en="{e(by[k]["title_en"])}">{by[k]["title_ar"]}</span></span></a>'
         for j, ((l, t_, w, r), k) in enumerate(zip(spots, pick)))
 
+    # ---- 02 write one and send it: the card is drawn by ref.js from what is typed (and again for whoever opens its link)
+    def wcard(n):
+        return f'''<div class="wc-card" id="wc{n}"><div class="pk-flip">
+        <div class="pk-face"><img data-wc="front" src="assets/t-{hero[0]}.webp"{big(hero[0])} alt="" draggable="false"></div>
+        <div class="pk-face pk-back wc-back" dir="ltr">
+          <div class="wc-msg" data-wc="msg" dir="auto"></div>
+          <div class="wc-cap" data-wc="cap"></div>
+          <div class="wc-stamp"><img data-wc="stamp" src="assets/t-{hero[0]}.webp" alt="" draggable="false"></div>
+          <svg class="wc-mark" viewBox="0 0 200 100" aria-hidden="true"><defs><path id="wcp{n}" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
+            <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="28"/><text class="r"><textPath href="#wcp{n}" textLength="206">MASS &amp; GRASS · GAZA ·</textPath></text>
+            <text class="d" x="50" y="48" text-anchor="middle" data-wc="d1"></text><text class="d" x="50" y="61" text-anchor="middle" data-wc="d2"></text>
+            <path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"/></svg>
+          <div class="wc-ln"><i data-en="To">إلى</i><b data-wc="to" dir="auto"></b></div>
+          <div class="wc-ln"><i data-en="From">من</i><b data-wc="from" dir="auto"></b></div>
+          <div class="wc-ln"></div>
+          <span class="wc-mg">MASS &amp; GRASS</span>
+        </div></div></div>'''
+    wths = ''.join(f'<button type="button" class="wc-th" data-k="{k}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{e(by[k]["title_ar"])}" '
+                   f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></button>' for i, k in enumerate(hero))
+    inks = ''.join(f'<button type="button" class="wc-ink" data-ink="{i}" style="--c:{c}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{ar}" data-en-label="{en}"></button>'
+                   for i, (c, ar, en) in enumerate([('#2f3f73', 'حبر أزرق', 'Blue ink'), ('#26272b', 'حبر أسود', 'Black ink'), ('#9c3f45', 'حبر أحمر', 'Red ink')]))
+    write = f'''<!-- 02 write a card and send it: the whole card travels inside its link, nothing is kept on the server -->
+<section class="wc" id="write" aria-labelledby="wch">
+  <div class="wc-in">
+    <div class="wc-stage reveal" id="wcs">{wcard(1)}</div>
+    <div class="wc-form reveal" id="wcf">
+      <span class="eye" data-en="Write and send">اكتبوا وأرسلوا</span>
+      <h2 class="disp" id="wch" data-en="Send a card to someone you love">أرسلوا بطاقة لمن تحبّون</h2>
+      <div class="wc-step" data-step="write">
+        <div class="wc-ths" role="group" aria-label="اختاروا اللوحة" data-en-label="Choose the painting">{wths}</div>
+        <div class="wc-two">
+          <label class="wc-f"><span data-en="To">إلى</span><input id="wcto" type="text" maxlength="40" autocomplete="off" dir="auto"></label>
+          <label class="wc-f"><span data-en="From">من</span><input id="wcfrom" type="text" maxlength="40" autocomplete="off" dir="auto"></label>
+        </div>
+        <div class="wc-f"><span class="wc-lb"><label for="wcmsg" data-en="Your words">كلمتكم</label><span class="wc-inks" role="group" aria-label="لون الحبر" data-en-label="Ink colour">{inks}</span></span>
+          <textarea id="wcmsg" rows="4" maxlength="240" dir="auto"></textarea><small id="wcn">0 / 240</small></div>
+        <div class="ctas">
+          <button type="button" class="btn ink" id="wcgo" data-en="Send the card">أرسلوا البطاقة</button>
+          <button type="button" class="btn ghost" id="wcturn" data-en="Turn it over">اقلبوها</button>
+        </div>
+      </div>
+      <div class="wc-step" data-step="send" hidden>
+        <p class="wc-p" id="wcready" tabindex="-1" data-en="Your card is stamped and ready. Choose how it travels.">بطاقتكم مختومة وجاهزة. اختاروا كيف تسافر.</p>
+        <div class="wc-ways">
+          <button type="button" class="wc-w" data-way="wa">{SVG['wa']}<span data-en="WhatsApp">واتساب</span></button>
+          <button type="button" class="wc-w" data-way="mail">{SVG['mail']}<span data-en="E-mail">البريد الإلكتروني</span></button>
+          <button type="button" class="wc-w" data-way="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span data-en="Copy the link">نسخ الرابط</span></button>
+          <button type="button" class="wc-w" data-way="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg><span data-en="Save as a picture">حفظ البطاقة صورة</span></button>
+        </div>
+        <div class="ctas">
+          <button type="button" class="btn ghost" id="wcsee" data-en="See it as they will">شاهدوها كما ستصل</button>
+          <button type="button" class="btn ghost" id="wcback" data-en="Edit">تعديل</button>
+        </div>
+      </div>
+      <p class="hand wc-note" data-en="Free. Your words travel inside the link; we do not keep them.">مجانًا، وكلماتكم تسافر داخل الرابط ولا نحتفظ بها.</p>
+    </div>
+  </div>
+  <dialog class="wr" id="wr" tabindex="-1" aria-labelledby="wrh">
+    <button type="button" class="lb-x" id="wrx" aria-label="إغلاق" data-en-label="Close"></button>
+    <div class="wr-in">
+      <span class="eye" data-en="A card has arrived for you">وصلتكم بطاقة</span>
+      <h2 class="disp" id="wrh"></h2>
+      <div class="wr-card" id="wrc" role="button" tabindex="0" aria-label="اقلبوا البطاقة" data-en-label="Turn the card over">{wcard(2)}</div>
+      <div class="ctas">
+        <button type="button" class="btn ink" id="wrre" data-en="Write one back">اكتبوا ردًّا</button>
+        <button type="button" class="btn ghost" id="wrall" data-en="See the postcards">تصفّحوا البطاقات</button>
+      </div>
+    </div>
+  </dialog>
+</section>'''
+
     seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
     body = f'''<script type="application/json" id="pkdata">{json.dumps(data, ensure_ascii=False)}</script>
 
@@ -1069,7 +1140,11 @@ def build_postcards():
 
 {seam}
 
-<!-- 02 the collections -->
+{write}
+
+{seam}
+
+<!-- 03 the collections -->
 <section class="shelf pk-shelf" id="sets" aria-labelledby="pch2">
   <div class="sec-head reveal">
     <span class="eye" data-en="Collections · {len(PC_GROUPS)}">المجموعات · {len(PC_GROUPS)}</span>

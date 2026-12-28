@@ -54,6 +54,54 @@
  },
  {
   "do": "scroll",
+  "sel": "#write",
+  "ms": 900,
+  "name": "write a card: its back is up, waiting for words",
+  "expect": "document.querySelector('#wc1').classList.contains('turn') && document.querySelectorAll('.wc-th').length===15"
+ },
+ {
+  "do": "click",
+  "sel": ".wc-th >> nth=5",
+  "ms": 950,
+  "name": "a painting chosen: the card turns to its front",
+  "expect": "!document.querySelector('#wc1').classList.contains('turn') && document.querySelectorAll('.wc-th')[5].getAttribute('aria-pressed')==='true'"
+ },
+ {
+  "do": "click",
+  "sel": "#wcgo",
+  "ms": 300,
+  "name": "no words yet: nothing is sent, the field asks for them",
+  "expect": "document.querySelector('#wcmsg').classList.contains('bad') && !document.querySelector('[data-step=write]').hidden"
+ },
+ {
+  "do": "wait",
+  "ms": 10,
+  "name": "words typed show on the card",
+  "expect": "([['wcto','Sara'],['wcfrom','Layla'],['wcmsg','See you soon']].forEach(p=>{const i=document.getElementById(p[0]);i.value=p[1];i.dispatchEvent(new Event('input',{bubbles:true}))}), document.querySelector('#wc1 [data-wc=msg]').textContent==='See you soon' && document.querySelector('#wc1 [data-wc=from]').textContent==='Layla')"
+ },
+ {
+  "do": "click",
+  "sel": "#wcgo",
+  "ms": 1300,
+  "name": "send: the postmark is on, the ways to send are out",
+  "expect": "document.querySelector('#wc1').classList.contains('stamped') && !document.querySelector('[data-step=send]').hidden"
+ },
+ {
+  "do": "click",
+  "sel": "#wcsee",
+  "ms": 3300,
+  "name": "as it arrives: the card comes in and turns to its words",
+  "expect": "document.querySelector('#wr').open && document.querySelector('#wc2').classList.contains('turn') && document.querySelector('#wrh').textContent.includes('Layla') && document.querySelector('#wc2 [data-wc=msg]').textContent==='See you soon'"
+ },
+ {
+  "do": "click",
+  "sel": "#wrre",
+  "ms": 900,
+  "name": "write one back: closed, and at the form again",
+  "expect": "!document.querySelector('#wr').open && !document.querySelector('[data-step=write]').hidden"
+ },
+ {
+  "do": "scroll",
   "sel": "#sets",
   "ms": 1600,
   "name": "the collections: the first one's cards come in",

@@ -707,6 +707,10 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   thrown, slides out and goes in under the pile (`kFly`), plays by itself (front, back, next); all 15 small under it (`.pk-th`). Then the
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
+- Postcards, section 2 `#write` (owner, 28 Dec): write a card and send it, free. Choose a painting, type to / from / words (240) and an ink; the card's back
+  fills in by hand, "send" thumps a postmark on it, then WhatsApp, e-mail, copy link or save as a picture (canvas). The whole card is base64url JSON
+  after `#c=` in the link, never sent to or kept on the server; opening the link shows the card arriving (`dialog#wr`), front then back, with "write one
+  back". All text goes in with `textContent` and `wOpen()` checks it. In the preview the ways only show what the receiver will see. Code: `.wc-*` / `.wr-*`, ref.js.
 - Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):
   (1) `.rg` in pages.css / ref.js: the words on one side, the twelve bottles on a true circle (never an oval) in a beige frame of exactly the calendars' stage size (`.rg-box`) on the other (owner's correction the same day); nothing is pinned: the page scrolls and the ring rolls with it, eased (owner, 28 Dec), and a mouse wheel glides on every reference page; under the pointer (tap, focus) a paper tag with the month and its line hangs by a string tied at `NECK[i]`, always
   towards the middle, the words fade; a mouse click goes down to that month. (2) Three calendars, one layout (`.cy`): photograph

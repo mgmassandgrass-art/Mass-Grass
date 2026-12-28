@@ -1212,6 +1212,164 @@
     }, 300);
   }
 
+  /* ---------- postcards: write one and send it. The card is a short text in the link after "#c=" (it never reaches the
+     server); whoever opens the link sees the same card arrive and turn over. ---------- */
+  if ($('write') && PK) {
+    var WF = $('wcf'), W1 = $('wc1'), W2 = $('wc2'), WR = $('wr'), wto = $('wcto'), wfr = $('wcfrom'), wmsg = $('wcmsg'), WMAX = 240;
+    var INKS = ['#2f3f73', '#26272b', '#9c3f45'];
+    var wc = { k: PK[0].id, m: '', t: '', f: '', i: 0 };
+    var wCol = $$('.wc-th').reduce(function (o, b) { o[b.dataset.k] = b.querySelector('img').getAttribute('src'); return o; }, {});
+    // the large front of a painting: the pile above already names it
+    var wBig = pcs.reduce(function (o, c, j) { var im = c.querySelector('img'); o[PK[j].id] = { src: im.getAttribute('src'), set: im.getAttribute('srcset') || '' }; return o; }, {});
+    var wName = function (k) { var p = PK.filter(function (x) { return x.id === k; })[0]; return p ? p.n : ['', '']; };
+    var wFit = function (el) {                              // long words get a smaller hand, so all of them stay on the card
+      if (!el.offsetWidth) return;
+      for (var z = 4.4; z >= 2; z -= .2) { el.style.fontSize = z.toFixed(1) + 'cqw'; if (el.scrollHeight <= el.clientHeight + 1) break; }
+    };
+    var wDraw = function (card, d, ph) {
+      var q = function (n) { return card.querySelector('[data-wc=' + n + ']'); }, im = q('front'), b = wBig[d.k], n = wName(d.k), day = d.d ? new Date(d.d * 864e5) : new Date();
+      if (im.getAttribute('src') !== b.src) { if (b.set) { im.srcset = b.set; im.sizes = '(max-width:1000px) 90vw, 680px'; } else { im.removeAttribute('srcset'); im.removeAttribute('sizes'); } im.src = b.src; q('stamp').src = wCol[d.k]; }
+      card.style.setProperty('--ink-c', INKS[d.i] || INKS[0]);
+      q('msg').textContent = d.m || ph || ''; q('msg').classList.toggle('ph', !d.m);
+      q('to').textContent = d.t; q('from').textContent = d.f;
+      q('cap').textContent = T(n[0] + '، ألوان مائية لفرح الحلو', n[1] + ', watercolour by Farah Al-Helou'); q('cap').dir = EN ? 'ltr' : 'rtl';
+      q('d1').textContent = pad(day.getDate()) + '.' + pad(day.getMonth() + 1); q('d2').textContent = day.getFullYear();
+      wFit(q('msg'));
+    };
+    var wPaint = function () {
+      wDraw(W1, wc, T('اكتبوا كلمتكم هنا، وتظهر على البطاقة بخط اليد.', 'Write here, and your words appear on the card by hand.'));
+      $('wcn').textContent = wmsg.value.length + ' / ' + WMAX;
+      $$('.wc-th').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === wc.k ? 'true' : 'false'); });
+      $$('.wc-ink').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.ink === wc.i ? 'true' : 'false'); });
+    };
+    var wSide = function (back) { W1.classList.toggle('turn', back); };
+    var wStep = function (n) { $$('.wc-step', WF).forEach(function (x) { x.hidden = x.dataset.step !== n; }); if (n === 'write') W1.classList.remove('stamped', 'hit'); };
+    // the card <-> the link
+    var wPack = function () {
+      var t = JSON.stringify([wc.k, wc.m, wc.t, wc.f, wc.i, Math.floor(Date.now() / 864e5)]), b = '';
+      new TextEncoder().encode(t).forEach(function (c) { b += String.fromCharCode(c); });
+      return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+    var wOpen = function (h) {
+      try {
+        var b = atob(h.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length);
+        for (var j = 0; j < b.length; j++) u[j] = b.charCodeAt(j);
+        var a = JSON.parse(new TextDecoder().decode(u)), str = function (x, n) { return typeof x === 'string' ? x.slice(0, n) : ''; };
+        if (!Array.isArray(a) || !Object.prototype.hasOwnProperty.call(wBig, a[0]) || !str(a[1], WMAX).trim()) return null;
+        return { k: a[0], m: str(a[1], WMAX), t: str(a[2], 40), f: str(a[3], 40), i: INKS[a[4]] ? +a[4] : 0, d: a[5] > 2e4 && a[5] < 5e4 ? Math.floor(a[5]) : 0 };
+      } catch (e) { return null; }
+    };
+    var wUrl = function () { return (/^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://www.massandgrass.com/postcards') + '#c=' + wPack(); };
+    var wGot = null, wTm = 0, wHead = function () { if (wGot) $('wrh').textContent = wGot.f ? T('من ', 'From ') + wGot.f : T('من شخص يحبّكم', 'From someone who loves you'); };
+    var wShow = function (d) {
+      wGot = d; W2.classList.remove('turn'); W2.classList.add('stamped'); wHead();
+      if (!WR.open) WR.showModal();
+      wDraw(W2, d); WR.focus({ preventScroll: true });
+      clearTimeout(wTm); wTm = setTimeout(function () { W2.classList.add('turn'); }, reduced ? 1200 : 2300);
+    };
+    var wHash = function () { var m = /^#c=([\w-]+)$/.exec(location.hash), d = m && m[1].length < 4000 && wOpen(m[1]); if (d) wShow(d); else if (m) toast(T('رابط البطاقة غير مكتمل. انسخوه كاملًا وافتحوه من جديد.', 'This card’s link is incomplete. Copy all of it and open it again.')); };
+    var wTurn2 = function () { clearTimeout(wTm); W2.classList.toggle('turn'); };
+    $('wrc').addEventListener('click', wTurn2);
+    $('wrc').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wTurn2(); } });
+    $('wrx').addEventListener('click', function () { WR.close(); });
+    WR.addEventListener('close', function () { clearTimeout(wTm); if (/^#c=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+    var wTo = function (id) { $(id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); };
+    $('wrre').addEventListener('click', function () {
+      var from = wGot && wGot.f; WR.close();
+      if (from && !wto.value) { wto.value = wc.t = from; }
+      wStep('write'); wSide(true); wPaint(); wTo('write'); wmsg.focus({ preventScroll: true });
+    });
+    $('wrall').addEventListener('click', function () { WR.close(); wTo('all'); });
+    // writing
+    [[wto, 't'], [wfr, 'f'], [wmsg, 'm']].forEach(function (p) {
+      p[0].addEventListener('input', function () { wc[p[1]] = p[0].value; p[0].classList.remove('bad'); wSide(true); wPaint(); });
+      p[0].addEventListener('focus', function () { wSide(true); });
+    });
+    WF.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.k) { wc.k = b.dataset.k; wSide(false); wPaint(); }
+      else if (b.dataset.ink) { wc.i = +b.dataset.ink; wSide(true); wPaint(); }
+      else if (b.dataset.way) wWay(b.dataset.way);
+    });
+    $('wcturn').addEventListener('click', function () { wSide(!W1.classList.contains('turn')); });
+    $('wcs').addEventListener('click', function () { wSide(!W1.classList.contains('turn')); });
+    $('wcgo').addEventListener('click', function () {
+      if (!wc.m.trim()) { wmsg.classList.add('bad'); wmsg.focus(); toast(T('اكتبوا كلمتكم أولًا.', 'Write your words first.')); return; }
+      var was = W1.classList.contains('turn'); wSide(true); wStep('send'); $('wcready').focus({ preventScroll: true });
+      if (matchMedia('(max-width:1000px)').matches) $('wcs').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      setTimeout(function () { W1.classList.add('stamped', 'hit'); }, was || reduced ? 60 : 700);
+    });
+    $('wcback').addEventListener('click', function () { wStep('write'); wmsg.focus(); });
+    $('wcsee').addEventListener('click', function () { wShow(wOpen(wPack())); });
+    var wWay = function (w) {
+      if (w === 'img') { wSave(); return; }
+      if (!MG) { toast(T('معاينة: الرابط يعمل على الموقع نفسه', 'Preview: the link works on the site itself')); $('wcsee').click(); return; }
+      var u = wUrl(), hi = wc.t ? T('إلى ' + wc.t + '، وصلتكم بطاقة: ', 'To ' + wc.t + ', a card for you: ') : T('وصلتكم بطاقة: ', 'A card for you: ');
+      if (w === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(hi + u), '_blank', 'noopener');
+      else if (w === 'mail') location.href = 'mailto:?subject=' + encodeURIComponent(T('وصلتكم بطاقة', 'A card for you') + (wc.f ? T(' من ', ' from ') + wc.f : '')) + '&body=' + encodeURIComponent(hi + '\n\n' + u);
+      else {
+        var ok = function () { toast(T('نُسخ الرابط. ألصقوه في رسالتكم.', 'Link copied. Paste it in your message.')); }, no = function () { prompt(T('انسخوا الرابط:', 'Copy the link:'), u); };
+        if (navigator.clipboard) navigator.clipboard.writeText(u).then(ok, no); else no();
+      }
+    };
+    // the two sides, one above the other, as a picture
+    var wSave = function () {
+      var X = 1200, Y = 800, G = 60, cv = document.createElement('canvas'), c = cv.getContext('2d'), fam = getComputedStyle(W1.querySelector('.wc-msg')).fontFamily, col = INKS[wc.i];
+      var bad = function () { toast(T('تعذّر حفظ الصورة هنا. جرّبوا متصفحًا آخر.', 'The picture could not be saved here. Try another browser.')); };
+      var im = new Image();
+      im.onerror = bad;
+      im.onload = function () {
+        document.fonts.load('300 50px ' + fam, wc.m + wc.t + wc.f + 'a').catch(function () {}).then(function () {
+          cv.width = X + G * 2; cv.height = Y * 2 + G * 3; c.fillStyle = '#efe6d6'; c.fillRect(0, 0, cv.width, cv.height);
+          var put = function (x, y, w, h) { var s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s; c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
+          c.fillStyle = '#fff'; c.fillRect(G, G, X, Y); put(G + 31, G + 31, X - 62, Y - 62);
+          c.translate(G, Y + G * 2); c.fillStyle = '#faf8f2'; c.fillRect(0, 0, X, Y);
+          c.strokeStyle = '#cfcac0'; c.lineWidth = 2; c.beginPath(); c.moveTo(600, 72); c.lineTo(600, 680); [452, 548, 644].forEach(function (y) { c.moveTo(660, y); c.lineTo(1134, y); }); c.stroke();
+          // the words, in lines that fit
+          var rtl = function (t) { return /^[^A-Za-z]*[\u0590-\u08ff]/.test(t); }, z = 54, L;
+          for (; z > 22; z -= 2) {
+            c.font = '300 ' + z + 'px ' + fam; L = [];
+            wc.m.split('\n').forEach(function (p) {
+              var l = ''; p.split(' ').forEach(function (w) {
+                if (l && c.measureText(l + ' ' + w).width > 480) { L.push(l); l = w; } else l = l ? l + ' ' + w : w;
+                while (c.measureText(l).width > 480) { var n = l.length - 1; while (n > 1 && c.measureText(l.slice(0, n)).width > 480) n--; L.push(l.slice(0, n)); l = l.slice(n); }
+              }); L.push(l);
+            });
+            if (L.length * z * 1.6 <= 576) break;
+          }
+          c.fillStyle = col; c.textBaseline = 'middle';
+          var r = rtl(wc.m); c.direction = r ? 'rtl' : 'ltr'; c.textAlign = r ? 'right' : 'left';
+          L.forEach(function (l, j) { c.fillText(l, r ? 546 : 66, 72 + z * 1.6 * (j + .5)); });
+          [[T('إلى', 'To'), wc.t, 430], [T('من', 'From'), wc.f, 526]].forEach(function (a) {
+            c.direction = EN ? 'ltr' : 'rtl'; c.textAlign = EN ? 'left' : 'right';
+            c.fillStyle = '#8b877d'; c.font = '400 23px ' + fam; c.fillText(a[0], EN ? 660 : 1134, a[2]); var g = c.measureText(a[0]).width + 18;
+            c.fillStyle = col; c.font = '300 40px ' + fam; c.fillText(a[1], EN ? 660 + g : 1134 - g, a[2] - 4, 460 - g);
+          });
+          // stamp and postmark
+          c.save(); c.shadowColor = 'rgba(60,45,25,.35)'; c.shadowBlur = 5; c.shadowOffsetY = 2; c.fillStyle = '#fff'; c.fillRect(960, 60, 174, 218); c.restore();
+          c.fillStyle = '#faf8f2'; for (var i = 0; i <= 10; i++) [[960 + 17.4 * i, 60], [960 + 17.4 * i, 278]].forEach(function (o) { c.beginPath(); c.arc(o[0], o[1], 5, 0, 7); c.fill(); });
+          for (i = 0; i <= 12; i++) [[960, 60 + 18.2 * i], [1134, 60 + 18.2 * i]].forEach(function (o) { c.beginPath(); c.arc(o[0], o[1], 5, 0, 7); c.fill(); });
+          put(976, 76, 142, 186);
+          c.translate(810, 165); c.rotate(-.14); c.globalAlpha = .78; c.strokeStyle = c.fillStyle = '#3b3f55'; c.lineWidth = 2.5; c.direction = 'ltr'; c.textAlign = 'center';
+          c.beginPath(); c.arc(0, 0, 85, 0, 7); c.moveTo(52, 0); c.arc(0, 0, 52, 0, 7);
+          [-44, -15, 14, 43].forEach(function (y) { c.moveTo(98, y); for (var x = 0; x <= 180; x += 4) c.lineTo(98 + x, y - Math.sin(x / 14) * 7); }); c.stroke();
+          c.font = '600 17px Figtree,sans-serif'; 'MASS & GRASS · GAZA · '.split('').forEach(function (ch, n) { c.save(); c.rotate(n / 22 * 6.283 - 1.4); c.fillText(ch, 0, -68); c.restore(); });
+          var t = new Date(); c.fillText(pad(t.getDate()) + '.' + pad(t.getMonth() + 1), 0, -10); c.fillText(t.getFullYear(), 0, 13);
+          cv.toBlob(function (b) {
+            if (!b) return bad();
+            var fl = null; try { fl = new File([b], 'mass-and-grass-card.jpg', { type: 'image/jpeg' }); } catch (e) {}
+            if (fl && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; }
+            var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mass-and-grass-card.jpg'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+          }, 'image/jpeg', .9);
+        }).catch(bad);
+      };
+      var set = wBig[wc.k].set.split(',').pop().trim().split(' ')[0]; im.src = set || wBig[wc.k].src;
+    };
+    wSide(true); wPaint(); hooks.push(function () { wPaint(); wHead(); if (wGot && WR.open) wDraw(W2, wGot); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(wPaint);
+    addEventListener('hashchange', wHash); wHash();
+  }
+
   /* ---------- postcards: the polaroids lean away from the pointer, each by its depth ---------- */
   var pols = $('pols');
   if (pols && !reduced && matchMedia('(pointer: fine)').matches) {
