@@ -641,6 +641,39 @@
     }, 1500);
   })();
 
+  /* ---------- the wheel glides: a mouse wheel sets where the page should be and the page eases there. A trackpad (small
+     steps, smooth already), keys, touch, the scrollbar and anything that scrolls on its own keep their native way. ---------- */
+  (function () {
+    if (reduced || !matchMedia('(pointer:fine)').matches) return;
+    var aim = 0, pos = 0, run = false, last = 0;
+    var inner = function (el, dy) {
+      for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+          (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+      }
+      return false;
+    };
+    var step = function (now) {
+      if (!run) return;
+      if (Math.abs(scrollY - pos) > 3) { run = false; return; }        // something else moved the page: let it
+      var dt = Math.min(50, now - last); last = now;
+      pos += (aim - pos) * (1 - Math.exp(-dt / 115)); if (Math.abs(aim - pos) < .4) { pos = aim; run = false; }
+      scrollTo({ top: pos, behavior: 'instant' });
+      if (run) requestAnimationFrame(step);
+    };
+    addEventListener('wheel', function (e) {
+      var d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1), lb = $('lb');
+      if (e.ctrlKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (Math.abs(d) < 50) { run = false; return; }
+      if ((lb && !lb.hidden) || document.body.style.overflow === 'hidden' || document.querySelector('dialog[open]') || inner(e.target, d)) return;
+      e.preventDefault();
+      if (!run) aim = pos = scrollY;
+      aim = Math.max(0, Math.min(html.scrollHeight - innerHeight, aim + d));
+      if (!run) { run = true; last = performance.now(); requestAnimationFrame(step); }
+    }, { passive: false });
+    ['keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { run = false; }, { passive: true }); });
+  })();
+
   /* ---------- calendars (round 3): the ring of bottles, and three calendars whose front page comes off ---------- */
   var cal = $('caldata') ? J('caldata') : null;
   if (cal) {
@@ -654,7 +687,7 @@
     var nm = function (d) { return EN ? d.n[1] : d.n[0]; }, qt = function (d) { return EN ? d.q[1] : d.q[0]; };
     var CY = {};
 
-    /* the bottles stand on a circle at equal steps and stay upright; the scroll turns them once round. Under the pointer
+    /* the bottles stand on a circle at equal steps and stay upright; the scroll rolls them round. Under the pointer
        (or a tap, or the keyboard) a bottle hangs its paper tag by a string tied round its neck. */
     (function () {
       var sec = $('xtop'), box = $('rg'), ul = $('rglist'), tag = $('rgtag'), cord = box.querySelector('.rg-cord'), pt = cord.querySelectorAll('path');
@@ -702,14 +735,13 @@
       };
       var draw = function (now) {
         var dt = Math.min(60, now - (last || now)); last = now;
-        var r = sec.getBoundingClientRect(), pin = box.parentNode, hh = parseFloat(getComputedStyle(pin).top) || 0, run = r.height - pin.offsetHeight;
-        // pinned: the stretch of scroll it stays for; not pinned (phones): its way up the screen
-        var to = Math.max(0, Math.min(1, run > 10 ? (hh - r.top) / run : -r.top / r.height));
+        // the page moves and the ring rolls with it: so many pixels of scroll, so many pixels along the circle, a little eased
+        var to = scrollY / (6.2832 * rx) * .8;
         if (open < 0) idle += dt * .000006;
-        turn += (to - turn) * (reduced ? 1 : Math.min(1, dt * .007));
+        turn += (to - turn) * (reduced ? 1 : 1 - Math.exp(-dt * .008));
         var dir = EN ? 1 : -1;
         li.forEach(function (el, i) {
-          var a = at((i / N + turn * .9 + idle) * dir - .25), t = now / 1000 + i * 1.7;
+          var a = at((i / N + turn + idle) * dir - .25), t = now / 1000 + i * 1.7;
           var x = W / 2 + Math.cos(a) * rx, y = H / 2 + Math.sin(a) * ry, still = reduced || i === open;
           if (!still) y += Math.sin(t * 1.1) * 4;
           P[i] = { x: x, y: y };
@@ -724,7 +756,9 @@
       li.forEach(function (el, i) { el.style.setProperty('--d', i * .06 + 's'); });
       requestAnimationFrame(function () { ul.classList.add('in'); }); setTimeout(function () { ul.classList.add('done'); }, 1700);
       new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(draw); } seen = v; if (!v) show(-1); }).observe(sec);
-      ul.addEventListener('pointerover', function (e) { var b = e.target.closest('button'); if (b && e.pointerType === 'mouse') show(+b.dataset.i); });
+      // only a hand that moves asks for a tag: bottles passing under a resting pointer while the page scrolls do not
+      var rolled = 0; addEventListener('scroll', function () { rolled = performance.now(); }, { passive: true });
+      ul.addEventListener('pointermove', function (e) { var b = e.target.closest('button'); if (b && e.pointerType === 'mouse' && performance.now() - rolled > 160) show(+b.dataset.i); });
       ul.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.rg-b'))) show(-1); });
       ul.addEventListener('focusin', function (e) { var b = e.target.closest('button'); if (b && b.matches(':focus-visible')) show(+b.dataset.i); });
       ul.addEventListener('focusout', function () { show(-1); });
@@ -843,15 +877,15 @@
         if (busy) { want = i; return; }
         if (i === cur) return;
         if (!gl0()) { load(i).then(function (m) { base.src = m.src; done(i); }); busy = true; return; }
-        busy = true; var fwd = (i - cur + 12) % 12 <= 6;
+        busy = true; S.to = i; var fwd = (i - cur + 12) % 12 <= 6;
         S.p = fwd ? 0 : 1;
         // forward: this month's page comes off the next; back: the earlier page returns to its place
         (fwd ? ready(cur, i) : ready(i, cur)).then(function () { tell(i); run(fwd ? 0 : 1, fwd ? 1 : 0, fwd ? MS : MS * .8, function () {
           if (fwd) { done(i); return; }
           load(i).then(function (m) { base.src = m.src; return base.decode ? base.decode().catch(function () {}) : null; }).then(function () { done(i); });
-        }); }).catch(function () { G = false; busy = false; cv.style.visibility = 'hidden'; go(i); });   // no texture from here: a plain swap
+        }); }).catch(function () { G = false; busy = false; S.to = null; cv.style.visibility = 'hidden'; go(i); });   // no texture from here: a plain swap
       };
-      stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go((want === null ? cur : want) + (+b.dataset.d)); });
+      stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go((want !== null ? want : S.to !== null ? S.to : cur) + (+b.dataset.d)); });   // counted from the month on its way, if one is
       stage.addEventListener('keydown', function (e) {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); go(cur + ((e.key === 'ArrowLeft') === !EN ? 1 : -1));
       });
@@ -876,7 +910,7 @@
         if (!dg || e.pointerId !== dg.id) return; var g = dg; dg = null; if (!g.on) return;
         held = Date.now();
         var end = function () {
-          if (e.type === 'pointerup' && g.p > .2) { tell((cur + 1) % 12); run(g.p, 1, MS * (1 - g.p), function () { done((cur + 1) % 12); }); }
+          if (e.type === 'pointerup' && g.p > .2) { S.to = (cur + 1) % 12; tell((cur + 1) % 12); run(g.p, 1, MS * (1 - g.p), function () { done((cur + 1) % 12); }); }
           else run(g.p, 0, 260, function () { load(cur).then(function (m) { base.src = m.src; return base.decode ? base.decode().catch(function () {}) : null; }).then(function () { done(cur); }); });
         };
         if (g.ok) end(); else ready(cur, (cur + 1) % 12).then(end);

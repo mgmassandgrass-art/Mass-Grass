@@ -693,8 +693,8 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .xc-sec,.xc-final,.rg,.cy{--xc-ease:cubic-bezier(.65,0,.35,1);--xc-out:cubic-bezier(.2,.7,.2,1)}
 /* one rhythm for the page, measured on the reference (108 between sections, 64 inside, at 1440; 64 / 36 on phones) */
 :root{--sec:clamp(80px,9.5vw,150px);--in:clamp(40px,5vw,72px)}
-.rg{height:calc(180svh - var(--hh,125px));max-width:var(--maxw);margin:0 auto}
-.rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:min-content;max-height:920px;
+.rg{max-width:var(--maxw);margin:0 auto}
+.rg-in{position:relative;min-height:min(760px,calc(100svh - var(--hh,125px) - var(--an,46px)));
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:clamp(28px,4.4vw,68px);align-items:center;padding:clamp(28px,3vw,48px) 0}
 /* the same frame as the calendars' stage below (.cy-stage) */
 .rg-box{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:clip;isolation:isolate;
@@ -757,7 +757,7 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .cy-pg.is-on>span,.cy-pg.is-on>span b{color:var(--ink);font-weight:700}
 .cy-pg:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:4px}
 @media (max-width:1000px){
-  .rg{height:auto}.rg-in{position:relative;top:0;height:auto;max-height:none;grid-template-columns:minmax(0,1fr);gap:36px;padding:32px 0 16px}
+  .rg-in{min-height:0;grid-template-columns:minmax(0,1fr);gap:36px;padding:32px 0 16px}
   .cy-grid,.cy-grid.flip{grid-template-columns:minmax(0,1fr)}.cy-grid.flip>.cy-stage{order:0}
 }
 @media (max-width:860px){
@@ -766,7 +766,7 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
   .cy-pg>span{font-size:12px;margin-top:7px}
   .cy-now{min-height:92px}
 }
-@media (prefers-reduced-motion:reduce){.rg{height:auto}.rg-in{position:relative;top:0}.rg-b button,.rg-tag,.cy-pg img{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.rg-b button,.rg-tag,.cy-pg img{transition:none!important}}
 
 .xc-lead{font-size:clamp(15.5px,1.2vw,17.6px);line-height:1.8;color:var(--soft);max-width:560px;margin-top:14px}
 
