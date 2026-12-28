@@ -22,7 +22,7 @@ AT = {'hero': '42% 100%', 'waves': '30% 50%', 'boatman': '62% 50%', 'boattop': '
       'pcartgirl': '40% 50%', 'dovegirl': '50% 50%', 'blueflowers': '52% 50%', 'pmoonsleep': '50% 50%'}
 
 
-ZOOM = {'guitar': 1.18}    # a scan with paper left at its sides
+ZOOM = {'guitar': 1.23}    # a scan with paper left at its sides
 
 
 def b64(path, w=1100):
