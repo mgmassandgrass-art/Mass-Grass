@@ -88,55 +88,26 @@ async function visitor(browser, dev) {
   const step = async (name, fn) => { try { await fn(); } catch (e) { rec(A, name, false, 'threw: ' + e.message.split('\n')[0]); } };
 
   await step('home loads', async () => { await audit(page, '/', 'home'); rec(A, 'home loads', true, `${dev}-home.jpg`); });
-  await step('paintings: grid mockup button', async () => {
+  await step('paintings', async () => {
     await audit(page, '/shop/paintings', 'paintings');
-    const cell = page.locator('#main .mxc[data-kind=painting]').filter({ has: page.locator('.mxc-tg') }).first();
-    await cell.scrollIntoViewIfNeeded(); await press(cell.locator('.mxc-tg'));
-    await page.waitForFunction((el) => el.classList.contains('on'), await cell.elementHandle(), { timeout: 4000 });
-    await sleep(800);
-    const ok = await cell.evaluate((c) => { const m = c.querySelector('.mxc-mk'); const i = m && m.querySelector('img'); return !!m && m.innerHTML.length > 20 && (!i || (i.complete && i.naturalWidth > 0)); });
-    await cell.screenshot({ path: path.join(OUT, `${dev}-painting-cell-mock.jpg`), type: 'jpeg', quality: 70 });
-    rec(A, `paintings: mockup shown by the cell button (${D ? 'keyboard Enter' : 'tap'})`, ok, `${dev}-painting-cell-mock.jpg`);
-  });
-  await step('paintings: quick view', async () => {
-    const link = page.locator('#main .mxc[data-kind=painting][data-id=hero] h3 a');
-    await link.scrollIntoViewIfNeeded(); await press(link);
-    await page.waitForSelector('dialog.peek[open] .pk-stage *', { timeout: 6000 });
-    rec(A, `paintings: quick view opens (${D ? 'keyboard' : 'tap'})`, true);
-    await sleep(500); await shot(page, `${dev}-painting-peek`);
-    // to the photograph through the gallery buttons
-    let role = '';
-    for (let i = 0; i < 8; i++) {
-      role = await page.getAttribute('dialog.peek[open] .pk-main', 'data-role'); if (role === 'mock') break;
-      if (D) { await page.locator('dialog.peek[open] .pk-th [aria-pressed=true]').focus(); await page.keyboard.press('ArrowRight'); }
-      else await page.locator('dialog.peek[open] .pk-ar.nx').tap();
-      await sleep(250);
-    }
-    await sleep(900);
-    const whole = await page.evaluate(() => { const m = document.querySelector('dialog.peek[open] .pk-main'), s = m.querySelector('.pk-stage'), r = m.getBoundingClientRect();
-      const im = [...s.querySelectorAll('img')]; const loaded = im.length > 0 && im.every((i) => i.complete && i.naturalWidth > 0);
-      const kids = [...s.querySelectorAll('img, .msc, .mscene')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 20);
-      const inside = kids.every((b) => b.left >= r.left - 2 && b.right <= r.right + 2 && b.top >= r.top - 2 && b.bottom <= r.bottom + 2);
-      return { loaded, inside, n: kids.length }; });
-    const sp = await shot(page, `${dev}-painting-peek-mock`);
-    rec(A, `paintings: mockup view through the gallery (${D ? 'arrow keys' : 'tap'})`, role === 'mock' && whole.loaded, `${sp} role=${role} ${JSON.stringify(whole)}`);
-    rec(A, 'paintings: mockup whole inside its frame', whole.inside, JSON.stringify(whole));
-    const add = page.locator('dialog.peek[open] .bb-add'); await press(add); await sleep(400);
+    // the next painting, then its own page
+    await press(page.locator('[data-pvd="1"]')); await sleep(500);
+    rec(A, `paintings: the next one comes to the front (${D ? 'keyboard' : 'tap'})`, (await page.textContent('#pvno')).startsWith('02'));
+    await audit(page, '/shop/piece?k=painting&id=hero', 'piece-painting'); await page.waitForSelector('#pcbox .bb-add');
+    const k = await page.evaluate(() => [...document.querySelectorAll('.pc-ths button')].findIndex((x) => x.classList.contains('mock')));
+    await press(page.locator('.pc-ths button').nth(k)); await sleep(900);
+    const sp = await shot(page, `${dev}-painting-room`);
+    rec(A, 'piece: the painting shown in a real room', await page.evaluate(() => { const v = document.querySelector('.pc-v.on'), i = v.querySelector('img'); return v.classList.contains('mock') && i.complete && i.naturalWidth > 0; }), sp);
+    await press(page.locator('#pcbox .bb-add')); await sleep(400);
     rec(A, 'paintings: added to the bag from the buy box', (await page.textContent('[data-bagn]')).trim() === '1');
-    if (D) await page.keyboard.press('Escape'); else await page.locator('dialog.peek[open] [data-close]').tap();
   });
   await step('postcards', async () => {
     await audit(page, '/shop/postcards', 'postcards');
-    const link = page.locator('#cards2 .mxc[data-id=hero] h3 a'); await link.scrollIntoViewIfNeeded(); await press(link);
-    await page.waitForSelector('dialog.peek[open] .pk-stage *', { timeout: 6000 });
-    const k = await page.evaluate(() => [...document.querySelectorAll('dialog.peek[open] .pk-th [data-v]')].findIndex((b) => /back|الظهر/i.test(b.getAttribute('aria-label'))));
-    if (k >= 0) await press(page.locator(`dialog.peek[open] .pk-th [data-v="${k}"]`));
-    await sleep(500);
-    const role = await page.getAttribute('dialog.peek[open] .pk-main', 'data-role');
+    await audit(page, '/shop/piece?k=postcard&id=hero', 'piece-postcard'); await page.waitForSelector('#pcbox .bb');
+    await press(page.locator('.pc-ths button').nth(1)); await sleep(700);
     const sp = await shot(page, `${dev}-postcard-back`);
-    rec(A, 'postcards: front/back switch shows the back', role === 'back', `${sp} role=${role}`);
-    const bb = page.locator('dialog.peek[open] .bb');
-    const pr = bb.locator('input[value=print]');
+    rec(A, 'postcards: the second small picture shows the back', /pcb-/.test(await page.getAttribute('.pc-v.on img', 'src')), sp);
+    const bb = page.locator('#pcbox .bb'), pr = bb.locator('input[value=print]');
     rec(A, 'postcards: buy box offers the printed card (TEST price)', (await pr.count()) === 1);
     if (D) await pr.check(); else await pr.tap();
     const sg = bb.locator('input[value=gaza]'); await sg.waitFor({ timeout: 3000 });
@@ -148,12 +119,9 @@ async function visitor(browser, dev) {
     rec(A, 'postcards: stamp never called postage', /not valid for postage/i.test(await bb.textContent()));
     await press(bb.locator('.bb-add')); await sleep(400);
     rec(A, 'postcards: printed card with stamp in the bag', (await page.textContent('[data-bagn]')).trim() === '2');
-    if (D) await page.keyboard.press('Escape'); else await page.locator('dialog.peek[open] [data-close]').tap();
-    await page.locator('#stgrid').scrollIntoViewIfNeeded(); await sleep(400);
-    await page.locator('#stamp-shop').screenshot({ path: path.join(OUT, `${dev}-stamps.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
   });
   for (const [u, n] of [['/shop/stickers', 'stickers'], ['/calendars/things-kept-in-bottles-2027', 'calendar'], ['/calendars/palestine-a-journey-through-time-and-space-2027', 'palestine'],
-    ['/calendars/places-in-gaza-2027', 'gaza'], ['/shop/more-designs', 'designs'], ['/farahs-story', 'story'], ['/shop', 'shop'], ['/help', 'help'], ['/track', 'track']]) {
+    ['/calendars/places-in-gaza-2027', 'gaza'], ['/shop/more-designs', 'designs'], ['/shop/more-designs/zero-waste-and-our-palestinian-ancestors', 'book'], ['/shop/piece?k=sticker&id=s-lemons', 'piece-sticker'], ['/calendars/order?cal=palestine-2027&fmt=print', 'order'], ['/farahs-story', 'story'], ['/shop', 'shop'], ['/help', 'help'], ['/track', 'track']]) {
     await step('page ' + n, async () => { await audit(page, u, n); });
   }
   await step('bag and checkout', async () => {
@@ -284,9 +252,9 @@ async function admin(browser) {
         let r = await save(p, {}, { title_en: 'Hill & Boat QA', price: 14 });
         rec('admin', 'edit a painting title and price (API)', r.s === 200, JSON.stringify(r.j));
         await page.goto(B + '/shop/paintings', { waitUntil: 'load' }); await sleep(800);
-        const c = page.locator('.mxc[data-kind=painting][data-id=hill]');
-        const t = await c.textContent();
-        rec('admin', 'the shop page shows the new title and price', /Hill & Boat QA/.test(t) && /14/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
+        await page.locator('#pvst button').nth(await page.evaluate(() => +document.querySelector('.pv-card[href*="id=hill"]').dataset.i)).click(); await sleep(300);
+        const t = await page.textContent('.pv-cap');
+        rec('admin', 'the paintings page shows the new title and price', /Hill & Boat QA/.test(t) && /14/.test(t), t.replace(/\s+/g, ' ').slice(0, 120));
         await save(p, {}, { title_en: p.title_en, price: p.price });
         // story draft → preview → publish
         const s = (await api('GET', '/api/admin/story')).j, steps = structuredClone(s.draft.steps);
@@ -322,7 +290,7 @@ async function admin(browser) {
   const browser = await chromium.launch();
   const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null, run = (x) => !ONLY || ONLY.includes(x);
   await adminSetup();
-  if (run('visitor')) for (const dev of ['desk', 'mob']) {
+  if (run('visitor')) for (const dev of (process.env.DEV || 'desk,mob').split(',')) {
     // each device starts with the TEST stock
     if (dev === 'mob') { await save(await prod('postcard', 'hero'), { stock: 5 }); await save(await prod('stamp', 'gaza'), { stock: 4 }); }
     await visitor(browser, dev);

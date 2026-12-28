@@ -17,6 +17,112 @@
      runs the pages' moving parts and follows MG's language; the standalone preview keeps its stand-ins below */
   var MG = window.MG && window.MG.page ? window.MG : null;
   function J(id) { var el = $(id); return el ? JSON.parse(el.dataset.json || el.textContent) : null; }
+  /* on the shop: the pages are built from the catalog as it was; here they follow the admin before anything moves. A piece taken
+     away leaves, a new name or price replaces the old one, and a new piece joins the grid and the gallery of its own page. */
+  if (MG && window.MG_DEFAULT) (function live() {
+    var was = {}, pageKind = { paintings: 'painting', postcards: 'postcard', stickers: 'sticker' }[html.dataset.pg], main = document.querySelector('main');
+    if (!main) return;
+    MG_DEFAULT.products.forEach(function (p) { was[p.kind + ':' + p.id] = p; });
+    var KEY = /[?&]k=(\w+)&id=([^&#]+)/;
+    var ATTRS = ['data-ar', 'aria-label', 'data-label-ar', 'alt', 'href', 'data-id'];
+    // every string of a cell, attributes included, goes through f
+    function strings(el, f) {
+      [el].concat($$('*', el)).forEach(function (x) {
+        ATTRS.forEach(function (a) { var v = x.getAttribute(a); if (v) { var n = f(v, a); if (n !== v) x.setAttribute(a, n); } });
+        [].forEach.call(x.childNodes, function (n) { if (n.nodeType === 3 && n.data.trim()) { var v = f(n.data, 'text'); if (v !== n.data) n.data = v; } });
+      });
+    }
+    function rename(el, d, p) {
+      strings(el, function (v, a) {
+        if (a === 'href' || a === 'data-id') return v;
+        [[d.title_ar, p.title_ar], [d.title_en, p.title_en]].forEach(function (t) {
+          var from = a === 'data-ar' ? MG.esc(t[0]) : t[0], to = a === 'data-ar' ? MG.esc(t[1]) : t[1];
+          if (from && from !== to) v = v.replace(from, function () { return to; });
+        });
+        return v;
+      });
+    }
+    // the piece's own price, wherever a price is written on its cell
+    function own(el, p) {
+      $$('[data-price="' + p.kind + '"]', el).forEach(function (x) { x.dataset.pid = p.id; });
+      $$('[data-ar*="data-price"]', el).forEach(function (x) {
+        x.dataset.ar = x.dataset.ar.replace(/ data-pid="[^"]*"/g, '').replace(/data-price="(\w+)"/g, 'data-price="$1" data-pid="' + MG.esc(p.id) + '"');
+      });
+    }
+    function cellOf(a) { return a.closest('.gc,.pk') || (a.parentNode.tagName === 'LI' ? a.parentNode : a); }
+    $$('main a[href*="k="]').forEach(function (a) {
+      var m = a.getAttribute('href').match(KEY); if (!m) return;
+      var id = decodeURIComponent(m[2]), p = MG.product(m[1], id), d = was[m[1] + ':' + id], c = cellOf(a);
+      if (!p) { c.parentNode.removeChild(c); return; }
+      if (d && (d.title_en !== p.title_en || d.title_ar !== p.title_ar)) rename(c, d, p);
+      own(c, p);
+    });
+
+    // the galleries keep a list beside their cards and small pictures: all three stay in step
+    var G = { painting: ['pvdata', '.pv-card', '#pvst button'], postcard: ['pkdata', '.pk-ci', '.pk-th'] }[pageKind], L = G && J(G[0]);
+    function holder(b) { return b.closest('li') || b; }
+    function label(b, p) { b.setAttribute('aria-label', p.title_en); b.dataset.labelAr = p.title_ar; }
+    if (L) {
+      var th = $$(G[2]);
+      L = L.filter(function (x, i) {
+        var p = MG.product(pageKind, x.id), h = holder(th[i]);
+        if (!p) { h.parentNode.removeChild(h); return false; }
+        x.n = [p.title_ar, p.title_en]; label(th[i], p); return true;
+      });
+    }
+
+    // new pieces: a copy of a cell that is already there, with the new piece in it
+    function make(tpl, p) {
+      var c = tpl.cloneNode(true), a = c.matches('a') ? c : c.querySelector('a[href]'), m = a && a.getAttribute('href').match(KEY);
+      var o = m && MG.product(m[1], decodeURIComponent(m[2])); if (!o) return null;
+      strings(c, function (v, at) { return at === 'href' ? v.replace(/&id=[^&#]+/, '&id=' + encodeURIComponent(p.id)) : at === 'data-id' ? p.id : v; });
+      rename(c, o, p); own(c, p);
+      var src = MG.img(p.id, p), back = p.extra && p.extra.back;
+      $$('img', c).forEach(function (im) {
+        var bk = im.closest('.pk-back');
+        im.removeAttribute('srcset'); im.removeAttribute('sizes');
+        if (bk) { if (back) im.src = back; else bk.parentNode.removeChild(bk); return; }
+        im.src = src;
+        if (im.dataset.wall) { im.dataset.wall = im.dataset.desk = src + '|640|640'; im.width = im.height = 640; im.style.objectFit = 'contain'; }
+      });
+      $$('.pl', c).forEach(function (x) { x.className = 'pl pl-die'; x.style.setProperty('--cr', 0); x.style.setProperty('--cl', 0); });
+      c.classList.remove('on', 'gc-x', 'far');
+      return c;
+    }
+    if (pageKind) MG.products(pageKind).forEach(function (p) {
+      if (was[pageKind + ':' + p.id]) return;
+      var g = pageKind !== 'painting' && document.querySelector('.gc:not(.sv-c),.pk:not(.sv-c)'), c = g && make(g, p);
+      if (c) g.parentNode.insertBefore(c, g);
+      $$('.pv-dtrack').forEach(function (t) {
+        var f = t.children[0], n = f && make(f, p); if (!n) return;
+        var n2 = n.cloneNode(true); n2.setAttribute('aria-hidden', 'true'); n2.tabIndex = -1;
+        t.insertBefore(n2, t.children[t.children.length / 2]); t.insertBefore(n, f);
+      });
+      var li = document.querySelector('.ab-idx li'), x = li && make(li, p); if (x) li.parentNode.insertBefore(x, li);
+      if (L && L.length && (pageKind !== 'postcard' || (p.extra && p.extra.back))) {
+        var cs = $$(G[1]), last = cs[cs.length - 1], hs = $$(G[2]), h = holder(hs[hs.length - 1]), h2 = h.cloneNode(true), b = h2.matches('button') ? h2 : h2.querySelector('button');
+        last.parentNode.insertBefore(make(last, p), last.nextSibling);
+        label(b, p); b.querySelector('img').src = MG.img(p.id, p); h.parentNode.insertBefore(h2, h.nextSibling);
+        L.push({ id: p.id, n: [p.title_ar, p.title_en] });
+      }
+    });
+    if (L) {
+      var el = $(G[0]);
+      if (el.dataset.json) el.dataset.json = JSON.stringify(L); else el.textContent = JSON.stringify(L);
+      $$(G[1]).forEach(function (x, i) { x.dataset.i = i; x.classList.toggle('on', !i); });
+      $$(G[2]).forEach(function (x, i) { x.dataset.i = i; });
+      if (pageKind === 'postcard') { var at = document.querySelector('#pkno'); if (at) at.parentNode.lastChild.data = ' / ' + L.length; }
+    }
+
+    // the figures: "21 paintings"
+    var W = { painting: 'لوح|paint|watercol', postcard: 'بطاق|card|postcard|لوحة على بطاقات|paintings as postcards', sticker: 'ملصق|sticker' };
+    Object.keys(W).forEach(function (k) {
+      if (pageKind && k !== pageKind) return;
+      var a = MG_DEFAULT.products.filter(function (p) { return p.kind === k; }).length, b = MG.products(k).length; if (a === b) return;
+      var re = new RegExp('(^|[^\\d×])' + a + '(?= (?:' + W[k] + '))|(: )' + a + '$', 'g');
+      strings(main, function (v, at) { return at === 'text' || at === 'data-ar' ? v.replace(re, function (m, x, y) { return (x || y || '') + b; }) : v; });
+    });
+  })();
   var toast, setLang;
   if (MG) {
     EN = !MG.ar;
@@ -966,7 +1072,7 @@
       $('pvg').textContent = name;
       $('pvbar').style.width = ((pi + 1) / PN * 100) + '%';
       var add = $('pvadd');
-      if (MG) { add.dataset.add = 'painting'; add.dataset.id = p.id; if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('painting', p.id) ? 'true' : 'false'); }
+      if (MG) { add.dataset.add = 'painting'; add.dataset.id = p.id; $$('[data-price]', add).forEach(function (x) { x.dataset.pid = p.id; x.textContent = MG.fmt(MG.price('painting', p.id)); }); if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('painting', p.id) ? 'true' : 'false'); }
       else add.dataset.add = 'painting:' + p.id;
       if (!quiet) { replay($('pvg'), 'in'); replay($('pvc'), 'in'); }
       var t = pthumbs[pi];
@@ -1141,7 +1247,7 @@
       var p = PK[ki];
       $('pkn').textContent = EN ? p.n[1] : p.n[0]; $('pkno').textContent = pad(ki + 1);
       var add = $('pkadd');
-      if (MG) { add.dataset.add = 'postcard'; add.dataset.id = p.id; if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('postcard', p.id) ? 'true' : 'false'); }
+      if (MG) { add.dataset.add = 'postcard'; add.dataset.id = p.id; $$('[data-price]', add).forEach(function (x) { x.dataset.pid = p.id; x.textContent = MG.fmt(MG.price('postcard', p.id)); }); if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('postcard', p.id) ? 'true' : 'false'); }
       else add.dataset.add = 'postcard:' + p.id;
       $('pkturn').setAttribute('aria-pressed', kturn ? 'true' : 'false');
     };

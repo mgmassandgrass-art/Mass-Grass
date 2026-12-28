@@ -278,7 +278,7 @@
     if (based) $$('a[href^="#"]').forEach((a) => { const h = a.getAttribute('href'); if (h.length > 1) a.setAttribute('href', location.pathname + location.search + h); }); };
   /* links drawn later (the account link, cards) are made clean the moment they are pressed */
   if (server) ['pointerdown', 'click', 'focusin'].forEach((ev) => doc.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('a[href*=".html"], a[href^="#"]')) cleanLinks(); }, true));
-  function rerender(why) { if (!ready) return; pages.forEach((fn) => run(fn, why || 'init')); $$('[data-price]').forEach((e) => (e.textContent = fmt(price(e.dataset.price)))); paintAcct(); paintBag(); tear(); cleanLinks(); }
+  function rerender(why) { if (!ready) return; pages.forEach((fn) => run(fn, why || 'init')); $$('[data-price]').forEach((e) => (e.textContent = fmt(price(e.dataset.price, e.dataset.pid)))); paintAcct(); paintBag(); tear(); cleanLinks(); }
 
   /* ---------- header, menu, newsletter ---------- */
   function shell() {

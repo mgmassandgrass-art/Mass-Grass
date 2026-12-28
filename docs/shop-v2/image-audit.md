@@ -1,6 +1,6 @@
 # Image audit (shop v2)
 
-Made by `python3 tools/qa/image_audit.py`. 189 product images checked.
+Made by `python3 tools/qa/image_audit.py`. 176 product images checked.
 
 ## painting
 
@@ -112,49 +112,34 @@ Made by `python3 tools/qa/image_audit.py`. 189 product images checked.
 | pmoonsleep | main | `assets/pmoonsleep.webp` | 1461x1800 | 260 | WEBP | no | 1.20 | 0.81: contain pads 19%, cover loses 19% | ok |
 | hero | back | `assets/pcb-hero-1200.webp` | 1200x800 | 15 | WEBP | no | 1.91 | 1.50: contain pads 33%, cover loses 33% | ok |
 | hero | mock | `assets/pcd-hero-1200.webp` | 1200x1200 | 135 | WEBP | no | 2.96 | 1.00: contain pads 0%, cover loses 0% | ok |
-| hero | mock | `assets/pch-hero-1200.webp` | 1200x900 | 83 | WEBP | no | 1.36 | 1.33: contain pads 25%, cover loses 25% | ok |
 | blueflowers | back | `assets/pcb-blueflowers-1200.webp` | 1200x800 | 15 | WEBP | no | 1.91 | 1.50: contain pads 33%, cover loses 33% | ok |
 | blueflowers | mock | `assets/pcd-blueflowers-1200.webp` | 1200x1200 | 139 | WEBP | no | 2.93 | 1.00: contain pads 0%, cover loses 0% | ok |
-| blueflowers | mock | `assets/pch-blueflowers-1200.webp` | 1200x900 | 89 | WEBP | no | 1.25 | 1.33: contain pads 25%, cover loses 25% | ok |
 | waves | back | `assets/pcb-waves-1200.webp` | 1200x800 | 14 | WEBP | no | 1.97 | 1.50: contain pads 33%, cover loses 33% | ok |
 | waves | mock | `assets/pcd-waves-1200.webp` | 1200x1200 | 128 | WEBP | no | 3.00 | 1.00: contain pads 0%, cover loses 0% | ok |
-| waves | mock | `assets/pch-waves-1200.webp` | 1200x900 | 85 | WEBP | no | 1.45 | 1.33: contain pads 25%, cover loses 25% | ok |
 | boatman | back | `assets/pcb-boatman-1200.webp` | 1200x800 | 14 | WEBP | no | 1.94 | 1.50: contain pads 33%, cover loses 33% | ok |
 | boatman | mock | `assets/pcd-boatman-1200.webp` | 1200x1200 | 106 | WEBP | no | 3.15 | 1.00: contain pads 0%, cover loses 0% | ok |
-| boatman | mock | `assets/pch-boatman-1200.webp` | 1200x900 | 73 | WEBP | no | 1.24 | 1.33: contain pads 25%, cover loses 25% | ok |
 | house | back | `assets/pcb-house-1200.webp` | 1200x800 | 14 | WEBP | no | 1.95 | 1.50: contain pads 33%, cover loses 33% | ok |
 | house | mock | `assets/pcd-house-1200.webp` | 1200x1200 | 138 | WEBP | no | 2.80 | 1.00: contain pads 0%, cover loses 0% | ok |
-| house | mock | `assets/pch-house-1200.webp` | 1200x900 | 88 | WEBP | no | 1.23 | 1.33: contain pads 25%, cover loses 25% | ok |
 | dovegirl | back | `assets/pcb-dovegirl-1200.webp` | 1200x800 | 15 | WEBP | no | 1.80 | 1.50: contain pads 33%, cover loses 33% | ok |
 | dovegirl | mock | `assets/pcd-dovegirl-1200.webp` | 1200x1200 | 116 | WEBP | no | 3.02 | 1.00: contain pads 0%, cover loses 0% | ok |
-| dovegirl | mock | `assets/pch-dovegirl-1200.webp` | 1200x900 | 76 | WEBP | no | 1.29 | 1.33: contain pads 25%, cover loses 25% | ok |
 | pcartgirl | back | `assets/pcb-pcartgirl-1200.webp` | 1200x800 | 15 | WEBP | no | 1.90 | 1.50: contain pads 33%, cover loses 33% | ok |
 | pcartgirl | mock | `assets/pcd-pcartgirl-1200.webp` | 1200x1200 | 129 | WEBP | no | 3.00 | 1.00: contain pads 0%, cover loses 0% | ok |
-| pcartgirl | mock | `assets/pch-pcartgirl-1200.webp` | 1200x900 | 89 | WEBP | no | 1.26 | 1.33: contain pads 25%, cover loses 25% | ok |
 | pflower | back | `assets/pcb-pflower-1200.webp` | 1200x800 | 15 | WEBP | no | 1.78 | 1.50: contain pads 33%, cover loses 33% | ok |
 | pflower | mock | `assets/pcd-pflower-1200.webp` | 1200x1200 | 105 | WEBP | no | 3.25 | 1.00: contain pads 0%, cover loses 0% | ok |
-| pflower | mock | `assets/pch-pflower-1200.webp` | 1200x900 | 71 | WEBP | no | 1.23 | 1.33: contain pads 25%, cover loses 25% | ok |
 | hill | back | `assets/pcb-hill-1200.webp` | 1200x800 | 15 | WEBP | no | 1.81 | 1.50: contain pads 33%, cover loses 33% | ok |
 | hill | mock | `assets/pcd-hill-1200.webp` | 1200x1200 | 117 | WEBP | no | 3.24 | 1.00: contain pads 0%, cover loses 0% | ok |
-| hill | mock | `assets/pch-hill-1200.webp` | 1200x900 | 78 | WEBP | no | 1.24 | 1.33: contain pads 25%, cover loses 25% | ok |
 | boattop | back | `assets/pcb-boattop-1200.webp` | 1200x800 | 14 | WEBP | no | 1.96 | 1.50: contain pads 33%, cover loses 33% | ok |
 | boattop | mock | `assets/pcd-boattop-1200.webp` | 1200x1200 | 111 | WEBP | no | 3.18 | 1.00: contain pads 0%, cover loses 0% | ok |
-| boattop | mock | `assets/pch-boattop-1200.webp` | 1200x900 | 73 | WEBP | no | 1.20 | 1.33: contain pads 25%, cover loses 25% | ok |
 | psea | back | `assets/pcb-psea-1200.webp` | 1200x800 | 15 | WEBP | no | 1.83 | 1.50: contain pads 33%, cover loses 33% | ok |
 | psea | mock | `assets/pcd-psea-1200.webp` | 1200x1200 | 105 | WEBP | no | 3.14 | 1.00: contain pads 0%, cover loses 0% | ok |
-| psea | mock | `assets/pch-psea-1200.webp` | 1200x900 | 78 | WEBP | no | 1.69 | 1.33: contain pads 25%, cover loses 25% | ok |
 | alley | back | `assets/pcb-alley-1200.webp` | 1200x800 | 14 | WEBP | no | 1.95 | 1.50: contain pads 33%, cover loses 33% | ok |
 | alley | mock | `assets/pcd-alley-1200.webp` | 1200x1200 | 126 | WEBP | no | 2.79 | 1.00: contain pads 0%, cover loses 0% | ok |
-| alley | mock | `assets/pch-alley-1200.webp` | 1200x900 | 97 | WEBP | no | 1.56 | 1.33: contain pads 25%, cover loses 25% | ok |
 | sparklers | back | `assets/pcb-sparklers-1200.webp` | 1200x800 | 15 | WEBP | no | 1.81 | 1.50: contain pads 33%, cover loses 33% | ok |
 | sparklers | mock | `assets/pcd-sparklers-1200.webp` | 1200x1200 | 128 | WEBP | no | 2.65 | 1.00: contain pads 0%, cover loses 0% | ok |
-| sparklers | mock | `assets/pch-sparklers-1200.webp` | 1200x900 | 98 | WEBP | no | 1.59 | 1.33: contain pads 25%, cover loses 25% | ok |
 | guitar | back | `assets/pcb-guitar-1200.webp` | 1200x800 | 15 | WEBP | no | 1.78 | 1.50: contain pads 33%, cover loses 33% | ok |
 | guitar | mock | `assets/pcd-guitar-1200.webp` | 1200x1200 | 127 | WEBP | no | 2.79 | 1.00: contain pads 0%, cover loses 0% | ok |
-| guitar | mock | `assets/pch-guitar-1200.webp` | 1200x900 | 99 | WEBP | no | 1.44 | 1.33: contain pads 25%, cover loses 25% | ok |
 | pmoonsleep | back | `assets/pcb-pmoonsleep-1200.webp` | 1200x800 | 15 | WEBP | no | 1.84 | 1.50: contain pads 33%, cover loses 33% | ok |
 | pmoonsleep | mock | `assets/pcd-pmoonsleep-1200.webp` | 1200x1200 | 115 | WEBP | no | 2.85 | 1.00: contain pads 0%, cover loses 0% | ok |
-| pmoonsleep | mock | `assets/pch-pmoonsleep-1200.webp` | 1200x900 | 86 | WEBP | no | 1.46 | 1.33: contain pads 25%, cover loses 25% | ok |
 
 ## sticker
 
@@ -195,9 +180,11 @@ Made by `python3 tools/qa/image_audit.py`. 189 product images checked.
 
 | id | role | file | size | KB | fmt | alpha | watermark | square fit | issues |
 |---|---|---|---|---|---|---|---|---|---|
-| stamp-gaza | front | `assets/stamp-gaza-front.webp` | 900x1080 | 109 | WEBP | yes | 1.67 | 0.83: contain pads 17%, cover loses 17% | ok |
-| stamp-gaza | detail | `assets/stamp-gaza-detail.webp` | 420x420 | 14 | WEBP | yes | 1.56 | 1.00: contain pads 0%, cover loses 0% | ok |
+| gaza | front | `assets/stamp-gaza-front.webp` | 900x1080 | 109 | WEBP | yes | 1.67 | 0.83: contain pads 17%, cover loses 17% | ok |
+| gaza | detail | `assets/stamp-gaza-detail.webp` | 420x420 | 14 | WEBP | yes | 1.56 | 1.00: contain pads 0%, cover loses 0% | ok |
 | stamp-gaza | old | `assets/stamp-gaza.webp` | 420x504 | 40 | WEBP | yes | 1.75 | 0.83: contain pads 17%, cover loses 17% | ok |
+| stamp-gaza | -front | `assets/stamp-gaza-front.webp` | 900x1080 | 109 | WEBP | yes | 1.67 | 0.83: contain pads 17%, cover loses 17% | ok |
+| stamp-gaza | -detail | `assets/stamp-gaza-detail.webp` | 420x420 | 14 | WEBP | yes | 1.56 | 1.00: contain pads 0%, cover loses 0% | ok |
 
 ## calendar
 
@@ -222,7 +209,7 @@ Made by `python3 tools/qa/image_audit.py`. 189 product images checked.
 
 ## Summary
 
-- images checked: 157 (157 found)
+- images checked: 142 (142 found)
 - with issues: 3
 - missing references in pages/scripts: 0
 
