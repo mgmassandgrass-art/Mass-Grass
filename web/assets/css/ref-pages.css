@@ -1128,6 +1128,7 @@ html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;
 .hs-cap :is(b,i,em){white-space:nowrap}
 .hero2{overflow:clip}
 .hs-dot::before{border-radius:9px}
+@media (min-width:761px) and (max-width:1140px){.hs-bar{min-height:84px;align-items:flex-start;padding-top:8px}}
 @media (hover:hover){.hs-dot:hover::before{background:var(--ink)}}
 @media (max-width:760px){
   .hs-stage{aspect-ratio:1/1;max-height:none}
