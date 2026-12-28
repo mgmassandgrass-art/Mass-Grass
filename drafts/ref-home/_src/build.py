@@ -475,9 +475,9 @@ def build_calendars():
         f'<li class="rg-b"><button type="button" data-i="{i}" aria-label="{e(mar[i])}" data-en-label="{e(men[i])}">'
         f'<img src="assets/bt-{pad(i+1)}.webp" alt="" width="250" height="360" draggable="false"></button></li>' for i in range(12))
 
-    def stage(key, pre, w, h, k0, q0):
+    def stage(key, pre, w, h):
         """the calendar itself (a real photograph per month); ref.js takes its front page off"""
-        return f'''<div class="cy-stage {'desk' if key == 'desk' else 'cut'} reveal xc-rv" id="cy-{key}" data-cy="{key}" data-pre="{pre}" tabindex="0" role="group" aria-label="التقويم، شهرًا بعد شهر" data-en-label="The calendar, month by month">
+        return f'''<div class="cy-stage reveal xc-rv" id="cy-{key}" data-cy="{key}" data-pre="{pre}" tabindex="0" role="group" aria-label="التقويم، شهرًا بعد شهر" data-en-label="The calendar, month by month">
       <img class="cy-base" src="assets/{pre}-01.webp" alt="" width="{w}" height="{h}" draggable="false">
       <canvas class="cy-gl" aria-hidden="true"></canvas>
       <div class="cy-ctl">
@@ -508,22 +508,27 @@ def build_calendars():
 
 <!-- the twelve bottles of the calendar stand round the year and turn with the scroll; a bottle under the pointer hangs its paper tag -->
 <section class="rg" id="xtop" aria-labelledby="xch">
-  <div class="rg-in" id="rg">
-    <ul class="rg-list" id="rglist">{bottles}</ul>
-    <div class="rg-mid">
+  <div class="rg-in">
+    <div class="rg-txt reveal xc-rv">
+      <span class="eye"><i class="dot" aria-hidden="true"></i><span data-en="New · until the first day of 2027">جديد · حتى أول يوم في 2027</span></span>
       <h1 class="disp" id="xch" data-en="Calendar 2027">تقويم 2027</h1>
-      <p class="hand" data-en="A bottle for every month">قارورة لكل شهر</p>
-      <a href="#bottles" class="btn ink" data-en="See the calendars">تصفّحوا التقاويم</a>
+      <p class="rg-sub hand" data-en="A bottle for every month">قارورة لكل شهر</p>
+      <p class="xc-lead" data-en="Three calendars that Farah painted in Gaza: things kept in bottles, Palestine through time and space, and places in Gaza. As a PDF, or printed with its stand.">ثلاثة تقاويم رسمتها فرح في غزة: أشياء نحفظها في قوارير، وفلسطين عبر الزمان والمكان، وأماكن من غزة. ملفًا رقميًا، أو مطبوعًا مع حامله.</p>
+      <div class="ctas"><a href="#order" class="btn ink" data-en="Order the calendars">اطلبوا التقاويم</a><a href="#bottles" class="btn ghost" data-en="See the calendars">تصفّحوا التقاويم</a></div>
     </div>
-    <svg class="rg-cord" aria-hidden="true"><path/><path/><path/></svg>
-    <div class="rg-tag" id="rgtag" role="status"><i></i><b></b><span class="hand"></span></div>
+    <div class="rg-box" id="rg">
+      <ul class="rg-list" id="rglist">{bottles}</ul>
+      <b class="rg-mid" aria-hidden="true">2027</b>
+      <svg class="rg-cord" aria-hidden="true"><path/><path/><path/></svg>
+      <div class="rg-tag" id="rgtag" role="status"><i></i><b></b><span class="hand"></span></div>
+    </div>
   </div>
 </section>
 
 <!-- 01 the desk calendar -->
 <section class="xc-sec cy" id="bottles" aria-labelledby="h01">
   <div class="cy-grid">
-    {stage('desk', 'cd', 1440, 1080, 0, 0)}
+    {stage('desk', 'cdp', 1100, 1187)}
     <div class="xc-copy reveal xc-rv">
       <span class="xc-no"><b>01</b>{t('تقويم المكتب · A5', 'Desk calendar · A5')}</span>
       <h2 class="disp xc-h2" id="h01" data-en="Things kept in bottles">أشياء نحفظها في قوارير</h2>
@@ -539,7 +544,7 @@ def build_calendars():
 <!-- 02 Palestine -->
 <section class="xc-sec cy" id="palestine" aria-labelledby="h02">
   <div class="cy-grid flip">
-    {stage('pal', 'pdc', 1100, 1187, 0, 0)}
+    {stage('pal', 'pdc', 1100, 1187)}
     <div class="xc-copy reveal xc-rv">
       <span class="xc-no"><b>02</b>{t('فلسطين · A5', 'Palestine · A5')}</span>
       <h2 class="disp xc-h2" id="h02" data-en="Palestine, through time and space">فلسطين، عبر الزمان والمكان</h2>
@@ -555,7 +560,7 @@ def build_calendars():
 <!-- 03 Places in Gaza -->
 <section class="xc-sec cy" id="gaza" aria-labelledby="h03">
   <div class="cy-grid">
-    {stage('gaza', 'gzc', 1100, 1187, 0, 0)}
+    {stage('gaza', 'gzc', 1100, 1187)}
     <div class="xc-copy reveal xc-rv">
       <span class="xc-no"><b>03</b>{t('تقويم صغير · 8 × 14 سم', 'Small calendar · 8 × 14 cm')}</span>
       <h2 class="disp xc-h2" id="h03" data-en="Places in Gaza">أماكن من غزة</h2>

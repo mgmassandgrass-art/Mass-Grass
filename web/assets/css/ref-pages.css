@@ -691,8 +691,14 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
    1 the twelve bottles on a ring that turns with the scroll, a paper tag tied to the one under the pointer;
    2 three calendars, one layout: the photograph whose front page comes off (ref.js), the words, the twelve pages. */
 .xc-sec,.xc-final,.rg,.cy{--xc-ease:cubic-bezier(.65,0,.35,1);--xc-out:cubic-bezier(.2,.7,.2,1)}
-.rg{height:calc(190svh - var(--hh,125px))}
-.rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:400px;overflow:clip}
+.rg{height:calc(180svh - var(--hh,125px));max-width:var(--maxw);margin:0 auto}
+.rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:420px;max-height:860px;
+  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,4.4vw,72px);align-items:center;padding:22px 0}
+.rg-box{position:relative;height:100%;aspect-ratio:1;max-width:100%;justify-self:end;border-radius:28px;overflow:clip;isolation:isolate;
+  background:radial-gradient(60% 60% at 50% 48%,#fdf9f1,#eadfcb);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 30px 60px -36px rgba(92,70,40,.45)}
+.rg-txt h1{margin:12px 0 0;font-size:clamp(46px,5.8vw,92px);line-height:1.12}
+.rg-sub{margin:4px 0 0;font-size:clamp(19px,1.8vw,26px);color:var(--soft)}
+.rg-txt .ctas{margin-top:24px}
 .rg-list{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .rg-b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .rg-b button{position:absolute;left:0;top:0;translate:-50% -50%;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent;
@@ -703,11 +709,8 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .js .rg-list:not(.in) .rg-b button{scale:.5;opacity:0}
 .js .rg-list.in .rg-b button{transition:scale .8s cubic-bezier(.2,.9,.3,1.25) var(--d,0s),opacity .5s ease var(--d,0s)}
 .js .rg-list.in.done .rg-b button{transition:scale .5s var(--xc-out),opacity .4s ease}
-.rg-mid{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;gap:12px;text-align:center;width:max-content;max-width:56%;transition:opacity .35s ease}
-.rg-mid h1{margin:0;font-size:clamp(40px,5.4vw,84px);line-height:1.12}
-.rg-mid p{margin:0;font-size:clamp(17px,1.6vw,23px);color:var(--soft)}
-.rg-mid .btn{margin-top:8px}
-.rg.has-tag .rg-mid{opacity:.07}
+.rg-mid{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:clamp(44px,6.4vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em;color:#cdbb9b;transition:opacity .35s ease}
+.rg.has-tag .rg-mid{opacity:.05}
 .rg-tag{position:absolute;left:0;top:0;z-index:6;width:max-content;max-width:min(270px,54vw);padding:14px 22px 16px 38px;pointer-events:none;color:var(--ink);
   filter:drop-shadow(0 12px 14px rgba(92,70,40,.24));opacity:0;scale:.82;rotate:var(--tilt,-3deg);transform-origin:var(--ox,17px) 50%;
   transition:opacity .25s ease,scale .45s cubic-bezier(.2,.9,.3,1.25)}
@@ -721,7 +724,6 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .rg-cord path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .rg-cord.on{opacity:1}
 @media (max-width:860px){
-  .rg-mid{gap:4px;max-width:58%}.rg-mid h1{font-size:clamp(28px,8.6vw,44px)}
   .rg-tag{max-width:46vw;padding:10px 14px 12px 32px}.rg-tag.pr{padding:10px 32px 12px 14px}.rg-tag b{font-size:18px}.rg-tag span{font-size:14.5px}
 }
 
@@ -732,8 +734,7 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
   background:radial-gradient(70% 60% at 50% 42%,#fbf6ec,#eadfcb);box-shadow:0 30px 60px -36px rgba(92,70,40,.45)}
 .cy-stage:active{cursor:grabbing}
 .cy-stage:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-.cy-base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
-.cy-stage.cut .cy-base{inset:3%;width:94%;height:94%;object-fit:contain}
+.cy-base{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain;max-width:none}
 .cy-base.fade{transition:opacity .35s ease;opacity:0}
 .cy-gl{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;visibility:hidden}
 .cy-ctl{position:absolute;inset-inline:16px;bottom:16px;display:flex;align-items:center;gap:10px;z-index:3;pointer-events:none}
@@ -753,6 +754,8 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .cy-pg.is-on>span,.cy-pg.is-on>span b{color:var(--ink);font-weight:700}
 .cy-pg:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:4px}
 @media (max-width:1000px){
+  .rg{height:auto}.rg-in{position:relative;top:0;height:auto;max-height:none;grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 0 0}
+  .rg-box{height:auto;width:100%;max-width:640px;justify-self:center}
   .cy-grid,.cy-grid.flip{grid-template-columns:minmax(0,1fr)}.cy-grid.flip>.cy-stage{order:0}
 }
 @media (max-width:860px){
@@ -1129,7 +1132,7 @@ html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;
 
 /* ---------- one pair of edges for the whole site (owner, 28 Dec 2026): header, sections and footer all start and end on the same lines ---------- */
 :root{--gut:clamp(18px,5vw,64px);--edge:max(var(--gut),calc(50% - 640px))}
-body :is(.st-in,.ann-in,.hd-row,.hd-bar-in,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pv-stage,.pk-stage,.pk-grid,.pk-g,.pol-scatter,.xc-hero,.xc-sec,.xc-final,.xc-row,.tr-stage){
+body :is(.st-in,.ann-in,.hd-row,.hd-bar-in,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pv-stage,.pk-stage,.pk-grid,.pk-g,.pol-scatter,.xc-hero,.rg,.xc-sec,.xc-final,.xc-row,.tr-stage){
   width:auto;max-width:none;margin-inline:var(--edge);padding-inline:0}
 body .st-in{padding-inline:clamp(14px,4vw,24px)}
 body :is(.ft-in,.ft-bot,.ft-s-in){width:auto;max-width:none;margin-inline:var(--edge);padding-inline:0}

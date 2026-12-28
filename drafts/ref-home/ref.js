@@ -654,7 +654,7 @@
     var nm = function (d) { return EN ? d.n[1] : d.n[0]; }, qt = function (d) { return EN ? d.q[1] : d.q[0]; };
     var CY = {};
 
-    /* the bottles stand on an oval at equal steps and stay upright; the scroll turns them once round. Under the pointer
+    /* the bottles stand on a circle at equal steps and stay upright; the scroll turns them once round. Under the pointer
        (or a tap, or the keyboard) a bottle hangs its paper tag by a string tied round its neck. */
     (function () {
       var sec = $('xtop'), box = $('rg'), ul = $('rglist'), tag = $('rgtag'), cord = box.querySelector('.rg-cord'), pt = cord.querySelectorAll('path');
@@ -663,8 +663,8 @@
       var NECK = [[.52, .13, .14], [.49, .33, .14], [.5, .2, .15], [.53, .1, .14], [.5, .12, .13], [.62, .1, .11], [.53, .1, .12], [.52, .25, .1], [.45, .2, .13], [.52, .24, .2], [.47, .17, .13], [.5, .12, .14]];
       var size = function () {
         W = box.clientWidth; H = box.clientHeight;
-        bh = Math.min(H * .25, W < 700 ? W * .245 : 190);
-        rx = Math.min(W / 2 - bh * .42 - (W < 700 ? 4 : 30), W < 700 ? 400 : 590); ry = H / 2 - bh * .56 - 10;
+        var D = Math.min(W, H); bh = D * .185;
+        rx = ry = D / 2 - bh * .56 - D * .03;      // a true circle
         box.style.setProperty('--bh', bh.toFixed(1) + 'px');
         tab = [0]; var px = rx, py = 0, L = 0;
         for (var k = 1; k <= 360; k++) { var a = k * Math.PI / 180, x = Math.cos(a) * rx, y = Math.sin(a) * ry; L += Math.hypot(x - px, y - py); tab.push(L); px = x; py = y; }
@@ -678,7 +678,7 @@
         var o = P[open], im = li[open].querySelector('img'), s = 1.14, bw = im.offsetWidth * s, hh = im.offsetHeight * s, tw = tag.offsetWidth, th = tag.offsetHeight;
         // from the bottle towards the middle, just far enough to leave the bottle free
         var vx = W / 2 - o.x, vy = H / 2 - o.y, d = Math.hypot(vx, vy) || 1; vx /= d; vy /= d;
-        var gap = W < 700 ? 16 : 40, k = Math.min((bw / 2 + tw / 2 + gap) / Math.max(.001, Math.abs(vx)), (hh / 2 + th / 2 + gap * .7) / Math.max(.001, Math.abs(vy)));
+        var gap = W < 480 ? 12 : 30, k = Math.min((bw / 2 + tw / 2 + gap) / Math.max(.001, Math.abs(vx)), (hh / 2 + th / 2 + gap * .7) / Math.max(.001, Math.abs(vy)));
         var cx = o.x + vx * k, cy = o.y + vy * k;
         cx = Math.max(tw / 2 + 10, Math.min(W - tw / 2 - 10, cx)); cy = Math.max(th / 2 + 8, Math.min(H - th / 2 - 8, cy));
         var left = cx < o.x, tx = cx - tw / 2, ty = cy - th / 2;
@@ -702,8 +702,9 @@
       };
       var draw = function (now) {
         var dt = Math.min(60, now - (last || now)); last = now;
-        var r = sec.getBoundingClientRect(), hh = parseFloat(getComputedStyle(box).top) || 0, run = r.height - H;
-        var to = run > 10 ? Math.max(0, Math.min(1, (hh - r.top) / run)) : 0;
+        var r = sec.getBoundingClientRect(), pin = box.parentNode, hh = parseFloat(getComputedStyle(pin).top) || 0, run = r.height - pin.offsetHeight;
+        // pinned: the stretch of scroll it stays for; not pinned (phones): its way up the screen
+        var to = Math.max(0, Math.min(1, run > 10 ? (hh - r.top) / run : -r.top / r.height));
         if (open < 0) idle += dt * .000006;
         turn += (to - turn) * (reduced ? 1 : Math.min(1, dt * .007));
         var dir = EN ? 1 : -1;
@@ -743,7 +744,7 @@
     /* one calendar. The picture under is the photograph of the month to come; over it a sheet of paper (a bent mesh in WebGL)
        carries the page cut from the photograph of this month, so at rest nothing shows. On the desk calendar the corner is
        pulled, the page tears along the rings and falls; the cards of the other two are drawn up out of their stands. */
-    var QUAD = { cd: [393, 111, 1043, 114, 1020, 1013, 362, 966], pdc: [221, 133, 747, 133, 890, 965, 384, 1012], gzc: [222, 127, 712, 128, 848, 840, 355, 849] };
+    var QUAD = { cdp: [386, 229, 793, 199, 902, 851, 498, 919], pdc: [221, 133, 747, 133, 890, 965, 384, 1012], gzc: [222, 127, 712, 128, 848, 840, 355, 849] };
     var VS = '#version 300 es\nprecision highp float;layout(location=0) in vec2 a;uniform vec2 q[4];uniform vec2 res,off,img;uniform float s,p,sh,tear;uniform vec2 jit;out vec2 uv,st;out vec3 w;out float fr;' +
       'float S(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}' +
       'void main(){vec2 b=mix(mix(q[0],q[1],a.x),mix(q[3],q[2],a.x),a.y);uv=b/img;st=a;vec3 P=vec3(b,0.);float W=q[1].x-q[0].x,H=q[3].y-q[0].y;vec2 c=(q[0]+q[2])*.5;' +
@@ -752,7 +753,7 @@
       'vec2 d=normalize(vec2(.62,.78));float far=dot(q[2]-q[0],d),e=dot(b-q[0],d),s0=far-lift*W*1.15*(1.-.35*fall);float R=W*mix(.34,.75,S(0.,.6,fall)),t=e-s0;' +
       'if(t>0.){float m=mix(1.25,.7,fall),g=min(t/R,m),r=t-g*R;float al=R*sin(g)+r*cos(g);P.xy+=d*(al-t);P.z=R*(1.-cos(g))+r*sin(g);}' +
       // the part already torn sinks and swings on what still holds
-      'float loose=S(0.,.45,(a.x-fr)+a.y*.75*S(.22,.5,p));float an=.13*S(.24,.6,p)*loose+.22*fall*fall;vec2 pv=vec2(mix(q[0].x+W*clamp(fr,0.,1.),c.x,fall),q[0].y);vec2 o=P.xy-pv;P.xy=pv+vec2(o.x*cos(an)-o.y*sin(an),o.x*sin(an)+o.y*cos(an));' +
+      'float loose=S(0.,.45,(a.x-fr)+a.y*.75*S(.22,.5,p));float an=.13*S(.24,.6,p)*loose+.22*fall*fall;vec2 pv=mix(mix(q[0],q[1],clamp(fr,0.,1.)),(q[0]+q[1])*.5,fall);vec2 o=P.xy-pv;P.xy=pv+vec2(o.x*cos(an)-o.y*sin(an),o.x*sin(an)+o.y*cos(an));' +
       'P.z+=loose*(1.-a.y)*W*.10*S(.24,.5,p);' +
       // and then it falls, the air under it
       'float tl=fall*.95;float yy=P.y-c.y;P.y=c.y+yy*cos(tl)+P.z*sin(tl)*.35;P.z=P.z*cos(tl)-yy*sin(tl)*.55+sin(a.x*3.1+fall*7.)*26.*fall;P.y+=1650.*fall*fall+60.*fall;P.x+=sin(fall*4.)*-46.;P.z+=230.*fall;}' +
@@ -762,7 +763,7 @@
       'float k=2600./(2600.-P.z);vec2 v=img*.5;vec2 o=(v+(P.xy-v)*k)*s+off;gl_Position=vec4(o.x/res.x*2.-1.,1.-o.y/res.y*2.,-P.z/3000.,1.);}';
     var FS = '#version 300 es\nprecision highp float;in vec2 uv,st;in vec3 w;in float fr;uniform sampler2D tx;uniform float sh,tear,p;out vec4 o;' +
       'float h(float x){return fract(sin(x*127.1)*43758.5);}float n(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}' +
-      'void main(){float ed=.0345+.006*(n(st.x*34.)-.5)+.003*(n(st.x*160.)-.5),torn=step(fr,st.x),d=st.y-ed;' +
+      'void main(){float ed=.05+.006*(n(st.x*34.)-.5)+.003*(n(st.x*160.)-.5),torn=step(fr,st.x),d=st.y-ed;' +
       'if(tear>.5&&torn>.5&&d<0.)discard;if(sh>.5){o=vec4(0.,0.,0.,sh-1.);return;}' +
       'vec4 c=texture(tx,uv);vec3 N=normalize(cross(dFdx(w),dFdy(w)));bool back=N.z>0.;if(!back)N=-N;' +
       'vec3 L=normalize(vec3(-.5,-.55,.95));float lit=dot(N,L)/L.z;' +
@@ -770,7 +771,7 @@
       'lit=mix(1.,lit,.62);c.rgb*=clamp(lit,.5,1.035);if(tear>.5&&torn>.5&&d<.0035)c.rgb=mix(vec3(.98,.97,.94),c.rgb,.25);o=c;}';
     var makeCal = function (stage) {
       var key = stage.dataset.cy, pre = stage.dataset.pre, list = cal[key], base = stage.querySelector('.cy-base'), cv = stage.querySelector('.cy-gl');
-      var desk = pre === 'cd', IW = desk ? 1440 : 1100, IH = desk ? 1080 : 1187, sec = stage.closest('section'), pgs = $$('.cy-pg', sec);
+      var desk = pre === 'cdp', IW = 1100, IH = 1187, sec = stage.closest('section'), pgs = $$('.cy-pg', sec);
       var cur = 0, busy = false, want = null, vis = false, held = 0, G = null, imgs = {};
       var load = function (i) {
         i = (i + 12) % 12;
@@ -804,7 +805,7 @@
       var paint = function (p) {
         var g = G.g, U = G.U, W = stage.clientWidth, H = stage.clientHeight, r = Math.min(2, devicePixelRatio || 1);
         if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
-        var s = desk ? Math.max(W / IW, H / IH) : Math.min(W * .94 / IW, H * .94 / IH);
+        var s = Math.min(W / IW, H / IH) * 1.12;
         g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U.res, W, H); g.uniform1f(U.s, s); g.uniform2f(U.off, (W - IW * s) / 2, (H - IH * s) / 2); g.uniform1f(U.p, p);
         g.clearColor(0, 0, 0, 0); g.depthMask(true); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
         g.disable(g.DEPTH_TEST);

@@ -706,12 +706,12 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
 - Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):
-  (1) `.rg` in pages.css / ref.js: only the twelve bottles on an oval round "تقويم 2027"; the section is sticky and the scroll turns
+  (1) `.rg` in pages.css / ref.js: the words on one side, the twelve bottles on a true circle (never an oval) in a square beige frame (`.rg-box`) on the other (owner's correction the same day); the section is sticky and the scroll turns
   the ring; under the pointer (tap, focus) a paper tag with the month and its line hangs by a string tied at `NECK[i]`, always
   towards the middle, the words fade; a mouse click goes down to that month. (2) Three calendars, one layout (`.cy`): photograph
   stage + words + the twelve pages under it (`pages12()`, press = large page and the calendar turns to it). `makeCal()` draws the
   front page as a bent WebGL2 mesh textured with the month's own photograph (`QUAD` = page corners in the photo), the next month's
-  photograph underneath: the desk calendar (`cd-MM`) is torn along the rings and falls, the cards of Palestine (`pdc-MM`) and Gaza
+  photograph underneath: the desk calendar (`cdp-MM`, the white stand cut out; it replaced the `cd-MM` desk photo) is torn along the rings and falls, the cards of Palestine (`pdc-MM`) and Gaza
   (`gzc-MM`) are drawn up out of the stand; it follows the hand when dragged; no WebGL or reduced motion = a plain swap. Then how to
   order, the countdown, postcards and stickers. `checks/calendars.json` passes. Next: book, story, piece.
 - Home, first section (owner, 28 Dec, latest): words on one side; on the other, with no box, three cut-out calendars on their stands
