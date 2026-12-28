@@ -164,7 +164,7 @@
 .sp .tx{font:500 clamp(18px,1.5vw,21px)/1.6 var(--f);color:var(--ink);max-width:48ch}
 .ar-on .sp .tx{font-family:var(--fa)}
 .ways{display:grid;gap:0;margin:0 0 32px;border-top:var(--frame) solid var(--ink)}
-.ways li,.ways li:nth-child(n){rotate:0deg;background:none;padding:14px 0;border-bottom:1px solid var(--ink);font:700 16px/1.4 var(--f)}
+.ways li,.ways li:nth-child(n){rotate:0deg;background:none;padding:14px 0;border-bottom: 1px solid var(--line-2);font:700 16px/1.4 var(--f)}
 .ar-on .ways li{font-family:var(--fa)}
 .ways li>.fill{display:none}
 .sp .acts{gap:16px}

@@ -40,8 +40,8 @@
 .hx-panel h3{margin:0;font-size:clamp(40px,4vw,56px);line-height:1;font-weight:800;letter-spacing:-.02em}
 .ar-on .hx-panel h3{letter-spacing:0;line-height:1.2}
 .hx-line{margin:0;min-height:4.8em}
-.hx-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--ink);border-inline-start:1px solid var(--ink)}
-.hx-months button{height:44px;border:0;border-bottom:1px solid var(--ink);border-inline-end:1px solid var(--ink);background:var(--page);color:var(--ink);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,color .2s}
+.hx-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top: 1px solid var(--line-2);border-inline-start: 1px solid var(--line-2)}
+.hx-months button{height:44px;border:0;border-bottom: 1px solid var(--line-2);border-inline-end: 1px solid var(--line-2);background:var(--page);color:var(--ink);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,color .2s}
 .hx-months button:hover{background:var(--grey)}
 .hx-months button[aria-pressed=true]{background:var(--ink);color:#fff}
 .hx-buy{display:grid;gap:12px;margin-top:auto}

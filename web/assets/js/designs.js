@@ -8,7 +8,8 @@
     if (why === 'bag' || why === 'user') return;
     const books = MG.products('book').filter((p) => p.id !== (MG.book && MG.book.id));
     $('#books').hidden = !books.length; if (books.length) fill($('#bkgrid'), books);
-    fill($('#dgrid'), MG.products('design'), t('New designs are on their way. Until they arrive, ask Farah for one of your own.', 'تصاميم جديدة في الطريق. وإلى أن تصل، اطلبوا من فرح تصميمًا خاصًا بكم.'));
+    /* no designs yet: the section waits quietly; the book above and the request below carry the page */
+    const ds = MG.products('design'); $('#designs').hidden = !ds.length; if (ds.length) $('#dgrid').innerHTML = ds.map(MG.cellFor).join('');
     const marks = MG.products('bookmark');
     $('#bookmarks').hidden = !marks.length; if (marks.length) fill($('#bmgrid'), marks);
   });

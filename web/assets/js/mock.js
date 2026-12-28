@@ -241,7 +241,7 @@
 
 
   /* ---------- things appear one by one on the way down ---------- */
-  const RV = '.sech,.cols>*,.bento>li,.pages>li,.stage,.calrow,.st>*,.shgrid>li,.mxg>li,.pghd>*,.ft>*,.wall>*,[data-rv]';
+  const RV = '.sech,.cols>*,.bento>li,.pages>li,.stage,.calrow,.st>*,.shgrid>li,.mxg>li,.pghd>*,.wall>*,[data-rv]';
   let io = null, booted = false;
   function reveal() {
     if (MG.still || !('IntersectionObserver' in window)) return;
@@ -255,125 +255,6 @@
   }
   MG.page(() => requestAnimationFrame(reveal));
 
-  /* ---------- the glass strip under the menu: the section in view, its number and a few words about it ---------- */
-  /* ---------- the column's furniture (after getartcraft.com): a ruled head row on each section ("02 / THE CALENDAR" and a few
-     words) and, in the right margin, the section in view named large over the list of all of them ---------- */
-  function frame(secs) {
-    const pad = (n) => String(n).padStart(2, '0');
-    const name = (x) => (x.s.dataset[MG.ar ? 'whereAr' : 'where'] || (x.h.innerText || x.h.textContent)).replace(/\s+/g, ' ').trim();
-    const words = (x) => (x.s.dataset[MG.ar ? 'metaAr' : 'meta'] || '').split('|').filter(Boolean);
-    const heads = secs.map((x, i) => { if (x.s.classList.contains('hshow')) return null; const w = x.s.querySelector(':scope > .wrap'); if (!w) return null;
-      const hd = doc.createElement('div'); hd.className = 'sx-hd'; hd.setAttribute('aria-hidden', 'true'); w.prepend(hd); return { hd, i }; }).filter(Boolean);
-    const side = doc.createElement('aside'); side.className = 'sx-side'; side.setAttribute('aria-label', t('Sections', 'الأقسام'));
-    side.innerHTML = '<p class="now" aria-hidden="true"></p><ol></ol>'; doc.body.append(side);
-    const now = side.querySelector('.now'), ol = side.querySelector('ol');
-    let cur = -1;
-    const paint = () => {
-      heads.forEach(({ hd, i }) => { hd.innerHTML = `<span><b>${pad(i + 1)}</b><i>${esc(name(secs[i]))}</i></span><span class="m">${words(secs[i]).map((w) => `<span>${esc(w)}</span>`).join('')}</span>`; });
-      ol.innerHTML = secs.map((x, i) => `<li><button type="button" data-i="${i}">${esc(name(x))}</button></li>`).join('');
-      cur = -1; spot();
-    };
-    const spot = () => { let ci = 0; secs.forEach((x, k) => { if (x.s.getBoundingClientRect().top <= innerHeight * .4) ci = k; });
-      const ft = doc.querySelector('footer'); side.classList.toggle('on', scrollY > innerHeight * .5 && !(ft && ft.getBoundingClientRect().top < innerHeight - 40));
-      if (ci === cur) return; cur = ci; now.textContent = name(secs[ci]);
-      [...ol.querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-current', k === ci)); };
-    ol.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) secs[+b.dataset.i].s.scrollIntoView({ behavior: MG.still ? 'auto' : 'smooth', block: 'start' }); });
-    let q = false; addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(() => { q = false; spot(); }); } }, { passive: true });
-    paint(); MG.page((why) => { if (why === 'lang') paint(); });
-  }
-
-  function where(secs) {
-    const bar = doc.createElement('div'); bar.className = 'where'; bar.setAttribute('aria-hidden', 'true');
-    bar.innerHTML = '<div class="where-in"><span class="no"></span><span class="nm"></span><span class="meta"></span></div>';
-    const head = $('header'); head.after(bar);
-    const no = bar.querySelector('.no'), nm = bar.querySelector('.nm'), meta = bar.querySelector('.meta'), pad = (n) => String(n).padStart(2, '0');
-    const name = (x) => (x.s.dataset[MG.ar ? 'whereAr' : 'where'] || (x.h.innerText || x.h.textContent)).replace(/\s+/g, ' ').trim();
-    const words = (x) => (x.s.dataset[MG.ar ? 'metaAr' : 'meta'] || '').split('|').filter(Boolean);
-    let cur = -1, shown = false;
-    function paint(i, force) {
-      if (i === cur && !force) return; cur = i; const x = secs[i];
-      no.innerHTML = `<b>${pad(i + 1)}</b> / ${pad(secs.length)}`;
-      nm.innerHTML = `<span><button type="button" tabindex="-1">${esc(name(x))}</button></span>`;
-      meta.innerHTML = `<span>${words(x).map((w, k) => (k ? '<i></i>' : '') + esc(w)).join('')}</span>`;
-    }
-    nm.addEventListener('click', () => { if (cur >= 0) secs[cur].s.scrollIntoView({ behavior: MG.still ? 'auto' : 'smooth', block: 'start' }); });
-    let q = false;
-    function on() { q = false; const top = (parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--head')) || 49) + 60;
-      let ci = 0; secs.forEach((x, k) => { if (x.s.getBoundingClientRect().top <= top) ci = k; });
-      const show = scrollY > 120; if (show !== shown) { shown = show; bar.classList.toggle('on', show); }
-      paint(ci); }
-    addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(on); } }, { passive: true }); on();
-    MG.page((why) => { if (why === 'lang') paint(cur < 0 ? 0 : cur, true); });
-  }
-
-  /* ---------- the ruler down the edge, after getartcraft.com ----------
-     While reading it is zoomed in round where you are: the scale slides past a blue line that carries the percent, the
-     section in view is named large at the top, those above it small and grey over it, those still to come small and grey
-     at the foot. Bring the pointer onto it and it opens out to the whole page, 0 to 100: every section's name stands at
-     its place, a grey box shows what is on screen, and a click or a drag goes there. */
-  function rail() {
-    const secs = $$('main > section').map((s) => { const h = s.querySelector('h1,h2'); return h ? { s, h } : null; }).filter(Boolean);
-    /* the ruler is on every page (owner, Nov 2026); the glass strip and the margin's list need sections to name */
-    /* the glass strip under the menu was removed site-wide (owner, 27 Nov 2026); where() is kept for later */
-    if (secs.length) frame(secs);
-    const el = doc.createElement('aside'); el.className = 'rail'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="rl-sc"><div class="rl-k">${[...Array(101)].map((_, i) => `<i class="${i % 5 ? '' : 'b'}" style="top:${i}%">${i % 5 ? '' : `<b>${i}</b>`}</i>`).join('')}</div>
-      <div class="rl-w"></div><div class="rl-m"><b></b></div></div><ol class="rl-n"></ol>`;
-    doc.body.append(el); doc.documentElement.classList.add('has-rail');
-    const sc = el.querySelector('.rl-sc'), ks = el.querySelector('.rl-k'), win = el.querySelector('.rl-w'), mk = el.querySelector('.rl-m'), pct = mk.firstChild, list = el.querySelector('.rl-n');
-    const name = (x) => (x.s.dataset[MG.ar ? 'whereAr' : 'where'] || (x.h.innerText || x.h.textContent)).replace(/\s+/g, ' ').trim();
-    let lis = [];
-    const names = () => { list.innerHTML = secs.map((x, i) => `<li><button type="button" tabindex="-1" data-go="${i}">${esc(name(x))}</button></li>`).join(''); lis = [...list.children]; };
-    names(); MG.page((why) => { if (why === 'lang') { names(); tick(true); } });
-    let z = 0, zt = 0, run = false, dragging = false;
-    const ZOOM = 3.2, ANCHOR = .34, GAP = 18, BIG = 1.45;
-    function tick(force) {
-      const H = sc.clientHeight, docH = doc.documentElement.scrollHeight, max = Math.max(1, docH - innerHeight);
-      const top = scrollY / docH, view = innerHeight / docH, prog = Math.min(1, Math.max(0, scrollY / max));
-      z += (zt - z) * (MG.still ? 1 : .16); if (Math.abs(zt - z) < .002) z = zt;
-      /* the scale: zoomed (z=0) the current place sits on the anchor; opened (z=1) the whole page fills the height */
-      const uO = H / 100, uZ = uO * ZOOM, u = uZ + (uO - uZ) * z;
-      const offZ = H * ANCHOR - prog * 100 * uZ, off = offZ + (0 - offZ) * z;
-      ks.style.height = 100 * u + 'px'; ks.style.transform = `translateY(${off.toFixed(1)}px)`;
-      ks.classList.toggle('fine', z > .5);
-      /* the blue line reads the same number as its percent (how far down the page you are), the grey box is what is on screen */
-      const y = off + top * 100 * u, ym = off + prog * 100 * u;
-      mk.style.transform = `translateY(${ym.toFixed(1)}px)`; pct.textContent = String(Math.round(prog * 100)).padStart(3, '0') + '%';
-      win.style.transform = `translateY(${y.toFixed(1)}px)`; win.style.height = Math.max(6, view * 100 * u) + 'px'; win.style.opacity = z;
-      /* the names */
-      let ci = 0; secs.forEach((x, i) => { if (x.s.getBoundingClientRect().top <= innerHeight * .4) ci = i; });
-      const n = secs.length, prev = ci, next = n - ci - 1, atTop = ci === 0 && scrollY < innerHeight * .5;
-      secs.forEach((x, i) => {
-        const li = lis[i]; if (!li) return;
-        const sy = off + (x.s.getBoundingClientRect().top + scrollY) / docH * 100 * u - 8;   /* opened: at its place */
-        let zy, zs = 1, zo = .42;                                                          /* zoomed: stacked */
-        if (i < ci) zy = 10 + i * GAP;
-        else if (i === ci) { zy = 10 + prev * GAP + 6; zs = BIG; zo = atTop ? 0 : 1; }
-        else zy = H - 14 - (n - i) * GAP;
-        if (atTop && i > ci) zy = H - 14 - (n - i) * GAP;
-        const yy = zy + (sy - zy) * z, ss = zs + (1 - zs) * z, oo = zo + (1 - zo) * z;
-        li.style.transform = `translateY(${yy.toFixed(1)}px) scale(${ss.toFixed(3)})`; li.style.opacity = oo.toFixed(3);
-        li.classList.toggle('on', i === ci);
-      });
-      if (!force && z !== zt) requestAnimationFrame(() => tick()); else run = false;
-    }
-    const go = () => { if (!run) { run = true; requestAnimationFrame(() => tick()); } };
-    addEventListener('scroll', go, { passive: true }); addEventListener('scroll', () => doc.documentElement.style.setProperty('--sf', (scrollY / Math.max(1, doc.documentElement.scrollHeight - innerHeight)).toFixed(4)), { passive: true }); addEventListener('resize', () => tick(true)); addEventListener('load', () => tick(true)); tick(true);
-    /* open out under the pointer; click or drag on the scale to go there */
-    const open = (on) => { zt = on ? 1 : 0; run = false; go(); };
-    el.addEventListener('pointerenter', () => open(true)); el.addEventListener('pointerleave', () => { if (!dragging) open(false); });
-    const jump = (e) => { const r = sc.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), docH = doc.documentElement.scrollHeight;
-      scrollTo({ top: f * docH - innerHeight / 2, behavior: dragging ? 'auto' : (MG.still ? 'auto' : 'smooth') }); };
-    /* a press on the scale goes there and, held, drags; nothing on the ruler is ever selected as text, and letting go
-       anywhere (or the press being cancelled) ends the drag and closes the ruler if the pointer has left it */
-    const stop = () => { if (!dragging) return; dragging = false; if (!el.matches(':hover')) open(false); };
-    sc.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); dragging = true; try { sc.setPointerCapture(e.pointerId); } catch (er) {} jump(e); });
-    sc.addEventListener('pointermove', (e) => { if (dragging) jump(e); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => sc.addEventListener(ev, stop));
-    addEventListener('blur', stop); el.addEventListener('selectstart', (e) => e.preventDefault()); el.addEventListener('dragstart', (e) => e.preventDefault());
-    list.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) secs[+b.dataset.go].s.scrollIntoView({ behavior: MG.still ? 'auto' : 'smooth', block: 'start' }); });
-  }
-  doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', rail) : rail();
 
   /* ---------- smooth scrolling: a mouse wheel moves a target and the page glides to it (as on the reference). Anything that
      scrolls on its own (the bag, menus, dialogs) keeps its native wheel; keys, the scrollbar and touch are untouched. ---------- */

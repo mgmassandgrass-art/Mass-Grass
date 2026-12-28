@@ -121,7 +121,7 @@ dialog.view{width:min(1100px,calc(100% - 28px))}
 .vthumbs button[aria-pressed=true] .th{box-shadow:0 0 0 3px var(--ink)}
 @media(hover:hover){.vthumbs button:hover .th{box-shadow:0 0 0 2px var(--ink)}}
 .spec{border-top:var(--frame) solid var(--ink)}
-.spec dt,.spec dd{border-bottom:1px solid var(--ink)}
+.spec dt,.spec dd{border-bottom: 1px solid var(--line-2)}
 .spec dt{color:var(--soft)}
 .spec dd{font-weight:700}
 /* ---- Shop v2 (Dec 2026): the grid is MG.cell (mx.css), the detail view is MG.peek ---- */

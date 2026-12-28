@@ -296,7 +296,8 @@
       doc.addEventListener('click', (e) => { if (!sd.hidden && !e.target.closest('.dd')) open(false); });
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sd.hidden) { open(false); sb.focus(); } });
     }
-    paintSocial(); pages.push((why) => { if (why === 'lang') paintSocial(); });
+    const paint = () => { paintLinks(); countdown(); const b = $('#lang'); if (b) b.textContent = b.hasAttribute('data-full') ? (AR ? 'English' : 'العربية') : (AR ? 'EN' : 'ع'); };
+    paint(); pages.push((why) => { if (why === 'lang') paint(); }); setInterval(countdown, 1000);
     const mb = $('#menub'), mm = $('#mmenu');
     if (mb && mm) {
       const toggle = (open) => { mm.hidden = !open; mb.setAttribute('aria-expanded', open); doc.body.style.overflow = open ? 'hidden' : ''; };
@@ -367,6 +368,33 @@
     shrm.querySelector('a').focus();
   }
   /* the shop's own social links (the admin's settings); the contact e-mail is always there */
+  /* the admin's links, on any [data-link] (footer, story, contact): a full address, or just the name of the page */
+  const LB = { instagram: 'https://instagram.com/', facebook: 'https://facebook.com/', tiktok: 'https://tiktok.com/@', whatsapp: 'https://wa.me/', kofi: 'https://ko-fi.com/' };
+  function linkUrl(k) {
+    const v = String((cat.links || {})[k] || '').trim();
+    if (k === 'email') return 'mailto:' + (v.replace(/^mailto:/, '') || 'info@massandgrass.com');
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (k === 'whatsapp') return LB.whatsapp + v.replace(/\D/g, '');
+    return !LB[k] || /^[\w-]+(\.[\w-]+)+\//.test(v) ? 'https://' + v : LB[k] + v.replace(/^@/, '');
+  }
+  function paintLinks() {
+    $$('[data-link]').forEach((a) => {
+      const k = a.dataset.link, v = linkUrl(k);
+      if (!v && (k === 'kofi' || k === 'donate')) { a.href = 'story.html#support'; return; }
+      a.hidden = !v; if (!v) return;
+      a.href = v; a.toggleAttribute('data-set', true);
+      if (/^https?:/.test(v)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    });
+  }
+  /* the strip above the header: the time left to 2027 on the visitor's own clock; once the year begins the count goes (html.y27) */
+  const END = new Date(2027, 0, 1).getTime();
+  function countdown() {
+    const s = Math.floor((END - Date.now()) / 1000), p = (n) => String(n).padStart(2, '0');
+    root.classList.toggle('y27', s <= 0); if (s <= 0) return;
+    const d = Math.floor(s / 86400), days = AR ? d + (d === 1 ? ' يوم' : d === 2 ? ' يومان' : d > 2 && d <= 10 ? ' أيام' : ' يومًا') : d + (d === 1 ? ' day' : ' days');
+    $$('[data-cdt]').forEach((e) => { e.textContent = (d ? days + ' ' : '') + `${p(Math.floor((s % 86400) / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`; });
+  }
   function paintSocial() {
     const el = $('#soc'); if (!el) return; const k = cat.links || {}, mail = k.email || 'info@massandgrass.com';
     const url = (v, base) => (/^https?:\/\//.test(v) ? v : base + String(v).replace(/^@/, ''));
@@ -413,7 +441,7 @@
     return `<li class="pr-it"><a class="lk" href="${href}"${cal ? '' : ` data-peek="${p.kind}:${esc(p.id)}"`}><div class="bed paper ${cls}"><span class="fill"></span><img src="${esc(src)}" alt="${esc(p.title_en)}, by Farah Al-Helou" loading="lazy"></div></a>
       <div class="meta"><h3>${esc(title(p))}</h3><span class="pr">${fmt(price(p.kind, p.id))}</span></div><span class="kd">${esc(kindLabel(p.kind))}</span>${printOf(p.kind, cal ? c.id : p.id) ? `<span class="kd pt">${t('Also printed and shipped', 'متوفرة مطبوعة أيضًا')}</span>` : ''}<div class="acts">${btn}${shareBtn(p.kind, cal ? c.id : p.id)}</div></li>`;
   }
-  window.MG = { $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, digitalOf, stockOf, stampsFor, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
+  window.MG = { linkUrl, $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, digitalOf, stockOf, stampsFor, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
 
   function boot() { applyLang(); shell(); ready = true; rerender('init'); user.sync(); }
   doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', boot) : boot();

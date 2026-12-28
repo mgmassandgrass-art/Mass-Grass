@@ -40,6 +40,6 @@ html.ar-on body main.sm .sm-t{font:700 var(--fs-h1)/1.3 var(--fa)!important;lett
 .sm-pg figcaption{font:700 var(--fs-cap)/1.5 var(--f);letter-spacing:.2em;color:var(--ink)}
 .ar-on .sm-pg figcaption{font:700 15px/1.5 var(--fa);letter-spacing:0}
 .sm-end{margin:clamp(24px,4vw,56px) 0 0}
-.sm-end a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border:var(--frame) solid var(--ink);color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;text-decoration:none;transition:background-color .2s,color .2s}
+.sm-end a{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border:1px solid var(--line-2);color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;text-decoration:none;transition:background-color .2s,color .2s}
 .ar-on .sm-end a{font-family:var(--fa)}
 .sm-end a:hover,.sm-end a:focus-visible{background:var(--ink);color:#fff}

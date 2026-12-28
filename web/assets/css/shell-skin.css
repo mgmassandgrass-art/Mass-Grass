@@ -1,0 +1,105 @@
+/* The white and beige glass look on the pages that keep their own layouts (shop, checkout, account, help, calendars ...).
+   Loaded last on every "shell" page, after site.css, mx.css, the page's own file and shell.css. Tokens do most of the work. */
+:root{
+  --fa:var(--f);--mono:var(--f);--mono2:var(--f);--cal-t:var(--fd);--cal-m:var(--f);
+  --paper-white:rgba(255,255,255,.72);--cream:transparent;--tile:rgba(255,255,255,.62);--tile-line:var(--glass-line);--grey:rgba(239,230,214,.6);--blue:var(--ink);
+  --fs-h1:clamp(30px,3.4vw,46px);--fs-h2:clamp(26px,2.7vw,37px);--fs-title:clamp(24px,2.4vw,34px);--fs-h3:clamp(20px,1.7vw,24px);--fs-h4:18px;--fs-lead:17px;--fs-body:15.5px;--fs-figure:28px;
+  --pane:linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,255,255,.42) 55%,rgba(239,230,214,.5));
+}
+html,html[data-pg]{background:var(--page)}
+html body{color:var(--body-ink);font:400 var(--fs-body)/1.75 var(--f);
+  background:radial-gradient(55% 45% at 88% 4%,rgba(234,220,194,.75),transparent 70%),radial-gradient(45% 40% at 4% 46%,rgba(240,229,209,.7),transparent 70%),radial-gradient(50% 40% at 70% 96%,rgba(236,224,202,.6),transparent 70%),var(--page);background-attachment:fixed}
+html body main{background:none}
+html body main :is(h1,h2,h3),html body dialog :is(h1,h2,h3),html body .shipf legend{font-family:var(--fd)!important;font-weight:700!important;letter-spacing:0!important;color:var(--ink);text-wrap:balance}
+html[lang=en] body main h1{line-height:1.12!important}
+html.ar-on body main h1{line-height:1.45!important}
+.y27 .ann :is(.ann-q,.ann-cd,.ann-sep){display:none}
+
+/* panes: what used to be a 3px ink frame is a frosted sheet with a soft corner */
+html body :is(.co-grid>.co-sum,.co-empty,.cd,.acc .sheet,.hp .sheet,.cm-grid>*,.tr .sheet,.tr-o,.pf .sheet,.pf-sum,.by-pan,.dcm-in,.csp-w,.mx-panel,.mx-state,.dlgx,dialog.confirm .sheet){
+  background:var(--pane)!important;border:1px solid var(--glass-line)!important;border-radius:var(--r)!important;box-shadow:var(--g-shadow)!important}
+html body .sheet>.fill,html body .paper>.fill{display:none}
+html body :is(input:not([type=radio],[type=checkbox],.sr),select,textarea){border:1px solid var(--line-2)!important;background:rgba(255,255,255,.78)!important;box-shadow:none}
+html body :is(input:not([type=radio],[type=checkbox],.sr),select,textarea):focus{outline:0!important;border-color:var(--ink)!important;box-shadow:0 0 0 3px rgba(227,213,188,.75)!important}
+html body :is(input,select,textarea)[aria-invalid=true]{border-color:#B42318!important}
+html body .ghost{border:1px solid var(--line-2)!important;background:var(--glass);color:var(--ink)}
+html body .ghost:hover{background:var(--ink);color:#fff}
+html body .ink{box-shadow:0 10px 24px -12px rgba(29,30,33,.55)}
+
+/* product cells */
+.mxc-im{border-radius:var(--r);box-shadow:var(--g-shadow);background:var(--pane)}
+.mxc-ft h3{font-size:17px!important}
+.mxc-ft .pr{font-weight:700}
+.mxc-bd{border-radius:var(--rb)}
+dialog.peek{border:1px solid var(--glass-line);border-radius:22px;background:var(--page);box-shadow:0 40px 90px -40px rgba(92,70,40,.6)}
+dialog.peek::backdrop{background:rgba(120,100,70,.28);backdrop-filter:blur(6px)}
+@media(max-width:860px){dialog.peek{border-radius:0}}
+
+/* the header's bag keeps the small button of the bar, not the pages' main size */
+html body .hd .bagb{min-height:var(--bs-h)!important;height:var(--bs-h);padding:0 var(--bs-p)!important;font-size:var(--bs-f)!important;gap:6px;min-width:0;box-shadow:none}
+html body :is(.hp summary i,.hp summary::after){border-radius:var(--rb)}
+
+/* titles that name their own font, set in the display face like every other title */
+html:root:root body main :is(h1,h2,h3,.bts-n,.by-n,.by-gh,.qr-t,.sm-t,.cd-say,.cd-h){font-family:var(--fd)!important;font-weight:700!important;letter-spacing:0!important;color:var(--ink)!important}
+html.ar-on body main :is(.bts-n,.by-n,.qr-t,.sm-t){line-height:1.4!important}
+html:root body main :is(.bts-n,.sm-t){font-size:clamp(28px,3vw,42px)!important}
+html:root body main .by-n{font-size:clamp(26px,2.4vw,34px)!important}
+
+/* photographs on pure white lie on the beige pane without a white box round them */
+html body :is(.cd-palestine,.cd-gaza) .cd-block{background:var(--pane)!important;border:1px solid var(--glass-line);border-radius:28px;box-shadow:var(--g-shadow);isolation:isolate;background:var(--pane),var(--page)!important}
+html body :is(.cd-palestine,.cd-gaza) .cd-block>img,html body .by-main img.ph{background:none!important;box-shadow:none!important;mix-blend-mode:multiply}
+html body :is(.ps26,.gz27) .bts-blk .bts-im{background:none!important;box-shadow:none!important;mix-blend-mode:multiply}
+html body .btshow{border-radius:0 0 var(--r) var(--r);box-shadow:var(--g-shadow);isolation:isolate;background:var(--pane),var(--page)!important}
+html body .bts-blk{background:none!important}
+html body :is(.btrow,.btrow.psrow){border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+html body :is(.cfl-c,.cfl-pages li,.by-main,.by-th button,.gzqr .qr-im){background:var(--pane)!important;border:1px solid var(--glass-line);border-radius:var(--r)}
+html body .by-main{border-radius:22px;box-shadow:var(--g-shadow);isolation:isolate;background:var(--pane),var(--page)!important}
+html body .by-th button{border-radius:var(--rb-o)}
+html body .by-th button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+html body .by-th button img{mix-blend-mode:multiply}
+html body .by-o{border-radius:var(--rb-o);background:var(--glass)}
+html body .by-o.on{border-color:var(--ink)!important;background:#fff;box-shadow:0 0 0 1px var(--ink)}
+html body .csp-w :is(.fig,b:last-child){border-radius:var(--rb)}
+html body :is(.bk-stage,.bk,.nf-env,.nf-cal,.sm-pg){border-radius:22px}
+html body :is(.nf-env,.nf-cal,.sm-pg,.mx-block){background:linear-gradient(160deg,var(--beige),var(--beige-2))}
+html body :is(.cm-side li,.tr-steps li,.toc a){border-color:var(--line-2)}
+
+/* a place in Gaza (the page behind a calendar's code): the words on one side, the calendar's page beside them */
+html body main.sm{background:none}
+html body .sm-ph img{border-radius:var(--r-sm);background:none;height:min(46vh,360px)}
+@media(min-width:1000px){
+  html body .sm .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);column-gap:clamp(40px,6vw,96px);align-content:start}
+  html body .sm .wrap>*{grid-column:1}
+  html body .sm .wrap>.sm-pg{grid-column:2;grid-row:1/span 6;align-self:start;position:sticky;top:calc(var(--head,68px) + 24px)}
+}
+
+/* framed blocks the older pages drew with a plain rule */
+html body :is(.by-t,.dsx-req,.gzqr .qr-g,.qr-tx){border-color:var(--line)!important}
+html body main :is(.wrap>.by>*:last-child,.by-box){border-radius:22px}
+
+/* the account button in the header, as on the other pages */
+html body .hd .hd-acct{width:31px;height:31px;padding:0;border:0;border-radius:var(--rb);overflow:hidden}
+html body .hd .hd-acct .ini{inset:0;width:auto;height:auto;min-width:0;font:700 13px/1 var(--f)}
+html body .hd .hd-acct .av{width:100%;height:100%;border-radius:0;box-shadow:none}
+html body :is(.pf .sheet){padding:clamp(20px,2.4vw,32px)}
+html body :is(.co-ls .th,.pf-files .its img,.cd-pr){border-radius:var(--r-sm)}
+html body .pf-tabs button{border-radius:0}
+
+/* the bar is in the page's flow (sticky), so the pages need no room for it */
+html body main{padding-top:0}
+main>section:first-child>.wrap>.sr{margin:0}
+html body :is(.pgx-buy .wrap,.sm .wrap){padding-top:clamp(28px,4vw,56px)}
+@media(max-width:860px){html body .tm-grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* the book lies on a beige sheet */
+html body .bk{background:linear-gradient(160deg,var(--beige),var(--beige-2))!important;border:1px solid var(--glass-line);box-shadow:var(--g-shadow)}
+html body .bk-f{box-shadow:0 1px 2px rgba(92,70,40,.14),0 14px 26px -16px rgba(92,70,40,.5)}
+html body .bk-btn{width:var(--bs-h);height:var(--bs-h);border-radius:var(--rb);background:var(--glass);border-color:var(--line-2)}
+
+/* small squares (add to bag, room view, choices, plus signs) share the site's corner */
+html body :is(.mxc-add,.mxc-tg){border-radius:var(--rb)!important;width:36px;height:36px;min-width:0;min-height:0}
+html body .mxc-add{top:8px;inset-inline-end:8px;margin:0}
+html body .mxc-tg{bottom:8px}
+html body .cm-what{gap:8px}
+html body .cm-what label{border-radius:var(--rb);margin:0;min-height:var(--b-h);font-size:var(--b-f)}
+@media(max-width:560px){html body .cm-what{grid-template-columns:1fr 1fr}}

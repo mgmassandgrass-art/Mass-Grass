@@ -106,7 +106,8 @@
     });
     var days = EN ? v.d + (v.d === 1 ? ' day' : ' days') : v.d + (v.d === 1 ? ' يوم' : (v.d === 2 ? ' يومان' : (v.d <= 10 ? ' أيام' : ' يومًا')));
     var txt = days + ' · ' + pad(v.h) + ':' + pad(v.m) + ':' + pad(v.s);
-    lines.forEach(function (l) { l.textContent = txt; });
+    if (!MG) lines.forEach(function (l) { l.textContent = txt; });
+    html.classList.toggle('y27', END <= Date.now());
   }
   if (boxes.length || lines.length) { tick(); setInterval(tick, 1000); }
 
@@ -1410,22 +1411,6 @@ wFit(q('msg'));
         if (id) b.setAttribute('aria-pressed', MG.bag.has(k, id) ? 'true' : 'false');
       });
     }
-    function links() {
-      var ln = MG.cat.links || {};
-      $$('[data-link]').forEach(function (a) {
-        var k = a.dataset.link, v = String(ln[k] || '').trim();
-        if (k === 'email') v = 'mailto:' + (v.replace(/^mailto:/, '') || 'info@massandgrass.com');
-        else if (k === 'whatsapp' && v && !/^https?:/.test(v)) v = 'https://wa.me/' + v.replace(/\D/g, '');
-        else if ((k === 'kofi' || k === 'donate') && !v) v = 'story.html#support';
-        if (!v) { a.hidden = true; return; }
-        a.href = v; a.hidden = false;
-        if (/^https?:/.test(v)) { a.target = '_blank'; a.rel = 'noopener'; }
-      });
-    }
-    function langBtn() {
-      var b = $('lang'); if (!b) return;
-      b.textContent = b.hasAttribute('data-full') ? (EN ? 'العربية' : 'English') : (EN ? 'ع' : 'EN');
-    }
     /* the story the admin published (the Worker puts it in #mg-story) takes the place of the built-in chapters */
     var SB = null;
     function story() {
@@ -1487,8 +1472,8 @@ wFit(q('msg'));
       }, 0);
     });
     MG.page(function (why) {
-      if (why === 'init' || why === 'lang') { EN = !MG.ar; langBtn(); hooks.forEach(function (f) { f(); }); }
-      if (why === 'init') { links(); gone(); toPiece(); bookWall(); }
+      if (why === 'init' || why === 'lang') { EN = !MG.ar; hooks.forEach(function (f) { f(); }); }
+      if (why === 'init') { gone(); toPiece(); bookWall(); }
       if (why === 'init' || why === 'lang') story();
       if (why === 'init' || why === 'lang' || why === 'bag') piece();
       pressed();

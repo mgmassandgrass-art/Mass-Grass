@@ -66,7 +66,7 @@
 .bkpg .bk{background:var(--aqua)}
 .bk-f{box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 30px -14px rgba(0,0,0,.4)}
 .bk-bar{padding:0 0 clamp(16px,2vw,28px)}
-.bk-btn{width:48px;height:48px;border:var(--frame) solid var(--ink);background:#fff;color:var(--ink)}
+.bk-btn{width:48px;height:48px;border:1px solid var(--line-2);background:#fff;color:var(--ink)}
 @media(hover:hover){.bk-btn:not(:disabled):hover{background:var(--ink);color:#fff;border-color:var(--ink)}}
 .bk-btn:disabled{background:rgba(255,255,255,.5);color:rgba(29,30,33,.35);border-color:rgba(29,30,33,.35)}
 .bk-btn:focus-visible{outline:2px solid var(--ink)}
@@ -77,8 +77,8 @@
 .bk-txt .by{margin:8px 0 20px;color:var(--soft);font-size:16px}
 .bk-txt h2,.bk-txt h1{font-size:var(--fs-h2)}
 .bk-txt .lead{font-size:18px;line-height:1.55;color:var(--body-ink)}
-.bk-txt .specs{border-top:var(--frame) solid var(--ink)}
-.bk-txt .specs li{border-bottom:1px solid var(--ink);padding:10px 0;font-weight:700;font-size:15px}
+.bk-txt .specs{border-top:1px solid var(--line-2)}
+.bk-txt .specs li{border-bottom: 1px solid var(--line-2);padding:10px 0;font-weight:700;font-size:15px}
 .bk-buy{grid-template-columns:minmax(0,1fr) auto}
 .bk-buy .fig{font:800 clamp(26px,2.4vw,34px)/1 var(--f);letter-spacing:0}
 .bkpg .mx-intro{padding-bottom:56px}

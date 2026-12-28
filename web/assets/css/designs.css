@@ -17,7 +17,7 @@
 .dg-empty{padding:0 0 var(--sec);border:0;text-align:center}
 .dg-empty .lead{font:800 var(--fs-h3)/1.2 var(--f);color:var(--ink)}
 .dg-empty p{margin:0 0 8px}
-.dcm-in{border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,56px);align-items:center}
+.dcm-in{border:1px solid var(--line-2);padding:clamp(24px,3.4vw,56px);align-items:center}
 .dcm-in .lead{font-size:clamp(18px,1.6vw,22px);line-height:1.5;font-weight:700;max-width:46ch;color:var(--ink)}
 .dcm-in .ink{min-height:56px}
 .dsx{padding-bottom:clamp(40px,5vw,72px)}
@@ -25,5 +25,5 @@
 .dg-empty{padding:0 0 clamp(40px,5vw,72px)}
 /* ---- Shop v2 (Dec 2026): books, designs and bookmarks, each its own grid from the catalog ---- */
 main>section.dgs>.wrap{padding-bottom:var(--sec)}
-.dgs .dg-h{margin:0 0 var(--gap-l);padding-bottom:12px;border-bottom:var(--frame) solid var(--ink);font:800 var(--fs-h3)/1.15 var(--f)}
+.dgs .dg-h{margin:0 0 var(--gap-l);padding-bottom:12px;border-bottom:1px solid var(--line-2);font:800 var(--fs-h3)/1.15 var(--f)}
 .dgs[hidden]{display:none}

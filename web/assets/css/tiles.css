@@ -75,15 +75,15 @@
 @media(max-width:760px){.ac-cell .ac-ft{grid-template-columns:minmax(0,1fr)}.ac-cell .ac-ft .pr{grid-column:1;grid-row:auto}.pr-it .meta{grid-template-columns:minmax(0,1fr)}.pr-it .pr{grid-row:auto;grid-column:1}.pr-it h3{font-size:16px}.ac-cell .ac-ft :is(h2,h3){font-size:16px}}
 
 /* ---- buttons that are not .ink ---- */
-.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:var(--frame) solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;cursor:pointer;transition:background-color .2s,color .2s}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:1px solid var(--line-2);border-radius:0;background:#fff;color:var(--ink);font:700 15px/1.2 var(--f);letter-spacing:0;text-transform:none;cursor:pointer;transition:background-color .2s,color .2s}
 @media(hover:hover){.tbtn:hover{background:var(--ink);color:#fff}}
 
 /* ---- quick view of a piece (peek) ---- */
-.peek{border:var(--frame) solid var(--ink);border-radius:0;background:#fff;font-family:var(--f)}
+.peek{border:1px solid var(--line-2);border-radius:0;background:#fff;font-family:var(--f)}
 .peek::backdrop{background:rgba(29,30,33,.55);backdrop-filter:none}
-.peek-v{background:var(--grey);border-inline-end:var(--frame) solid var(--ink)}
-.peek-s{border-top:var(--frame) solid var(--ink);border-inline-end:var(--frame) solid var(--ink)}
-.peek-s button{border-inline-end:1px solid var(--ink);font:700 14px/1.2 var(--f);letter-spacing:0;text-transform:none}
+.peek-v{background:var(--grey);border-inline-end:1px solid var(--line-2)}
+.peek-s{border-top:1px solid var(--line-2);border-inline-end:1px solid var(--line-2)}
+.peek-s button{border-inline-end: 1px solid var(--line-2);font:700 14px/1.2 var(--f);letter-spacing:0;text-transform:none}
 .peek-s button[aria-pressed=true]{background:var(--ink);color:#fff}
 .peek-t h2{font:800 clamp(28px,3vw,44px)/1.1 var(--f);letter-spacing:-.015em}
 .ar-on .peek-t h2,[dir=rtl] .peek-t h2{line-height:1.35;letter-spacing:0}
@@ -93,7 +93,7 @@
 /* ---- the sheet that opens over a painting / postcard ---- */
 dialog.view{font-family:var(--f)}
 dialog.view::backdrop{background:rgba(29,30,33,.55)}
-.view .sheetv{background:#fff;border:var(--frame) solid var(--ink);border-radius:0;box-shadow:none}
+.view .sheetv{background:#fff;border:1px solid var(--line-2);border-radius:0;box-shadow:none}
 .view .x{top:0;inset-inline-end:0;width:52px;height:52px;border:0;border-radius:0;background:var(--ink);color:#fff;filter:none}
 .view h2{font:800 clamp(28px,3vw,44px)/1.1 var(--f);letter-spacing:-.015em}
 .ar-on .view h2{line-height:1.35;letter-spacing:0}
@@ -102,6 +102,6 @@ dialog.view::backdrop{background:rgba(29,30,33,.55)}
 .view .vtabs button{border-bottom:3px solid transparent;font:700 14px/1 var(--f)}
 .view .vtabs button[aria-pressed=true]{border-bottom-color:var(--ink)}
 .view .acts .ink,.view .acts .tbtn{min-height:52px}
-.view .pbtn,.view .vprint .add{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:var(--frame) solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:700 14px/1.2 var(--f);cursor:pointer;text-decoration:none}
+.view .pbtn,.view .vprint .add{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid var(--line-2);border-radius:0;background:#fff;color:var(--ink);font:700 14px/1.2 var(--f);cursor:pointer;text-decoration:none}
 .view .pnote{margin:8px 0 0;font-size:14px;color:var(--soft)}
 .ac-grid>.ac-cell,.ac-grid>.ac-cell:nth-child(n){border:0!important}

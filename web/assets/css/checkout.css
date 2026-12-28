@@ -25,13 +25,13 @@
 .ar-on .co-done h2{font:700 var(--fs-title)/1.3 var(--fa);letter-spacing:0}
 .co-done p{margin:0 0 16px;max-width:44ch;color:var(--soft)}
 .files{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.files a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:48px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:3px;background:var(--paper-white);font-weight:600}
+.files a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:48px;padding:12px 16px;border: 1px solid var(--line-2);border-radius:3px;background:var(--paper-white);font-weight:600}
 .files a small{font-weight:500;color:var(--soft);font-size:var(--fs-caption)}
 @media(hover:hover){.files a:hover{background:var(--c-e9e1d2)}}
 @media(max-width:860px){.co-grid,.co-done{grid-template-columns:minmax(0,1fr)}.co .sheet{position:static}.co-ls li{grid-template-columns:72px minmax(0,1fr) auto;gap:16px}.co-ls .th{width:72px;height:72px}.co-ls .th img{max-width:62px;max-height:62px}}
 /* printed pieces: quantity, shipping line and the address */
 .qty{display:inline-flex;align-items:center;gap:8px;margin-top:8px}
-.qty button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper-white);cursor:pointer;font:600 var(--fs-body)/1 var(--f)}
+.qty button{width:32px;height:32px;border-radius:50%;border: 1px solid var(--line-2);background:var(--paper-white);cursor:pointer;font:600 var(--fs-body)/1 var(--f)}
 .qty button[disabled]{opacity:.4;cursor:not-allowed}
 .qty b{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
 .co-sub{display:flex;justify-content:space-between;margin:16px 0 0;color:var(--soft)}
@@ -47,7 +47,7 @@
 .co .sheet{background:#FBF8F1;border:1px solid var(--line-2);clip-path:none;filter:none;rotate:0deg;padding:clamp(24px,3vw,40px)}
 .co .sheet>.fill{display:none}
 .qty button{border-radius:0;border:1px solid var(--line-2);background:#FBF8F1}
-.co-tt{border-top:1px solid var(--ink);margin-top:0}
+.co-tt{border-top: 1px solid var(--line-2);margin-top:0}
 .shipf{border-top:1px solid var(--line-2)}
 
 /* the thank-you page: what was bought on the left, the receipt and the files on the right */
@@ -63,7 +63,7 @@
 .cd-tx{margin:0 0 16px;max-width:46ch}
 .cd-sig{display:block;width:150px;height:auto;margin:0 0 32px;mix-blend-mode:multiply;opacity:.85}
 .cd-acts{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
-.cd-rc{margin:0 0 40px;border-top:1px solid var(--ink)}
+.cd-rc{margin:0 0 40px;border-top: 1px solid var(--line-2)}
 .cd-rc>div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line-2)}
 .cd-rc dt,.cd-rc dd{margin:0}
 .cd-rc dd{text-align:end;overflow-wrap:anywhere}
@@ -109,7 +109,7 @@ html body .co-ls .qty button:focus-visible{outline:2px solid var(--blue);outline
 .ar-on .pgx-co .pghd h1{font:800 var(--fs-h2)/1.3 var(--fa);letter-spacing:0}
 .co-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
 .co-grid>form{grid-column:1;grid-row:1}
-.co-grid>.co-sum{grid-column:2;grid-row:1;position:sticky;top:calc(var(--head,80px) + 24px);border:var(--frame) solid var(--ink);padding:clamp(20px,2.6vw,36px);background:var(--page)}
+.co-grid>.co-sum{grid-column:2;grid-row:1;position:sticky;top:calc(var(--head,80px) + 24px);border:1px solid var(--line-2);padding:clamp(20px,2.6vw,36px);background:var(--page)}
 .co .sheet{position:static;background:none;border:0;padding:0;box-shadow:none}
 .co .sheet>h2{margin:0 0 28px;font:800 var(--fs-h3)/1.15 var(--f);letter-spacing:-.015em}
 .ar-on .co .sheet>h2{font-family:var(--fa);line-height:1.4;letter-spacing:0}
@@ -124,22 +124,22 @@ html body .co-ls .qty button:focus-visible{outline:2px solid var(--blue);outline
 .co-ls .pr{font:800 var(--fs-body)/1.3 var(--f);font-variant-numeric:tabular-nums}
 .co-ls .rm{margin:10px 0 0 auto;font:600 13px/1 var(--f);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .ar-on .co-ls .rm{margin:10px auto 0 0;font-family:var(--fa)}
-html body .co-ls .qty{margin-top:12px;border:2px solid var(--ink);background:#fff}
+html body .co-ls .qty{margin-top:12px;border:1px solid var(--line-2);background:#fff}
 html body .co-ls .qty button{width:40px;height:36px;background:#fff;color:var(--ink)!important;font:700 18px/1 var(--f)!important}
 html body .co-ls .qty button:hover:not([disabled]){background:var(--ink);color:#fff!important}
 html body .co-ls .qty button[disabled]{color:var(--quiet)!important;background:#fff}
-html body .co-ls .qty b{min-width:40px;height:36px;border-inline:2px solid var(--ink);font:800 15px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--ink)}
+html body .co-ls .qty b{min-width:40px;height:36px;border-inline:1px solid var(--line-2);font:800 15px/1 var(--f);font-variant-numeric:tabular-nums;color:var(--ink)}
 html body .co-ls .qty button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .co-sub{margin:16px 0 0;font:600 15px/1.4 var(--f);color:var(--body-ink)}
 .co-sub span:last-child{font-variant-numeric:tabular-nums}
-.co-tt{margin-top:16px;padding-top:20px;border-top:var(--frame) solid var(--ink);font:700 var(--fs-body)/1 var(--f);align-items:baseline}
+.co-tt{margin-top:16px;padding-top:20px;border-top:1px solid var(--line-2);font:700 var(--fs-body)/1 var(--f);align-items:baseline}
 .co-tt b{font:800 clamp(28px,2.4vw,36px)/1 var(--f);font-variant-numeric:tabular-nums}
 /* form */
 .shipf{margin:12px 0 20px;padding:24px 0 0;border-top:1px solid var(--line-2)}
 .shipf legend{padding:0 0 16px;font:800 var(--fs-h3)/1.15 var(--f);letter-spacing:-.015em;text-transform:none}
 .ar-on .shipf legend{font-family:var(--fa);letter-spacing:0;line-height:1.4;font-size:var(--fs-h3)}
 .co .fld{display:grid;gap:8px;margin-bottom:20px}
-.co .fld input:not([type=checkbox]),.co .fld select,.co .shipf select,.co .shipf input{width:100%;min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 16px/1.4 var(--f);transition:box-shadow .15s}
+.co .fld input:not([type=checkbox]),.co .fld select,.co .shipf select,.co .shipf input{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line-2);border-radius:0;background:#fff;color:var(--ink);font:500 16px/1.4 var(--f);transition:box-shadow .15s}
 .ar-on .co .fld input,.ar-on .co .fld select{font-family:var(--fa)}
 .co .fld input:hover,.co .fld select:hover{border-color:var(--ink)}
 .co .fld input:focus,.co .fld select:focus{outline:0;box-shadow:0 0 0 3px var(--yellow)}
@@ -149,7 +149,7 @@ html body .co-ls .qty button:focus-visible{outline:2px solid var(--ink);outline-
 html body .co .shipf .ferr,html body .co .ferr{display:block;margin:2px 0 0;padding-inline-start:10px;border-inline-start:3px solid #B42318;color:#B42318!important;font:600 13px/1.4 var(--f)!important}
 html body .co .ferr:empty{display:none}
 .ar-on html body .co .ferr,html.ar-on body .co .ferr{font-family:var(--fa)!important;font-size:14px!important}
-.shipf .tel .dial,.shipf .tel span{border:2px solid var(--ink);border-inline-end:0;background:var(--grey)}
+.shipf .tel .dial,.shipf .tel span{border:1px solid var(--line-2);border-inline-end:0;background:var(--grey)}
 .shipf .tel input{border-radius:0}
 .shipf .tel .dial:focus-within{outline:2px solid var(--ink)}
 .co .chk{align-items:center;gap:12px;margin:4px 0 24px}
@@ -165,13 +165,13 @@ html body .co .ferr:empty{display:none}
 .co .fine{margin:16px 0 0;font:500 13px/1.6 var(--f);color:var(--soft)}
 .ar-on .co .fine{font-family:var(--fa);font-size:14px}
 .co .fine a{color:var(--ink);font-weight:700;text-underline-offset:3px}
-.co-empty{max-width:560px;padding:clamp(24px,3.4vw,48px);border:var(--frame) solid var(--ink)}
+.co-empty{max-width:560px;padding:clamp(24px,3.4vw,48px);border:1px solid var(--line-2)}
 .co-empty p{font:500 18px/1.5 var(--f);color:var(--body-ink)}
 .co-empty p.fmsg{font-size:14px}
 .ar-on .co-empty p{font-family:var(--fa)}
 /* thank-you */
-.cd{border:var(--frame) solid var(--ink);background:var(--page)}
-.cd-l{border-inline-end:var(--frame) solid var(--ink)}
+.cd{border:1px solid var(--line-2);background:var(--page)}
+.cd-l{border-inline-end:1px solid var(--line-2)}
 .cd-r{background:var(--grey)}
 html body .cd-say,html[data-hand]:not(.ar-on) .cd-say{font:800 var(--fs-h2)/1.05 var(--f)!important;letter-spacing:-.015em;color:var(--ink);text-transform:none}
 .ar-on .cd-say,html.ar-on body .cd-say{font:800 var(--fs-h3)/1.4 var(--fa)!important;color:var(--ink);letter-spacing:0}
@@ -181,25 +181,25 @@ html body .cd-say,html[data-hand]:not(.ar-on) .cd-say{font:800 var(--fs-h2)/1.05
 .ar-on .cd-nm{font-family:var(--fa)}
 .cd-its small,.cd-rc dt,html[data-hand]:not(.ar-on) .cd-its small,html[data-hand]:not(.ar-on) .cd-rc dt{font:700 var(--fs-cap)/1.4 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
 .ar-on .cd-its small,.ar-on .cd-rc dt{letter-spacing:0;text-transform:none;font:600 14px/1.4 var(--fa)}
-.cd-rc{border-top:var(--frame) solid var(--ink)}
+.cd-rc{border-top:1px solid var(--line-2)}
 .cd-rc>div{border-bottom:1px solid var(--line-2)}
 .cd-rc dd,html[data-hand]:not(.ar-on) .cd-rc dd{font:700 15px/1.4 var(--f);color:var(--ink);font-variant-numeric:tabular-nums}
 .cd-h,html[data-hand]:not(.ar-on) .cd-h{font:800 var(--fs-h3)/1.15 var(--f)}
 .ar-on .cd-h{font-family:var(--fa)}
-.cd-files{border-top:var(--frame) solid var(--ink)}
+.cd-files{border-top:1px solid var(--line-2)}
 .cd-files a{border-bottom:1px solid var(--line-2)}
 .cd-files b,html[data-hand]:not(.ar-on) .cd-files b{height:36px;padding:0 14px;background:var(--ink);color:#fff;font:700 13px/1 var(--f);letter-spacing:0;text-transform:none}
 .cd-files .n,html[data-hand]:not(.ar-on) .cd-files .n{font:700 15px/1.3 var(--f)}
 html[data-hand]:not(.ar-on) .cd-files small{font:500 13px var(--f);color:var(--soft)}
 @media(hover:hover){.cd-files a:hover{background:#fff}.cd-files a:hover b{background:#000}}
-.files a{border:2px solid var(--ink);border-radius:0;background:#fff;font-weight:700}
+.files a{border:1px solid var(--line-2);border-radius:0;background:#fff;font-weight:700}
 @media(max-width:860px){
   .co-grid,.cd{grid-template-columns:minmax(0,1fr)}
   .co-grid>form,.co-grid>.co-sum{grid-column:1;grid-row:auto;position:static}
   .co-grid>.co-sum{order:-1}
   .co-ls li,.co-ls li:first-child{grid-template-columns:80px minmax(0,1fr) auto;gap:14px}
   .co-ls .th,.co-ls li:nth-child(even) .th{width:80px;height:80px}
-  .cd-l{border-inline-end:0;border-bottom:var(--frame) solid var(--ink)}
+  .cd-l{border-inline-end:0;border-bottom:1px solid var(--line-2)}
 }
 /* order done, phones (QA Dec 2026): one item per row, picture beside the words, notes in sentence case */
 @media(max-width:860px){

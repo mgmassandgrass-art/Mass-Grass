@@ -27,15 +27,15 @@
 .pgx-tr .pghd h1{font:800 var(--fs-h1)/1.05 var(--f);letter-spacing:-.025em}
 .ar-on .pgx-tr .pghd h1{font:700 var(--fs-h1)/1.3 var(--fa);letter-spacing:0}
 .tr-grid{grid-template-columns:minmax(0,640px);justify-content:center;gap:32px;padding-bottom:var(--sec)}
-.tr .sheet{border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,40px)}
+.tr .sheet{border:1px solid var(--line-2);padding:clamp(24px,3.4vw,40px)}
 .tr .fld{gap:10px;margin-bottom:20px}
 .tr .fld>span{font:700 var(--fs-cap)/1.4 var(--f);letter-spacing:.14em;text-transform:uppercase}
 .ar-on .tr .fld>span{font:700 15px/1.4 var(--fa);letter-spacing:0;text-transform:none}
-.tr .fld input{width:100%;min-height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:0;background:#fff;font:500 16px/1.4 var(--f)}
+.tr .fld input{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--line-2);border-radius:0;background:#fff;font:500 16px/1.4 var(--f)}
 .tr .fld input:focus{outline:0;box-shadow:0 0 0 3px var(--yellow)}
 .tr .sheet .ink{min-height:56px;font-size:16px}
 .tr .fmsg{color:var(--ink);font-weight:700}
-.tr-card{border:var(--frame) solid var(--ink);padding:clamp(24px,3.4vw,40px);gap:24px}
+.tr-card{border:1px solid var(--line-2);padding:clamp(24px,3.4vw,40px);gap:24px}
 .tr-hd b{font:800 var(--fs-h3)/1 var(--f);font-variant-numeric:tabular-nums}
 .tr-hd span{color:var(--soft);font-weight:700}
 .tr-steps{font:700 14px/1.3 var(--f)}
@@ -47,8 +47,8 @@
 .tr-steps li.now{color:var(--ink);font-weight:800}
 .tr-steps li.now span{background:var(--coral)}
 .tr-its,.tr-its li{border-color:var(--ink)}
-.tr-its{border-top:var(--frame) solid var(--ink)}
-.tr-its li{font-weight:700;border-bottom:1px solid var(--ink)}
+.tr-its{border-top:1px solid var(--line-2)}
+.tr-its li{font-weight:700;border-bottom: 1px solid var(--line-2)}
 .tr-its small{color:var(--soft);font-weight:500}
 .tr-num{background:var(--yellow);padding:20px}
 .tr-num span{color:var(--ink);font-weight:700}
