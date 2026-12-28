@@ -46,11 +46,10 @@ def main():
             IMG[kind][pid] = {'gallery': g, 'mock': g[1]['src'] if len(g) > 1 else None}
         elif kind == 'postcard':
             if not os.path.exists(A + f'pcb-{pid}-1200.webp'): continue
-            d, dss = sizes(f'pcd-{pid}'); h, hss = sizes(f'pch-{pid}'); b, _ = sizes(f'pcb-{pid}')
+            d, dss = sizes(f'pcd-{pid}'); b, _ = sizes(f'pcb-{pid}')
             g = [item(f'assets/{pid}.webp', f'{te}, the front of the postcard', f'{ta}، وجه البطاقة', 'front'),
                  item(b, f'{te}, the back of the postcard', f'{ta}، ظهر البطاقة', 'back'),
-                 item(d, f'{te}, the postcard on a desk over its back', f'{ta}، البطاقة على مكتب فوق ظهرها', 'mock', dss),
-                 item(h, f'{te}, the postcard held in two hands', f'{ta}، البطاقة بين يدين', 'mock', hss)]
+                 item(d, f'{te}, the postcard on a desk over its back', f'{ta}، البطاقة على مكتب فوق ظهرها', 'mock', dss)]
             IMG[kind][pid] = {'gallery': g, 'mock': d, 'back': b}
         elif kind == 'sticker':
             g = [item(f'assets/{pid}.webp', f'{te}, sticker', f'{ta}، ملصق', 'art')]

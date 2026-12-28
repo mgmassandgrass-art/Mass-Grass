@@ -1,0 +1,6 @@
+[
+ {"do":"wait","ms":500,"name":"the stage shows the first picture","expect":"document.querySelectorAll('.pc-v.on').length===1 && document.querySelector('.pc-v').classList.contains('on')"},
+ {"do":"click","sel":"[data-pv] >> nth=1","ms":900,"name":"a small picture changes the large one","expect":"document.querySelectorAll('.pc-v')[1].classList.contains('on') && getComputedStyle(document.querySelectorAll('.pc-v')[0]).opacity==='0' && document.querySelectorAll('[data-pv]')[1].getAttribute('aria-pressed')==='true'"},
+ {"do":"click","sel":".pc-v.on","ms":500,"name":"the large picture opens in the viewer","expect":"document.querySelector('#lb').classList.contains('on') && !document.querySelector('#lb').hidden"},
+ {"do":"wait","ms":100,"name":"no sideways scroll","expect":"document.documentElement.scrollWidth<=innerWidth"}
+]

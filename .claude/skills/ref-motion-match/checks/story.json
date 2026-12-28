@@ -1,0 +1,8 @@
+[
+ {"do":"wait","ms":600,"name":"opening: names on one side, the portrait on the other, both inside the page's edges","expect":"(()=>{const a=document.querySelector('.sty-ow').getBoundingClientRect(),b=document.querySelector('.sty-me').getBoundingClientRect();return innerWidth<900||b.right<=a.left||a.right<=b.left})()"},
+ {"do":"wait","ms":100,"name":"the portrait floats","expect":"document.querySelector('.sty-me img').getAnimations().length>0"},
+ {"do":"scroll","sel":".sty-b.two >> nth=0","ms":1200,"name":"a chapter arrives with its picture beside it","expect":"document.querySelector('.sty-b.two').classList.contains('in') && document.querySelectorAll('.sty-fig').length===4"},
+ {"do":"scroll","sel":".sp","ms":900,"name":"the two rows of places drift opposite ways","expect":"[...document.querySelectorAll('.sp-tr')].map(t=>getComputedStyle(t).animationDirection).join()==='normal,reverse' && !document.querySelector('.sp').classList.contains('off')"},
+ {"do":"scroll","sel":".sty-stamp","ms":1500,"name":"the stamps fan out","expect":"new DOMMatrix(getComputedStyle(document.querySelector('.sty-sts img')).transform).e<-40"},
+ {"do":"wait","ms":100,"name":"no sideways scroll","expect":"document.documentElement.scrollWidth<=innerWidth"}
+]

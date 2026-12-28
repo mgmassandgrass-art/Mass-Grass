@@ -1,0 +1,6 @@
+[
+ {"do":"hover","sel":".cx-cover","ms":1400,"name":"the cover opens on its spine under the pointer","expect":"new DOMMatrix(getComputedStyle(document.querySelector('.cx-lf')).transform).m11<.85"},
+ {"do":"scroll","sel":"#wall","ms":900,"name":"the wall of pages","expect":"document.querySelectorAll('#wall .wl-f').length>=6"},
+ {"do":"click","sel":"#wall .wl-f >> nth=1","ms":500,"name":"a page opens in the viewer","expect":"document.querySelector('#lb').classList.contains('on') && !document.querySelector('#lb').hidden"},
+ {"do":"wait","ms":100,"name":"no sideways scroll","expect":"document.documentElement.scrollWidth<=innerWidth"}
+]

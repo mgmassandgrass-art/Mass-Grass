@@ -113,6 +113,7 @@ body :is(.ft-in,.ft-bot,.ft-s-in){width:auto;max-width:none;margin-inline:var(--
 body :is(.ft,.ft-s){padding-inline:0}
 @media (min-width:1101px){.ft-in{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(40px,6vw,90px)}.ft-links{grid-template-columns:minmax(0,150fr) minmax(0,286fr) minmax(0,235fr);gap:clamp(28px,4vw,54px)}.ft-soc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.hd .chips{padding-inline:var(--gut)}}
+.sty-b h2 .dot{inset-inline-start:auto;position:static;margin-inline:calc(var(--dt) + 1px) calc(-1*var(--dt) - 28px);flex:none;width:9px;height:9px}
 @keyframes hop{30%{transform:translateY(-4px) rotate(-4deg)}60%{transform:translateY(0) rotate(2deg)}}
 [data-pg=index] .ann{display:none}
 .hd-nav a[aria-current]{color:var(--ink)}

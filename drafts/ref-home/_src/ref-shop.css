@@ -69,3 +69,19 @@
 @media (pointer:coarse){.ft-sm a{padding:12px 0}}
 [data-link][hidden]{display:none!important}
 .ft-soc a:last-child:nth-child(odd){grid-column:1/-1}
+
+/* the buy box (buybox.js) on the glass look */
+.pc-box .bb{gap:14px;font-size:15px}
+.pc-box .bb .bb-g legend,.pc-box .bb .bb-ql{letter-spacing:0;text-transform:none;font-size:14px}
+.pc-box .bb :is(.bb-opt,.bb-one){border:1px solid var(--line-2);border-radius:var(--rb-o);background:var(--glass-hi);min-height:0;padding:12px 14px}
+.pc-box .bb .bb-one{border:0;background:none;padding:0}
+.pc-box .bb .bb-opt:has(input:checked){background:#fff;color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pc-box .bb .bb-opt:has(input:checked) small{color:var(--soft)}
+.pc-box .bb .bb-step{border:1px solid var(--line-2);border-radius:var(--rb);overflow:hidden}
+.pc-box .bb .bb-step output{border-inline:1px solid var(--line-2)}
+.pc-box .bb .bb-tt{border-top:1px solid var(--line)}
+.pc-box .bb .bb-na{border:1px solid var(--line-2);border-radius:var(--rb-o)}
+.pc-box .bb .bb-acts button{min-height:var(--b-h);padding:0 var(--b-p);border-radius:var(--rb);font:600 var(--b-f)/1.2 var(--f);cursor:pointer;border:1px solid var(--ink)}
+.pc-box .bb .bb-add{background:var(--ink);color:#fff}
+.pc-box .bb .bb-buy{background:var(--glass-hi);color:var(--ink);border-color:var(--line-2)}
+.pc-box .bb .bb-buy:hover{background:var(--ink);color:#fff}

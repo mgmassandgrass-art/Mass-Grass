@@ -164,7 +164,7 @@ def meta_of(f):
     return json.loads(m.group(1)) if m else {}
 
 
-PIECE_META = {'title': 'A piece by Farah Al-Helou', 'desc': 'One piece by Farah Al-Helou, painted in Gaza: the picture, its format and price, and more from the same collection.',
+PIECE_META = {'css': ['buybox'], 'js': ['buybox'], 'title': 'A piece by Farah Al-Helou', 'desc': 'One piece by Farah Al-Helou, painted in Gaza: the picture, its format and price, and more from the same collection.',
               'noindex': True, 'crumb': 'Piece'}
 PIECE_MAIN = '''<main id="main">
 <div class="pc-wrap" id="piece" aria-live="polite">
@@ -174,7 +174,7 @@ PIECE_MAIN = '''<main id="main">
 
 
 def write_page(f, main, meta):
-    meta = {k: v for k, v in meta.items() if k not in ('css', 'js', 'hand', 'home', 'nav')}
+    meta = {k: v for k, v in meta.items() if k not in (() if f == 'piece.html' else ('css', 'js')) and k not in ('hand', 'home', 'nav')}
     meta['layout'] = 'ref'
     if NAV.get(f):
         meta['nav'] = NAV[f]
@@ -209,6 +209,7 @@ if __name__ == '__main__':
         main = '<main id="main">\n' + convert(json_blocks(links(body))) + '\n</main>'
         write_page(f, main, meta_of(f))
         n += 1
-    write_page('piece.html', PIECE_MAIN, PIECE_META)
+    peels = '<script type="application/json" id="peeldata">' + json.dumps(B.peel_all(), ensure_ascii=False).replace('</', '<\\/') + '</script>'
+    write_page('piece.html', json_blocks(PIECE_MAIN.replace('</main>', peels + '\n</main>')), PIECE_META)
     copy_assets()
     print('web pages:', n + 1)

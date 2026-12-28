@@ -18,6 +18,7 @@ STORY = json.load(open(os.path.join(ROOT, 'content', 'story.json')))
 PRICES = CAT['prices']
 PROD = CAT['products']
 KIND = {k: [p for p in PROD if p['kind'] == k] for k in ('painting', 'postcard', 'sticker')}
+CAT_IMG = CAT.pop('_img', {})
 ASSETS = os.path.join(ROOT, 'web', 'assets')
 WEB = '--web' in sys.argv   # write the real site's page sources (web/_src/pages) instead of the standalone preview
 WEB_PAGES = []
@@ -1227,7 +1228,7 @@ def build_book():
       <p class="cx-lead" data-en="{e(B['credit'][0])}. How our grandparents in Palestine wasted nothing: about {B['pages']} pages, as a PDF.">{B['credit'][1]}. كيف لم يُضِع أجدادنا في فلسطين شيئًا: نحو {B['pages']} صفحة، ملف PDF.</p>
       <div class="ctas">{btn_add('book', B['id'], f'اطلبوا الكتاب · {price("book")}', f'Order the book · {price("book")}')}<a href="#wall" class="btn ghost" data-en="Look inside">تصفّحوا الصفحات</a></div>
     </div>
-    <button type="button" class="cx-cover" data-lb="{B['cover']}" data-cap="{e(B['title'][1])}"><img src="{B['cover']}" alt="" width="900" height="1200"><span class="cx-z" data-en="Press to enlarge">اضغطوا للتكبير</span></button>
+    <button type="button" class="cx-cover" data-lb="{B['cover']}" data-cap="{e(B['title'][1])}"><span class="cx-bk" aria-hidden="true"><img class="cx-in" src="assets/{pages[1]}" alt="" width="900" height="1200"><span class="cx-lf"><img src="{B['cover']}" alt="" width="900" height="1200"><i></i></span></span><span class="cx-z" data-en="Press to enlarge">اضغطوا للتكبير</span></button>
   </div>
 </section>
 
@@ -1256,61 +1257,87 @@ def build_story():
     S = {s['id']: s for s in STORY['steps']}
     sup = STORY['support']
     ways = ''.join(f'<span class="chip" data-en="{e(w["en"])}">{w["ar"]}</span>' for w in sup['ways'])
-    body = f'''<!-- opening -->
-<section class="sty-open" aria-labelledby="soh">
+    who = STORY['people']['list'][0]
+    places = json.load(open(os.path.join(ASSETS, 'gaza', 'stories.json')))
+    pl = {p['m']: p['title'] for p in places}
+
+    def tx(o, tag='p'): return f'<{tag} data-en="{e(o["en"])}">{o["ar"]}</{tag}>'
+    def head(o): return f'<h2><i class="dot" aria-hidden="true"></i><span data-en="{e(o["en"])}">{o["ar"]}</span></h2>'
+    def place(m):  # one of the paintings Farah made in the places she was displaced to, under glass, with the place's own name
+        return (f'<figure class="sty-fig">{glass_pic(f"sp-{pad(m)}.webp")}<figcaption class="hand" data-en="{e(pl[m][0])}">{pl[m][1]}</figcaption></figure>')
+    cals = ''.join(f'<img src="assets/{f}" alt="" loading="lazy" draggable="false">' for f in ('pdc-02.webp', 'gzc-10.webp', 'cdp-00.webp'))
+    drift = lambda ms, d: (f'<div class="sp-row" style="--d:{d}"><div class="sp-tr">' + ''.join(
+        f'<figure class="sp-i"{" aria-hidden=true" if k else ""}>{glass_pic(f"sp-{pad(m)}.webp")}<figcaption class="hand" data-en="{e(pl[m][0])}">{pl[m][1]}</figcaption></figure>'
+        for k in (0, 1) for m in ms) + '</div></div>')
+    body = f'''<!-- opening: the names on one side, Farah's watercolour portrait on the other -->
+<section class="sty-open" aria-labelledby="soh"><div class="sty-o">
+  <div class="sty-ow">
   <span class="eye" data-en="The story">الحكاية</span>
   <h1 class="sty-names" id="soh"><span class="nm"><b data-en="Farah">فرح</b><small data-en="the painter">الرسّامة</small></span><i aria-hidden="true">×</i><span class="nm"><b data-en="Gaza">غزة</b><small data-en="al-Jalaa">الجلاء</small></span></h1>
-  <p class="sty-sub" data-en="A painter from <em>Gaza</em>… and her watercolours.">رسّامة من <em>غزة</em>… وألوانها المائية.</p>
+  <p class="sty-sub" data-en="{e(who['bio']['en'])}">{who['bio']['ar']}</p>
   <a href="#t1" class="sty-more"><span data-en="Read on">تابعوا القراءة</span><i aria-hidden="true"></i></a>
-</section>
+  </div>
+  <figure class="sty-me"><img src="assets/portrait-farah.webp" width="680" height="680" alt="فرح، رسمة بالألوان المائية" data-en-alt="Farah, a watercolour portrait"></figure>
+</div></section>
 
 <!-- thread 1 -->
 <div class="sty-thread" id="t1">
-  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['home']['title']['en'])}">{S['home']['title']['ar']}</span></h2>
-    <p data-en="{e(S['home']['text']['en'])}">{S['home']['text']['ar']}</p>
-    <p data-en="{e(S['calendars']['text']['en'])}">{S['calendars']['text']['ar']}</p>
-    <div class="st-nums"><div><b>14</b><span data-en="my age when I began to draw">عمري حين بدأت الرسم</span></div><div><b class="acc">2</b><span data-en="displacements: az-Zawayda, then Deir al-Balah">نزوحان: الزوايدة، ثم دير البلح</span></div><div><b>1</b><span data-en="calendar, every year">تقويم، كل سنة</span></div></div>
+  <article class="sty-b two reveal"><div class="sty-w">{head(S['home']['title'])}
+    {tx(S['home']['text'])}
+    {tx(S['calendars']['text'])}
+    <div class="st-nums"><div><b>14</b><span data-en="my age when I began to draw">عمري حين بدأت الرسم</span></div><div><b class="acc">2</b><span data-en="displacements: az-Zawayda, then Deir al-Balah">نزوحان: الزوايدة، ثم دير البلح</span></div><div><b>1</b><span data-en="calendar, every year">تقويم، كل سنة</span></div></div></div>
+    <figure class="sty-fig sty-cals"><a href="calendars.html" aria-label="التقاويم" data-en-label="The calendars">{cals}</a><figcaption class="hand" data-en="A calendar every year">{S['calendars']['title']['ar']}</figcaption></figure>
   </article>
-  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['war']['title']['en'])}">{S['war']['title']['ar']}</span></h2>
-    <p data-en="{e(S['war']['text']['en'])}">{S['war']['text']['ar']}</p>
-    <div class="chips-row"><span class="chip" data-en="Sketchbook">دفتر الرسم</span><span class="chip" data-en="Watercolour">ألوان مائية</span><span class="chip" data-en="Photographs">صور</span></div>
+  <article class="sty-b two reveal"><div class="sty-w">{head(S['war']['title'])}
+    {tx(S['war']['text'])}
+    <div class="chips-row"><span class="chip" data-en="Sketchbook">دفتر الرسم</span><span class="chip" data-en="Watercolour">ألوان مائية</span><span class="chip" data-en="Photographs">صور</span></div></div>
+    {place(6)}
   </article>
 </div>
 
-<!-- pull quote -->
+<!-- pull quote, on Farah's painting of the sea -->
 <section class="sty-pull reveal"><p data-en="MASS&amp;GRASS is here to tell everything we have lived.">MASS&amp;GRASS هنا ليروي كل ما عشناه.</p></section>
 
 <!-- thread 2 -->
 <div class="sty-thread">
-  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="{e(S['calendar']['title']['en'])}">{S['calendar']['title']['ar']}</span></h2>
-    <p data-en="{e(S['calendar']['text']['en'])}">{S['calendar']['text']['ar']}</p>
-    <blockquote data-en="{e(S['calendar']['quote']['en'])}">{S['calendar']['quote']['ar']}</blockquote>
+  <article class="sty-b two reveal"><div class="sty-w">{head(S['calendar']['title'])}
+    {tx(S['calendar']['text'])}
+    <blockquote data-en="{e(S['calendar']['quote']['en'])}">{S['calendar']['quote']['ar']}</blockquote></div>
+    {place(7)}
   </article>
-  <article class="sty-b reveal"><h2><i class="dot" aria-hidden="true"></i><span data-en="Return, and a bombed home">العودة، وبيت مقصوف</span></h2>
+  <article class="sty-b two reveal"><div class="sty-w">{head({'ar': 'العودة، وبيت مقصوف', 'en': 'Return, and a bombed home'})}
     <p data-en="{e(S['return']['text']['en'] + ' ' + S['again']['text']['en'] + ' ' + S['bombed']['text']['en'])}">{S['return']['text']['ar']} {S['again']['text']['ar']} {S['bombed']['text']['ar']}</p>
-    <div class="wish"><div class="w"><b data-en="al-Jalaa">الجلاء</b><span data-en="our home, bombed">بيتنا، مقصوفًا</span></div><div class="w"><b data-en="Deir al-Balah">دير البلح</b><span data-en="the second displacement">النزوح الثاني</span></div><div class="w on"><b data-en="Tel al-Hawa">تل الهوا</b><span data-en="a rented home in Gaza">بيت مستأجر في غزة</span></div></div>
+    <div class="wish"><div class="w"><b data-en="al-Jalaa">الجلاء</b><span data-en="our home, bombed">بيتنا، مقصوفًا</span></div><div class="w"><b data-en="Deir al-Balah">دير البلح</b><span data-en="the second displacement">النزوح الثاني</span></div><div class="w on"><b data-en="Tel al-Hawa">تل الهوا</b><span data-en="a rented home in Gaza">بيت مستأجر في غزة</span></div></div></div>
+    {place(1)}
   </article>
 </div>
 
-<!-- the stamp -->
+<!-- the places Farah painted in the year of the war, drifting past -->
+<section class="sp" aria-labelledby="sph">
+  <div class="sec-head reveal"><h2 class="disp" id="sph" data-en="The places I painted">الأماكن التي رسمتها</h2><a href="gaza.html" class="btn ghost" data-en="The calendar Places in Gaza">تقويم أماكن من غزة</a></div>
+  {drift([1, 2, 3, 4, 5, 6], 1)}{drift([7, 8, 9, 10, 11, 12], -1)}
+</section>
+
+<!-- the shop begins: its own stamps -->
 <section class="sty-stamp reveal" aria-labelledby="sst">
-  <div class="stamp" aria-hidden="true"><div class="stamp-p"><div class="stamp-in"><span class="logo"></span><b>Mass &amp; Grass</b><span class="st-d">2025 · <span data-en="al-Saraya, Gaza">السرايا، غزة</span></span><span class="pm-mark">GAZA<br>2025</span></div></div></div>
+  <div class="sty-sts" aria-hidden="true"><img src="assets/st-waves.webp" alt="" loading="lazy"><img src="assets/st-boatman.webp" alt="" loading="lazy"><img src="assets/st-hero.webp" alt="" loading="lazy"><img class="pmk" src="assets/pm-ring.webp" alt="" loading="lazy"></div>
+  <h2 class="disp" data-en="{e(S['office']['title']['en'])}">{S['office']['title']['ar']}</h2>
   <p id="sst" data-en="{e(S['office']['text']['en'])}">{S['office']['text']['ar']}</p>
 </section>
 
 <!-- the call -->
-<section class="sty-call reveal" id="support" aria-labelledby="scl">
+<section class="sty-call reveal" id="support" aria-labelledby="scl"><div class="sty-cg">
   <h2 class="disp" id="scl" data-en="Art does not bring back what was lost, but it helps us go on">الفنّ لا يعيد ما فُقد، لكنه يساعدنا على الاستمرار</h2>
   <p data-en="{e(sup['text']['en'])}">{sup['text']['ar']}</p>
   <div class="chips-row c">{ways}</div>
   <div class="ctas c"><a href="#" class="btn ink" data-mock>{SVG['heart']}{t(sup['donate']['ar'], sup['donate']['en'])}</a><a href="#" class="btn ghost" data-mock>{SVG['cup']}{t(sup['kofi']['ar'], sup['kofi']['en'])}</a><a href="index.html#cols" class="btn ghost" data-en="Browse the collections">تصفّحوا المجموعات</a></div>
-  <p class="sig" data-en="Farah · Gaza">فرح · غزة</p>
-</section>
+  <p class="sig hand" data-en="Farah, Gaza">فرح، غزة</p>
+</div></section>
 '''
     page('story.html', 'story', 'الحكاية · Mass & Grass', 'Our story · Mass & Grass',
-         'Farah\'s story in her own words: growing up in al-Jalaa, a calendar every year, the war and displacement, the '
-         'calendar she would not give up, a bombed home, and the small office at al-Saraya where Mass & Grass began, with a '
-         'pull quote, a stamp and a call to support the studio.', body)
+         'Farah\'s story in her own words beside the paintings she made in the places she was displaced to: growing up in '
+         'al-Jalaa, a calendar every year, the war and displacement, a bombed home, and the small office at al-Saraya where '
+         'Mass & Grass began, then a call to support the studio.', body)
 
 
 # ------------------------------------------------------------------ Gaza (the reference's category page)
@@ -1371,6 +1398,26 @@ def piece_img(p):
     return stk_img(p) if p['kind'] == 'sticker' else f"{p['id']}.webp"
 
 
+def shape(p): return (p.get('extra') or {}).get('shape', 'die')
+
+
+def peel_all():
+    """id -> the peeling sticker's markup, for the site's piece page."""
+    return {p['id']: peel(stk_img(p), shape(p), lazy=False) for p in KIND['sticker']}
+
+
+def stage(kind, p):
+    """The piece's pictures (the same markup as stageHtml in ref.js)."""
+    g = [x for x in (CAT_IMG.get(kind, {}).get(p['id'], {}).get('gallery') or []) if x.get('src')] or [{'src': 'assets/' + piece_img(p), 'role': 'art'}]
+    ttl = e(p['title_ar']); mk = lambda x: ' mock' if x.get('role') == 'mock' else ''
+    big = ''.join(
+        f'<span class="pc-v stk{"" if i else " on"}"><span class="k-stk">{peel(stk_img(p), shape(p), lazy=False)}</span></span>' if kind == 'sticker' and x.get('role') == 'art' else
+        f'<button type="button" class="pc-v{mk(x)}{"" if i else " on"}" data-lb="{x["src"]}" data-cap="{ttl}"><img src="{x["src"]}" alt="{e(x.get("alt_ar") or ttl)}"{" loading=lazy" if i else ""}></button>'
+        for i, x in enumerate(g))
+    ths = ''.join(f'<button type="button" class="{mk(x).strip()}" data-pv="{i}" aria-pressed="{"false" if i else "true"}" aria-label="{e(x.get("alt_ar") or ttl)}"><img src="{x["src"]}" alt="" loading="lazy"></button>' for i, x in enumerate(g))
+    return (f'<div class="pc-gal"><figure class="pc-fig k-{kind}">{big}</figure>' + (f'<div class="pc-ths" role="group" aria-label="الصور" data-en-label="Pictures">{ths}</div>' if len(g) > 1 else '') + '</div>')
+
+
 def build_pieces():
     made = []
     for kind, items in KIND.items():
@@ -1381,14 +1428,10 @@ def build_pieces():
             same = [items[(idx + j) % n] for j in range(1, 7)]
             more = ''.join(f'<a href="{piece_url(kind, q["id"])}" class="pm-i"><span class="pm-pic k-{kind}"><img src="assets/{stk_img(q) if kind == "sticker" else "t-" + q["id"] + ".webp"}" alt="" loading="lazy"></span>'
                            f'<b data-en="{e(q["title_en"])}">{q["title_ar"]}</b></a>' for q in same)
-            ex = p.get('extra') or {}
-            extra_img = ''
-            if kind == 'postcard' and ex.get('back'):
-                extra_img = f'<img class="pc-back-img" src="{ex["back"]}" alt="" loading="lazy">'
             code = f'{K[5]}-{pad(idx + 1)}'
             body = f'''<div class="pc-wrap">
   <div class="pc-main">
-    <figure class="pc-fig k-{kind}"><img src="assets/{piece_img(p)}" alt="{e(p['title_ar'])}" data-en-alt="{e(p['title_en'])}">{extra_img}</figure>
+    {stage(kind, p)}
     <div class="pc-body">
       <nav class="pc-crumbs" aria-label="المسار" data-en-label="Breadcrumb"><a href="index.html">Mass &amp; Grass</a><span aria-hidden="true">/</span><a href="{K[2]}" data-en="{e(K[1])}">{K[0]}</a></nav>
       <span class="pc-code">{code}</span>
@@ -1396,13 +1439,12 @@ def build_pieces():
       <p class="pc-en">{e(p['title_en'])}</p>
       <p class="pc-kind" data-en="{e(K[7])}">{K[6]}</p>
       <p class="pc-desc" data-en="{e(K[9])}">{K[8]}</p>
+      <div class="pc-box"><p class="pc-one"><b data-en="Digital file">ملف رقمي</b><strong>{price(kind)}</strong></p>{btn_add(kind, p['id'], K[12], K[13], 'btn ink pc-buy')}</div>
       <dl class="pc-tbl">
         <div><dt data-en="Collection">المجموعة</dt><dd><a href="{K[2]}" data-en="{e(K[1])}">{K[0]}</a></dd></div>
         <div><dt data-en="Format">الصيغة</dt><dd data-en="{e(K[11])}">{K[10]}</dd></div>
-        <div><dt data-en="Price">السعر</dt><dd>{price(kind)}</dd></div>
         <div><dt data-en="Made in">صُنعت في</dt><dd data-en="Gaza, Palestine">غزة، فلسطين</dd></div>
       </dl>
-      {btn_add(kind, p['id'], K[12], K[13], 'btn ink pc-buy')}
       <p class="pc-note" data-en="After you pay, the download links appear on the page and a copy reaches your e-mail. Payment is not connected in this preview.">بعد الدفع تظهر روابط التحميل في الصفحة وتصل نسخة إلى بريدكم. الدفع غير موصول في هذه المعاينة.</p>
       <nav class="pc-step" aria-label="التنقل" data-en-label="Previous and next">
         <a href="{piece_url(kind, prev['id'])}"><small data-en="Previous">السابقة</small><span data-en="{e(prev['title_en'])}">{prev['title_ar']}</span></a>

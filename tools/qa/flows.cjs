@@ -178,8 +178,8 @@ async function visitor(browser, dev) {
     rec(A, 'bag empty after paying', (await page.textContent('[data-bagn]')).trim() === '0');
   });
   await step('digital-only checkout asks no address', async () => {
-    await page.goto(B + '/shop/paintings#hero', { waitUntil: 'load' }); await page.waitForSelector('dialog.peek[open] .bb-add');
-    await page.locator('dialog.peek[open] .bb-add').click(); await page.goto(B + '/checkout', { waitUntil: 'load' }); await page.waitForSelector('#f');
+    await page.goto(B + '/shop/paintings#hero', { waitUntil: 'load' }); await page.waitForSelector('#pcbox .bb-add');
+    await page.locator('#pcbox .bb-add').click(); await page.goto(B + '/checkout', { waitUntil: 'load' }); await page.waitForSelector('#f');
     rec(A, 'digital-only bag: checkout asks no address', (await page.locator('#sc').count()) === 0 && (await page.locator('#shipFee').count()) === 0);
     await page.locator('[data-rm]').first().click().catch(() => {});
   });

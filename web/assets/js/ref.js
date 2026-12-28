@@ -445,6 +445,17 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('figure[data-lb]')) { e.preventDefault(); e.target.click(); }
   });
 
+  /* ---------- a piece's page: the small pictures change the large one ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pv]'); if (!b) return;
+    var gal = b.closest('.pc-gal'), n = +b.dataset.pv;
+    $$('.pc-v', gal).forEach(function (v, i) { v.classList.toggle('on', i === n); });
+    $$('[data-pv]', gal).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  });
+  /* the story's drifting rows rest while they are off screen */
+  var spS = document.querySelector('.sp');
+  if (spS && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { spS.classList.toggle('off', !es[es.length - 1].isIntersecting); }).observe(spS);
+
   /* ---------- lightbox ---------- */
   var lb = $('lb');
   if (lb) {
@@ -1420,9 +1431,12 @@ wFit(q('msg'));
       var esc = MG.esc, P = function (o) { return o ? (EN ? o.en || o.ar : o.ar || o.en) || '' : ''; };
       var art = SB.steps.map(function (st) {
         var tx = P(st.text).split(/\n+/).filter(Boolean).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
-        var ph = (st.photos || []).map(function (f) { return '<img src="' + esc(f.src) + '" alt="' + esc(EN ? f.alt_en : f.alt_ar || f.alt_en) + '" loading="lazy">'; }).join('');
-        return '<article class="sty-b in"><h2><i class="dot" aria-hidden="true"></i><span>' + esc(P(st.title)) + '</span></h2>' +
-          (P(st.tag) ? '<p class="sty-tag">' + esc(P(st.tag)) + '</p>' : '') + tx + (ph ? '<div class="sty-ph">' + ph + '</div>' : '') + '</article>';
+        var ph;
+        var f1 = (st.photos || [])[0], rest = (st.photos || []).slice(1);
+        ph = rest.map(function (f) { return '<img src="' + esc(f.src) + '" alt="' + esc(EN ? f.alt_en : f.alt_ar || f.alt_en) + '" loading="lazy">'; }).join('');
+        return '<article class="sty-b in' + (f1 ? ' two' : '') + '"><div class="sty-w"><h2><i class="dot" aria-hidden="true"></i><span>' + esc(P(st.title)) + '</span></h2>' +
+          (P(st.tag) ? '<p class="sty-tag">' + esc(P(st.tag)) + '</p>' : '') + tx + (ph ? '<div class="sty-ph">' + ph + '</div>' : '') + '</div>' +
+          (f1 ? '<figure class="sty-fig"><span class="gl"><img src="' + esc(f1.src) + '" alt="' + esc(EN ? f1.alt_en : f1.alt_ar || f1.alt_en) + '" loading="lazy"></span></figure>' : '') + '</article>';
       });
       var half = Math.ceil(art.length / 2);
       th[0].innerHTML = art.slice(0, th.length > 1 ? half : art.length).join('');
@@ -1432,7 +1446,7 @@ wFit(q('msg'));
     function bookWall() {
       var lv = MG.book && MG.book.live, wall = $('wall'); if (!lv || !lv.imgs || !lv.imgs.length || !wall) return;
       var esc = MG.esc, cv = document.querySelector('.cx-cover');
-      if (cv) { cv.dataset.lb = lv.imgs[0]; var ci = cv.querySelector('img'); if (ci) ci.src = lv.imgs[0]; }
+      if (cv) { cv.dataset.lb = lv.imgs[0]; var ci = cv.querySelector('.cx-lf img'), cn = cv.querySelector('.cx-in'); if (ci) ci.src = lv.imgs[0]; if (cn) cn.src = lv.imgs[1] || lv.imgs[0]; }
       wall.innerHTML = lv.imgs.map(function (src, i) {
         var n = pad(i + 1), r = ((i * 37) % 5 - 2) * 0.6;
         return '<figure class="wl in" style="--r:' + r.toFixed(1) + 'deg"><button class="wl-f" type="button" data-cap="' + n + '" data-lb="' + esc(src) + '"><img alt="" loading="lazy" src="' + esc(src) + '"></button>' +
@@ -1475,7 +1489,7 @@ wFit(q('msg'));
       if (why === 'init' || why === 'lang') { EN = !MG.ar; hooks.forEach(function (f) { f(); }); }
       if (why === 'init') { gone(); toPiece(); bookWall(); }
       if (why === 'init' || why === 'lang') story();
-      if (why === 'init' || why === 'lang' || why === 'bag') piece();
+      if (why === 'init' || why === 'lang') piece();
       pressed();
     });
 
@@ -1492,6 +1506,23 @@ wFit(q('msg'));
         'ملصق من رسوم فرح، بحافة بيضاء جاهزة للقص.', 'A sticker from Farah’s drawings, with a white edge ready to cut.',
         'PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line']
     }; }
+    /* the piece's pictures: itself, its back, itself in a real place; a sticker peels under the pointer */
+    var PEEL = null;
+    function stageHtml(k, id, p, ex) {
+      var esc = MG.esc, D = ((window.MG_IMG || {})[k] || {})[id] || {}, g = (ex.gallery && ex.gallery.length ? ex.gallery : D.gallery) || [];
+      g = g.filter(function (x) { return x && x.src; });
+      if (!g.length) g = [{ src: MG.img(id, p), role: 'art' }];
+      if (k === 'postcard' && ex.back && !g.some(function (x) { return x.role === 'back'; })) g.splice(1, 0, { src: ex.back, role: 'back' });
+      if (!PEEL) { try { PEEL = JSON.parse($('peeldata').dataset.json || $('peeldata').textContent); } catch (e) { PEEL = {}; } }
+      var ttl = MG.title(p), alt = function (x) { return esc((EN ? x.alt_en : x.alt_ar || x.alt_en) || ttl); }, mk = function (x) { return x.role === 'mock' ? ' mock' : ''; };
+      var big = g.map(function (x, i) {
+        var pl = k === 'sticker' && x.role === 'art' && PEEL[id];
+        if (pl) return '<span class="pc-v stk' + (i ? '' : ' on') + '"><span class="k-stk">' + pl.replace('alt=""', 'alt="' + alt(x) + '"') + '</span></span>';
+        return '<button type="button" class="pc-v' + mk(x) + (i ? '' : ' on') + '" data-lb="' + esc(x.src) + '" data-cap="' + esc(ttl) + '"><img src="' + esc(x.src) + '" alt="' + alt(x) + '"' + (i ? ' loading="lazy"' : '') + '></button>';
+      }).join('');
+      return '<div class="pc-gal"><figure class="pc-fig k-' + k + '">' + big + '</figure>' + (g.length > 1 ? '<div class="pc-ths" role="group" aria-label="' + (EN ? 'Pictures' : 'الصور') + '">' +
+        g.map(function (x, i) { return '<button type="button" class="' + mk(x).trim() + '" data-pv="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-label="' + alt(x) + '"><img src="' + esc(x.src) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
+    }
     function piece() {
       var box = $('piece'); if (!box) return;
       var KD = kd(), q = new URLSearchParams(location.search), k = KD[q.get('k')] ? q.get('k') : 'painting', id = q.get('id') || '';
@@ -1502,16 +1533,14 @@ wFit(q('msg'));
       }
       var all = MG.products(k), i = all.indexOf(p), n = all.length;
       var prev = all[(i - 1 + n) % n], next = all[(i + 1) % n];
-      var ttl = MG.title(p), pt = MG.printOf(k, id), ex = p.extra || {};
+      var ttl = MG.title(p), ex = p.extra || {};
       document.title = ttl + ' | ' + L2(K[0], K[1]) + ' | Mass & Grass';
       var url = function (x) { return 'piece.html?k=' + k + '&id=' + encodeURIComponent(x.id); };
       var same = []; for (var j = 1; j <= Math.min(6, n - 1); j++) same.push(all[(i + j) % n]);
       var desc = EN ? (p.desc_en || K[7]) : (p.desc_ar || K[6]);
-      var pr = MG.isFree(k, id) ? L2('مجانًا', 'Free') : MG.fmt(MG.price(k, id));
       box.innerHTML =
         '<div class="pc-main">' +
-          '<figure class="pc-fig k-' + k + '"><img src="' + esc(MG.img(id, p)) + '" alt="' + esc(ttl) + '">' +
-            (k === 'postcard' && ex.back ? '<img class="pc-back-img" src="' + esc(ex.back) + '" alt="" loading="lazy">' : '') + '</figure>' +
+          stageHtml(k, id, p, ex) +
           '<div class="pc-body">' +
             '<nav class="pc-crumbs" aria-label="' + L2('المسار', 'Breadcrumb') + '"><a href="index.html">Mass &amp; Grass</a><span aria-hidden="true">/</span><a href="' + K[2] + '">' + L2(K[0], K[1]) + '</a></nav>' +
             '<span class="pc-code">' + K[3] + '-' + pad(i + 1) + '</span>' +
@@ -1519,14 +1548,12 @@ wFit(q('msg'));
             (EN ? '' : '<p class="pc-en">' + esc(p.title_en) + '</p>') +
             '<p class="pc-kind">' + L2(K[4], K[5]) + '</p>' +
             '<p class="pc-desc">' + esc(desc) + '</p>' +
+            '<div class="pc-box" id="pcbox"></div>' +
             '<dl class="pc-tbl">' +
               '<div><dt>' + L2('المجموعة', 'Collection') + '</dt><dd><a href="' + K[2] + '">' + L2(K[0], K[1]) + '</a></dd></div>' +
               '<div><dt>' + L2('الصيغة', 'Format') + '</dt><dd>' + L2(K[8], K[9]) + '</dd></div>' +
-              '<div><dt>' + L2('السعر', 'Price') + '</dt><dd>' + esc(pr) + '</dd></div>' +
-              (pt ? '<div><dt>' + L2('مطبوعة', 'Printed') + '</dt><dd>' + esc(MG.fmt(pt.price)) + '</dd></div>' : '') +
               '<div><dt>' + L2('صُنعت في', 'Made in') + '</dt><dd>' + L2('غزة، فلسطين', 'Gaza, Palestine') + '</dd></div>' +
             '</dl>' +
-            '<div class="pc-buy-row">' + MG.addBtn(k, id, 'btn ink pc-buy') + (pt ? MG.printBtn(k, id, 'btn ghost pc-buy') : '') + '</div>' +
             '<p class="pc-note">' + L2('بعد الدفع تظهر روابط التحميل في الصفحة وتصل نسخة إلى بريدكم.', 'After you pay, the download links appear on the page and a copy reaches your e-mail.') + '</p>' +
             (n > 1 ? '<nav class="pc-step" aria-label="' + L2('التنقل', 'Previous and next') + '">' +
               '<a href="' + url(prev) + '"><small>' + L2('السابقة', 'Previous') + '</small><span>' + esc(MG.title(prev)) + '</span></a>' +
@@ -1538,6 +1565,8 @@ wFit(q('msg'));
           '<div class="pm-grid">' + same.map(function (x) {
             return '<a href="' + url(x) + '" class="pm-i"><span class="pm-pic k-' + k + '"><img src="' + esc(MG.thumb(x.id, x)) + '" alt="" loading="lazy"></span><b>' + esc(MG.title(x)) + '</b></a>';
           }).join('') + '</div><a href="' + K[2] + '" class="pc-all">' + L2('تصفّحوا كل ' + K[0], 'See all ' + K[1].toLowerCase()) + '</a></section>' : '');
+      var buy = function () { MG.buyBox($('pcbox'), k, id); };
+      if (MG.buyBox) buy(); else document.addEventListener('DOMContentLoaded', buy);   // buybox.js comes after this file
     }
   }
 })();
