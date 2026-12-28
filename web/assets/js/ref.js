@@ -1262,10 +1262,10 @@ wFit(q('msg'));
       (function next() { if (j === steps.length) { box._end = null; if (done) done(); return; } box._t = setTimeout(function () { wAt(box, steps[j++][1]); next(); }, steps[j][0]); })();
     };
     var WB = $('wcs'), RB = $('wrc');
-    var SEAL_IT = [[850, 1], [950, 2], [960, 3], [820, 4], [620, 5], [1080, 6], [1250, 7]], OPEN_IT = [[60, 4], [1200, 3], [320, 2], [880, 1], [900, 0]];
+    var SEAL_IT = [[850, 1], [950, 2], [960, 3], [820, 4], [620, 5], [1080, 6], [1250, 7]], OPEN_IT = [[60, 4], [1260, 3], [320, 2], [880, 1], [900, 0]];
     var wSide = function (back) { if (W1.classList.contains('turn') !== back) wLift(W1, 10); W1.classList.toggle('turn', back); };
     var wStep = function (n) { $$('.wc-step', WF).forEach(function (x) { x.hidden = x.dataset.step !== n; }); if (n === 'write') W1.classList.remove('stamped', 'hit'); };
-    var wUndo = function () { if (WB.classList.contains('p1') || WB._end) wRun(WB, WB.classList.contains('p5') ? [[0, 4], [760, 2], [520, 1], [420, 0]] : [[0, 1], [420, 0]]); };
+    var wUndo = function () { if (WB.classList.contains('p1') || WB._end) wRun(WB, WB.classList.contains('p5') ? [[0, 4], [1180, 3], [160, 2], [820, 1], [520, 0]] : [[0, 1], [420, 0]]); };
     // the card <-> the link
     var wPack = function () {
       var t = JSON.stringify([wc.k, wc.m, wc.t, wc.f, wc.i, Math.floor(Date.now() / 864e5)]), b = '';

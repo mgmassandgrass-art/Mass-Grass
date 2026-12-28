@@ -715,7 +715,10 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .ep.p3 .ev-hinge{transform:rotateX(-180deg)}
 .ep.p4 .ev-seal{opacity:1;transform:rotate(-7deg)}
 .ep.p4 :is(.ev-b>.ev-in,.ev-mid){visibility:visible}
-.ep.p5 :is(.ev-x,.wc-card){visibility:hidden}
+/* turning back to be opened: what is behind stays out of sight until the envelope lies flat over it again */
+.ep.p4 .ev-x{transition:transform .95s cubic-bezier(.25,.75,.2,1),visibility 0s 1.16s}
+.ep.p4 .wc-card{transition:transform .85s,visibility 0s 1.16s}
+.ep.p5 :is(.ev-x,.wc-card){visibility:hidden;transition:none}
 .ep.p5 .ev{transform:none}
 .ep.p4 .ev-y{filter:drop-shadow(0 .35cqw .4cqw rgba(64,42,16,.36)) drop-shadow(0 2.6cqw 2.8cqw rgba(84,58,28,.3))}
 .ep.p5 .ev-flip{transform:rotateY(180deg)}

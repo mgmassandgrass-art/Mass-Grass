@@ -115,14 +115,20 @@
  {
   "do": "click",
   "sel": "#wropen",
-  "ms": 5600,
+  "ms": 420,
+  "name": "opening: it turns over alone, nothing shows behind it",
+  "expect": "matchMedia('(prefers-reduced-motion:reduce)').matches || ['#wc2','#wrc .ev-x'].every(q=>getComputedStyle(document.querySelector(q)).visibility==='hidden')"
+ },
+ {
+  "do": "wait",
+  "ms": 5400,
   "name": "opened: the card comes out and turns to its words",
   "expect": "!document.querySelector('#wrc').classList.contains('p1') && document.querySelector('#wc2').classList.contains('turn') && document.querySelector('#wc2 [data-wc=msg]').textContent==='See you soon' && !document.querySelector('#wrc1').hidden"
  },
  {
   "do": "click",
   "sel": "#wrre",
-  "ms": 2600,
+  "ms": 3600,
   "name": "write one back: closed, at the form again, the card out of its envelope",
   "expect": "!document.querySelector('#wr').open && !document.querySelector('[data-step=write]').hidden && !document.querySelector('#wcs').classList.contains('p1')"
  },
