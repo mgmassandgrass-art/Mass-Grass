@@ -227,7 +227,8 @@ fieldset.print legend{padding:0 8px;font-weight:700}
 .chip.up{color:#3F6B2C}.chip.down{color:#A3362F}
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .dgrid .span2{grid-column:span 2}
-@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid .span2{grid-column:auto}}
+.dgrid .tall{grid-row:span 2}
+@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid .span2{grid-column:auto}.dgrid .tall{grid-row:auto}}
 .lg{display:flex;align-items:center;gap:6px;font-size:var(--fs-cap);color:var(--ink-3)}
 .lg i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-start:10px}.lg i.r{background:var(--kraft)}.lg i.o{background:var(--ink)}
 .sline{position:relative;padding:12px var(--pad) 8px;cursor:crosshair}
