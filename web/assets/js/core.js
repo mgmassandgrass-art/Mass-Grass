@@ -155,6 +155,13 @@
     remove(i) { const a = this.get(); a.splice(i, 1); this.set(a); },
     qty(i, q) { const a = this.get(); if (a[i] && a[i].fmt === 'print') { a[i].q = Math.max(1, Math.min(this.maxQ(a[i]), q)); this.set(a); } },
     drop(kind, id, fmt) { this.set(this.get().filter((x) => !(x.kind === kind && x.k === id && (x.fmt || '') === (fmt || '')))); },
+    /* four or more loose stickers go in as one pack at the pack price; loose ones and packs not yet full are regrouped together */
+    group() {
+      const loose = (x) => x.kind === 'sticker' && !x.fmt && !isFree('sticker', x.k), open = (x) => x.kind === 'pack' && x.pack && x.pack.length < 6;
+      const ids = this.get().flatMap((x) => (loose(x) ? [x.k] : open(x) ? x.pack : [])); if (ids.length < 4) return false;
+      this.set(this.get().filter((x) => !loose(x) && !open(x))); this.stickers(ids);
+      toast(t('Your stickers went in as one pack, ', 'دخلت ملصقاتكم السلة مجموعةً واحدة بسعر ') + fmt(price('pack')) + '.'); return true;
+    },
     toggle(kind, id, fmt) { if (this.has(kind, id, fmt)) { this.drop(kind, id, fmt); return false; } this.add(kind, id, fmt ? { fmt } : undefined); return true; },
     clear() { this.set([]); },
     /* stickers: every six (or four and more left over) go in as one pack at the pack price, the rest one by one */

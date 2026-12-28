@@ -16,7 +16,8 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
     return { c, p, errs };
   }
   // 1 · every page
-  for (const [w, h, ar] of [[1440, 900, false], [1440, 900, true], [390, 844, true], [390, 844, false]]) {
+  // (two of the four sweeps at a time)
+  const sweep = async ([w, h, ar]) => {
     const { c, p, errs } = await ctx(w, h, ar);
     for (const pg of PAGES) {
       errs.length = 0; await p.goto(`${B}/${pg}`, { waitUntil: 'load' }); await p.waitForTimeout(350);
@@ -31,17 +32,18 @@ let bad = 0; const ok = (n, c, extra) => { if (!c) { bad++; console.log('FAIL', 
       ok('no broken images: ' + tag, !broken.length, broken.slice(0, 3).join(', '));
     }
     await c.close();
-  }
+  };
+  await Promise.all([sweep([1440, 900, false]), sweep([390, 844, true])]); await Promise.all([sweep([1440, 900, true]), sweep([390, 844, false])]);
   // 2 · the bag, a sticker pack and checkout
   { const { c, p, errs } = await ctx(1440, 900, false);
     await p.goto(B + '/shop', { waitUntil: 'load' }); await p.click('#shgrid .add >> nth=0'); await p.waitForTimeout(200);
     ok('bag counts one', (await p.textContent('[data-bagn]')) === '1');
     ok('button says in your bag', (await p.getAttribute('#shgrid .add >> nth=0', 'aria-pressed')) === 'true' && /In your bag/.test(await p.getAttribute('#shgrid .add >> nth=0', 'aria-label')));
     // a shared link (paintings#id) opens the piece's own page
-    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('#piece .pc-buy'); await p.click('#piece .pc-buy'); await p.waitForTimeout(200);
+    await p.goto(B + '/shop/paintings#dovegirl', { waitUntil: 'load' }); await p.waitForSelector('#pcbox .bb-add'); await p.click('#pcbox .bb-add'); await p.waitForTimeout(200);
     ok('painting added from its page', (await p.textContent('[data-bagn]')) === '2');
     const sids = await p.evaluate(() => MG.products('sticker').filter((x) => !MG.isFree('sticker', x.id)).slice(0, 6).map((x) => x.id));
-    for (const id of sids) { await p.goto(B + '/shop/piece?k=sticker&id=' + encodeURIComponent(id), { waitUntil: 'load' }); await p.waitForSelector('#piece .pc-buy'); await p.click('#piece .pc-buy'); await p.waitForTimeout(150); }
+    for (const id of sids) { await p.goto(B + '/shop/piece?k=sticker&id=' + encodeURIComponent(id), { waitUntil: 'load' }); await p.waitForSelector('#pcbox .bb-add'); await p.click('#pcbox .bb-add'); await p.waitForTimeout(150); }
     ok('six stickers go in as one pack', (await p.textContent('[data-bagn]')) === '3', await p.textContent('[data-bagn]'));
     await p.goto(B + '/calendars/things-kept-in-bottles-2027', { waitUntil: 'load' }); await p.click('[data-add=calendar][data-cal="calendar-2027"] >> nth=0'); await p.waitForTimeout(200);
     await p.click('#bagb'); await p.waitForSelector('dialog.bagd[open]');

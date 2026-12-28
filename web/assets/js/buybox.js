@@ -35,7 +35,7 @@
     s.q = print ? Math.max(1, Math.min(max, s.q || 1)) : 1;
     const stamp = s.stamp ? MG.product('stamp', s.stamp) : null;
     const unit = print ? o.pr.price + (stamp ? stamp.price : 0) : o.dprice;
-    const n = el._bbn, inBag = MG.bag.get().some((x) => x.kind === kind && x.k === o.cid && (x.fmt || '') === (print ? 'print' : '') && (x.stamp || '') === (s.stamp || ''));
+    const n = el._bbn, inBag = MG.bag.get().some((x) => (kind === 'sticker' && x.kind === 'pack' && (x.pack || []).includes(o.cid)) || x.kind === kind && x.k === o.cid && (x.fmt || '') === (print ? 'print' : '') && (x.stamp || '') === (s.stamp || ''));
     const sh = print ? MG.shipHere() : null;
 
     if (!fmts.some((f) => !f[4])) {
@@ -61,6 +61,7 @@
   /* put the chosen line in the bag: the same piece in the same form is replaced (new quantity), never doubled */
   function put(el) {
     const s = el._bb, o = offer(s.kind, s.id), fmt = s.fmt === 'print' ? 'print' : '';
+    if (s.kind === 'sticker' && MG.bag.get().some((x) => x.kind === 'pack' && (x.pack || []).includes(o.cid))) return true;
     const a = MG.bag.get(), i = a.findIndex((x) => x.kind === s.kind && x.k === o.cid && (x.fmt || '') === fmt && (x.stamp || '') === (s.stamp || ''));
     if (i >= 0) { if (fmt) MG.bag.qty(i, s.q); return true; }
     return MG.bag.add(s.kind, o.cid, fmt ? { fmt, q: s.q, stamp: s.stamp || undefined } : undefined);
@@ -77,6 +78,7 @@
       const b = e.target.closest('[data-bb]'); if (!b) return;
       const ok = put(el);
       if (b.dataset.bb === 'buy') { if (ok || MG.bag.count()) location.href = 'checkout.html'; return; }
+      if (ok && el._bb.kind === 'sticker' && MG.bag.group()) return;
       MG.toast(ok ? t('It is in your bag.', 'أُضيفت إلى السلة.') : t('This cannot be added right now.', 'لا يمكن إضافتها الآن.'));
     });
   }

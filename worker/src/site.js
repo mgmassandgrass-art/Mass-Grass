@@ -4,7 +4,7 @@ import { json, fail, readJson, clean, sniff, bytes } from './util.js';
 import { getSetting, dropCache } from './shop.js';
 import { FILE_PATH, pathOf } from './routes.js';
 
-export const PAGES = MANIFEST.files.filter((f) => f.path.endsWith('.html')).map((f) => f.path);
+export const PAGES = MANIFEST.files.filter((f) => f.path.endsWith('.html') && f.path !== 'story-map.html').map((f) => f.path); // story-map feeds the story editor only
 const SYSTEM_PAGES = ['index.html', 'checkout.html', 'account.html', 'profile.html', '404.html', 'soon.html']; // never hidden
 // The script files each page loads: their texts are edited together with the page's own.
 const JS_OF = Object.fromEntries(MANIFEST.files.filter((f) => f.path.endsWith('.html')).map((f) => [f.path, f.js || []]));
@@ -77,7 +77,11 @@ function applyTexts(html, scripts, changes) {
   return { html, scripts: outScripts, n };
 }
 const scriptsOf = async (env, origin, path) => Promise.all((JS_OF[path] || []).map(async (p) => ({ path: p, src: (await current(env, origin, p)) || '' })));
-const sections = (html) => [...html.matchAll(/<section\b[^>]*\bid="([a-zA-Z][\w-]*)"/g)].map((m) => m[1]);
+const sections = (html) => [...html.matchAll(/<section\b[^>]*\bid="([a-zA-Z][\w-]*)"/g)].map((m) => {
+  // a section is called by its own heading (both languages), else by its id
+  const h = (html.slice(m.index, html.indexOf('</section>', m.index)).match(/<h[12]\b[^>]*>[\s\S]*?<\/h[12]>/) || [''])[0], t = h.match(/\sdata-ar="([^"]*)"[^>]*>([^<]*)/);
+  return { id: m[1], ar: t ? unHtml(t[1]).replace(/<[^>]+>/g, '').trim() : '', en: t ? unHtml(t[2]).trim() : '' };
+});
 const titleOf = (html) => unHtml((html.match(/<title>([^<]*)/) || [, ''])[1]);
 
 // ---------- what the Worker adds to every page: hidden pages' links and hidden sections ----------
@@ -102,7 +106,7 @@ export async function serveImageFile(env, file) {
   return r ? new Response(bytes(r.data), { headers: { 'content-type': r.type, 'cache-control': 'public, max-age=300' } }) : null;
 }
 
-const KIND_AR = { painting: 'لوحة', postcard: 'بوست كارد', sticker: 'ستكر' };
+const KIND_AR = { painting: 'لوحة', postcard: 'بطاقة بريدية', sticker: 'ملصق' };
 async function imageLibrary(env, origin) {
   const { results: up } = await env.DB.prepare('SELECT key, type, name, note, created_at, length(data) size FROM images ORDER BY created_at DESC').all();
   const { results: prods } = await env.DB.prepare('SELECT id, kind, title_en, title_ar, hidden FROM products WHERE deleted=0').all();
@@ -128,7 +132,7 @@ export async function siteAdmin(env, req, url, p) {
     for (const path of PAGES) {
       const h = (await current(env, origin, path)) || '';
       out.push({ path, title: titleOf(h), url: pathOf(path), hidden: (rules.hidden || []).includes(path),
-        system: SYSTEM_PAGES.includes(path), edited: edited.has(path) || (JS_OF[path] || []).some((j) => edited.has(j)), sections: sections(h).map((id) => ({ id, hidden: ((rules.sections || {})[path] || []).includes(id) })), texts: texts(h, await scriptsOf(env, origin, path)).length });
+        system: SYSTEM_PAGES.includes(path), edited: edited.has(path) || (JS_OF[path] || []).some((j) => edited.has(j)), sections: sections(h).map((x) => ({ ...x, hidden: ((rules.sections || {})[path] || []).includes(x.id) })), texts: texts(h, await scriptsOf(env, origin, path)).length });
     }
     return json({ pages: out });
   }

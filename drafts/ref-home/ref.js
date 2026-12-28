@@ -1468,20 +1468,7 @@ wFit(q('msg'));
       var k = b.dataset.add, id = b.dataset.id;
       setTimeout(function () {
         if (!MG.bag.has(k, id)) return;
-        /* loose stickers: four or more go in as one pack at the pack price, as on the old stickers page */
-        if (k === 'sticker') {
-          /* loose stickers and packs not yet full (under six) are regrouped together */
-          var isLoose = function (x) { return x.kind === 'sticker' && !x.fmt && !MG.isFree('sticker', x.k); };
-          var isOpen = function (x) { return x.kind === 'pack' && x.pack && x.pack.length < 6; };
-          var loose = [];
-          MG.bag.get().forEach(function (x) { if (isLoose(x)) loose.push(x.k); else if (isOpen(x)) loose = loose.concat(x.pack); });
-          if (loose.length >= 4) {
-            MG.bag.set(MG.bag.get().filter(function (x) { return !isLoose(x) && !isOpen(x); }));
-            MG.bag.stickers(loose);
-            MG.toast(EN ? 'Your stickers went in as one pack, ' + MG.fmt(MG.price('pack')) + '.' : 'دخلت ملصقاتكم السلة مجموعةً واحدة بسعر ' + MG.fmt(MG.price('pack')) + '.');
-            return;
-          }
-        }
+        if (k === 'sticker' && MG.bag.group()) return;
         MG.toast(EN ? 'It is in your bag.' : 'أُضيفت إلى السلة.');
       }, 0);
     });

@@ -1450,3 +1450,5 @@ html:not([dir=rtl]) .sty-more i{transform-origin:left}
   .pc-gal,.pc-body,.cx-cover{animation:pgrise .9s cubic-bezier(.2,.7,.2,1) backwards}.pc-body{animation-delay:.1s}
 }
 @keyframes pgrise{from{opacity:0;transform:translateY(22px)}}
+.sty-stamp{overflow:clip}
+@media (max-width:760px){.sty-sts .pmk{height:38%;transform:translate(46%,78%) rotate(-12deg)}}
