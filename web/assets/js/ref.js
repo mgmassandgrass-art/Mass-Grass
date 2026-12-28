@@ -735,6 +735,7 @@
         $('bottles').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); setTimeout(function () { CY.desk.go(i); }, reduced ? 0 : 900);
       });
       document.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' && !e.target.closest('.rg-b')) show(-1); });
+      var sy = 0; addEventListener('scroll', function () { if (open < 0) { sy = scrollY; return; } if (Math.abs(scrollY - sy) > 40) { sy = scrollY; show(-1); } }, { passive: true });
       addEventListener('keydown', function (e) { if (e.key === 'Escape') show(-1); });
       hooks.push(function () { show(-1); if (reduced) draw(performance.now()); });
     })();
