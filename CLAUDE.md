@@ -738,3 +738,5 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Menu: calendars, paintings, stickers, postcards, more designs, then "Request a design" set apart (`data-req`).
 - Buttons (owner, 28 Dec): a small soft corner everywhere, never a pill: `--rb` 8px (buttons, chips, tabs, arrows, fields) and `--rb-o` 12px
   (the tray round tabs) in `_src/glass.css`; the older pages get the same `--rb` at the end of `mx.css`. Never write 999px on a button.
+  Two sizes only (owner, 28 Dec): main 42px high with 14px beside the words (`--b-*`), small 32px with 10px (`--bs-*`), 44 / 36 on touch; set at the end of
+  `glass.css` (reference pages) and `mx.css` (older pages). New buttons take one of the two; never give a button its own padding.

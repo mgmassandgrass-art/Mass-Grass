@@ -9,6 +9,8 @@
   --r:18px;--r-sm:12px;
   /* buttons, chips and tabs: a small soft corner, never a pill; --rb-o is the tray that holds them */
   --rb:8px;--rb-o:12px;
+  /* two button sizes and no more: main (--b-*) and small (--bs-*); the words sit close to the edge */
+  --b-h:42px;--b-p:14px;--b-f:14px;--bs-h:32px;--bs-p:10px;--bs-f:12.5px;
   --g-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 30px -12px rgba(92,70,40,.22);
 }
 body{background:
@@ -115,3 +117,15 @@ body{background:
 .sw i{border-radius:999px;border-color:var(--line-2)}
 .cc-no{color:#fff}
 .dot{border-radius:999px}
+
+/* ---------- every button takes one of the two sizes (owner, 28 Dec) ---------- */
+@media (pointer:coarse){:root{--b-h:44px;--bs-h:36px}}
+.btn,.btn.sm2,.gc-more-btn,.xc-swatch{height:var(--b-h);padding:0 var(--b-p);font-size:var(--b-f);gap:8px}
+.arr,.pk-nav,.xc-btn{width:var(--b-h);height:var(--b-h)}
+.btn.sm,.gc-ord,.sv-tab,.pv-ink button,.seg button,.seg.big button,.chip,.chips a,.pill,.lang,.lang.wide{display:inline-flex;align-items:center;justify-content:center;height:var(--bs-h);padding:0 var(--bs-p);font-size:var(--bs-f);line-height:1;gap:6px}
+.lang,.lang.wide{min-width:var(--bs-h)}
+.gc-more-btn i{padding:3px 7px}
+.sv-tabs,.pv-ink,.seg{padding:4px}.sv-ink{top:4px;bottom:4px}
+@media (min-width:761px){.upill{height:var(--bs-h);padding:0 var(--bs-p);font-size:var(--bs-f);gap:6px}}
+.pv-cap-act .btn{min-height:var(--b-h);padding:6px var(--b-p);font-size:var(--b-f)}
+.cal1 .ctas .btn{padding:0 var(--b-p)}
