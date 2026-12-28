@@ -637,35 +637,20 @@ def build_paintings():
     pr = price('painting')
     line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A3.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A3.'
 
-    # ---- 01 the wall: every painting framed on one long gallery wall (real photographs, tools/gallery_wall.py).
-    # A column holds one painting, or two hung one above the other; ref.js walks along it. New paintings go at the end by themselves.
-    HANG = [['hero'], ['sparklers'], ['dovegirl', 'boattop'], ['guitar'], ['blueflowers', 'house'], ['pmoon'], ['waves'], ['seafish'], ['hill'],
-            ['pcartgirl', 'pflower'], ['alley'], ['bikeride'], ['pelephant'], ['snowglobe'], ['deirbalah'], ['psea'], ['pmoonsleep'], ['boatman']]
-    WOOD = {'sparklers': 'gold', 'boattop': 'oak', 'pmoon': 'gold', 'house': 'oak', 'pmoonsleep': 'gold', 'dovegirl': 'walnut', 'hill': 'walnut',
-            'guitar': 'walnut', 'blueflowers': 'gold', 'alley': 'walnut', 'pelephant': 'walnut', 'deirbalah': 'walnut', 'pcartgirl': 'walnut'}
-    THINGS = {2: 'bench', 5: 'tree', 9: 'bench', 13: 'tree', 16: 'bench'}   # what stands on the floor before a column
-    by = {p['id']: p for p in ps}
-    hang = [[i for i in c if i in by] for c in HANG]; hung = [i for c in hang for i in c]
-    hang = [c for c in hang if c] + [[p['id']] for p in ps if p['id'] not in hung]
-    ps = [by[i] for c in hang for i in c]
-    at = {p['id']: i for i, p in enumerate(ps)}
+    # ---- 01 the row: every painting in the same oak frame (a real photograph, tools/painting_frame.py), at the same height, on the
+    # page itself; ref.js goes along it. HANG is the order (wide and tall ones by turns); new paintings go at the end by themselves.
+    HANG = ['hero', 'sparklers', 'dovegirl', 'guitar', 'waves', 'pmoon', 'boattop', 'seafish', 'blueflowers', 'hill', 'alley', 'house', 'pelephant',
+            'pcartgirl', 'snowglobe', 'deirbalah', 'pflower', 'psea', 'bikeride', 'pmoonsleep', 'boatman']
+    ps = sorted(ps, key=lambda p: HANG.index(p['id']) if p['id'] in HANG else len(HANG))
 
-    def framed(p, two):
-        """--a the painting's own shape, --w its width in --u (the height of the hanging space)"""
-        i, k = p['id'], at[p['id']]
-        w, h = pic_size(f'tf-{i}.webp'); a = w / h
-        hh = .43 if two else min(.96, 1.3 / a, .84 if .87 < a < 1.2 else 1)
-        return (f'<a href="{piece_url("painting", i)}" class="pv-card{" on" if k == 0 else ""}" data-i="{k}" draggable="false" '
-                f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="--a:{a:.4f};--w:{hh * a:.3f}">'
-                f'<span class="hw-pic"><img src="assets/tf-{i}.webp" alt="" draggable="false"{"" if k < 5 else " loading=lazy"}></span>'
-                f'<span class="hw-fr hw-{WOOD.get(i, "oak")}" aria-hidden="true"></span>'
-                f'<span class="hw-lb" data-en="{e(p["title_en"])}">{p["title_ar"]}</span></a>')
-
-    def thing(k):
-        t = THINGS.get(k)
-        return f'<span class="hw-th hw-{t}" aria-hidden="true"><img src="assets/gw-{t}.webp" alt="" draggable="false" loading="lazy"></span>' if t else ''
-    cards = ''.join(f'{thing(k)}<div class="hw-col{" two" if len(c) > 1 else ""}" style="--n:{k}">{"".join(framed(by[i], len(c) > 1) for i in c)}</div>'
-                    for k, c in enumerate(hang))
+    def framed(k, p):
+        """--a is the painting's own shape"""
+        w, h = pic_size(f'tf-{p["id"]}.webp')
+        return (f'<div class="hw-col" style="--n:{k}"><a href="{piece_url("painting", p["id"])}" class="pv-card{" on" if k == 0 else ""}" data-i="{k}" draggable="false" '
+                f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="--a:{w / h:.4f}">'
+                f'<span class="hw-pic"><img src="assets/tf-{p["id"]}.webp" alt="" draggable="false"{"" if k < 4 else " loading=lazy"}></span>'
+                f'<span class="hw-fr" aria-hidden="true"></span><span class="hw-lb" data-en="{e(p["title_en"])}">{p["title_ar"]}</span></a></div>')
+    cards = ''.join(framed(k, p) for k, p in enumerate(ps))
     strip = ''.join(
         f'<button type="button" class="{"on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
         f'<img src="assets/{"tf" if p["id"] == "guitar" else "t"}-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
@@ -709,7 +694,7 @@ def build_paintings():
         for c in json.load(open(os.path.join(HERE, 'painting_wall.json')))['spots'] for q in ps if q['id'] == c['id'])
     body = f'''<script type="application/json" id="pvdata">{json.dumps(data, ensure_ascii=False)}</script>
 
-<!-- 01 the gallery wall -->
+<!-- 01 the paintings in a row -->
 <section class="hw pv-pre" id="pvs" tabindex="0" aria-roledescription="carousel" aria-labelledby="ph">
   <div class="hw-wall">
     <div class="hw-head">

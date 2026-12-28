@@ -794,11 +794,10 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 
 - Every painting fills its frame to the edge, in its own shape, with no white border (owner): `tf-<id>.webp`
   (`tools/paintings_fill.py`: the scan's paper margin cut off), under a thin sheet of glass.
-- First section = "the gallery wall" (owner, 28 Dec, wanted real frames; it replaced the turning 3D row): one long wall you walk along (`.hw-*` in pages.css,
-  `#pvs` / `#pvt` in ref.js: drag, swipe, arrows, keys, small pictures; it walks by itself until touched; the lamp is on over the painting in front).
-  The title is written on the wall. Frames are photographs used as CSS `border-image` (`fr-oak/walnut/gold.webp`), so any shape fits and a painting added
-  in the admin is framed by itself at the end of the wall; the wall tile, bench and olive tree are `gw-*` (`tools/gallery_wall.py`, blanks in
-  `drafts/mockups/gallery/`, Canva holder pages 65-66). Order, frame colours and what stands on the floor: `HANG`, `WOOD`, `THINGS` in `build_paintings()`.
+- First section (owner, 28 Dec): the paintings in one row on the page's own background, all in the same oak frame (`fr-oak.webp`, a photograph used as a CSS
+  `border-image`, `tools/painting_frame.py`) and at one height (`.hw-*` in pages.css, `#pvs` / `#pvt` in ref.js: drag, swipe, arrows, keys, small pictures;
+  it goes on by itself until touched; the one in front faces you, the others turn a little). Order: `HANG` in `build_paintings()`. Tried and dropped the same
+  day: a gallery room (wall, floor, bench, olive tree) with frames of three colours; before it a turning 3D row without frames.
 - New mock-ups replaced the old `pf-*-wall-l / wall-p / mk-*` set: `pf-<id>-wall.webp` and `pf-<id>-shelf.webp`, one wide wall `pw-gallery{,-m}`
   (`tools/painting_rooms.py`; blanks in `drafts/mockups/paintings/`, Canva holder pages 63-64). Ten rooms; the photo is drawn in or out across the
   frame's columns so the opening takes the painting's shape. A new painting needs a line in `ROOM`, then `tools/catalog_images.py` (piece page gallery).

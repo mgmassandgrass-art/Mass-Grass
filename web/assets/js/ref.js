@@ -83,7 +83,7 @@
         im.removeAttribute('srcset'); im.removeAttribute('sizes');
         if (bk) { if (back) im.src = back; else bk.parentNode.removeChild(bk); return; }
         im.src = src;
-        if (c.matches('.pv-card')) { c.style.setProperty('--a', 1); c.style.setProperty('--w', .84); im.onload = function () { var a = im.naturalWidth / im.naturalHeight; c.style.setProperty('--a', a); c.style.setProperty('--w', Math.min(.96, 1.3 / a) * a); }; }
+        if (c.matches('.pv-card')) { c.style.setProperty('--a', 1); im.onload = function () { c.style.setProperty('--a', im.naturalWidth / im.naturalHeight); }; }
         if (im.dataset.wall) { im.dataset.wall = im.dataset.desk = src + '|640|640'; im.width = im.height = 640; im.style.objectFit = 'contain'; }
       });
       $$('.pl', c).forEach(function (x) { x.className = 'pl pl-die'; x.style.setProperty('--cr', 0); x.style.setProperty('--cl', 0); });
@@ -103,7 +103,7 @@
       if (L && L.length && (pageKind !== 'postcard' || (p.extra && p.extra.back))) {
         var cs = $$(G[1]), last = cs[cs.length - 1], hs = $$(G[2]), h = holder(hs[hs.length - 1]), h2 = h.cloneNode(true), b = h2.matches('button') ? h2 : h2.querySelector('button');
         var col = last.closest('.hw-col'), one = make(last, p);
-        if (col) { var c2 = col.cloneNode(false); c2.classList.remove('two'); c2.appendChild(one); col.parentNode.insertBefore(c2, col.nextSibling); }
+        if (col) { var c2 = col.cloneNode(false); c2.appendChild(one); col.parentNode.insertBefore(c2, col.nextSibling); }
         else last.parentNode.insertBefore(one, last.nextSibling);
         label(b, p); b.querySelector('img').src = MG.img(p.id, p); h.parentNode.insertBefore(h2, h.nextSibling);
         L.push({ id: p.id, n: [p.title_ar, p.title_en] });
@@ -1009,15 +1009,15 @@
   }
 
 
-  /* ---------- paintings: the gallery wall (walk along it: drag, swipe, arrows, keys, small pictures; the lamp follows you) ---------- */
+  /* ---------- paintings: the row of framed paintings (go along it: drag, swipe, arrows, keys, small pictures; the one in front faces you) ---------- */
   var pvs = $('pvs');
   if (pvs) {
     var PV = J('pvdata'), PN = PV.length, pi = 0, pvFirst = true, pt = $('pvt');
     $$('.hw-col', pt).forEach(function (c) { if (!c.querySelector('.pv-card')) c.parentNode.removeChild(c); });
-    var pcards = $$('.pv-card', pt), pthings = $$('.hw-th', pt), pstrip = $('pvst'), pthumbs = $$('button', pstrip);
+    var pcards = $$('.pv-card', pt), pcols = pcards.map(function (c) { return c.closest('.hw-col'); }), pstrip = $('pvst'), pthumbs = $$('button', pstrip);
     var replay = function (el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
-    // where each painting is on the wall: how far to scroll to stand in front of it
-    var mid = function (el) { var r = el.getBoundingClientRect(), v = pt.getBoundingClientRect(); return pt.scrollLeft + r.left + r.width / 2 - v.left - v.width / 2; };
+    // how far to scroll to stand in front of a painting
+    var mid = function (i) { var c = pcols[i], x = c.offsetLeft + c.offsetWidth / 2; return rtl() ? x - (pt.scrollWidth - pt.clientWidth / 2) : x - pt.clientWidth / 2; };
     var pmax = function () { return pt.scrollWidth - pt.clientWidth; }, rtl = function () { return getComputedStyle(pt).direction === 'rtl'; };
     var clampS = function (x) { return rtl() ? Math.max(-pmax(), Math.min(0, x)) : Math.max(0, Math.min(pmax(), x)); };
     var pvPlace = function (quiet) {
@@ -1050,24 +1050,25 @@
         pt.scrollLeft = from + d * q; if (k < 1) walk = requestAnimationFrame(f);
       });
     };
-    var pvGo = function (i) { led = true; pi = ((i % PN) + PN) % PN; pvPlace(false); glide(mid(pcards[pi])); };
+    var pvGo = function (i) { led = true; pi = ((i % PN) + PN) % PN; pvPlace(false); glide(mid(pi)); };
     var seen = function () {
       var s = pt.scrollLeft;
       pvs.style.setProperty('--sx', -s + 'px');
-      pthings.forEach(function (o) { o.style.setProperty('--px', (Math.max(-900, Math.min(900, mid(o) - s)) * .12).toFixed(1) + 'px'); });
+      var w = pt.clientWidth * .62;
+      pcols.forEach(function (c, i) { var t = Math.max(-1, Math.min(1, (mid(i) - s) / w)); c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--at', Math.abs(t).toFixed(3)); });
       if (led) return;
-      // near the two ends the wall stops moving before you reach the first and last paintings: the eye goes on by itself
-      var a = Math.abs(s), m = pmax(), e = pt.clientWidth * .5, f = Math.abs(mid(pcards[0])), l = Math.abs(mid(pcards[PN - 1])) - m;
-      var look = a + f * Math.max(0, 1 - a / e) * (mid(pcards[0]) * (rtl() ? -1 : 1) > 0 ? 1 : -1) + l * Math.max(0, 1 - (m - a) / e), best = 0, bd = 1e9;
-      pcards.forEach(function (c, i) { var d = Math.abs(Math.abs(mid(c)) * (mid(c) * (rtl() ? -1 : 1) < 0 ? -1 : 1) - look); if (d < bd) { bd = d; best = i; } });
+      // near the two ends the row stops moving before you reach the first and last paintings: the eye goes on by itself
+      var g = rtl() ? -1 : 1, a = Math.abs(s), m = pmax(), e = pt.clientWidth * .5, best = 0, bd = 1e9;
+      var look = a + mid(0) * g * Math.max(0, 1 - a / e) + (mid(PN - 1) * g - m) * Math.max(0, 1 - (m - a) / e);
+      pcols.forEach(function (c, i) { var d = Math.abs(mid(i) * g - look); if (d < bd) { bd = d; best = i; } });
       if (best !== pi) { pi = best; pvPlace(false); }
     };
     var queued = 0;
     pt.addEventListener('scroll', function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; seen(); }); }, { passive: true });
     pvPlace(true); seen();
-    hooks.push(function () { cancelAnimationFrame(walk); pvPlace(true); requestAnimationFrame(function () { pt.scrollLeft = pi ? clampS(mid(pcards[pi])) : 0; seen(); }); });
-    addEventListener('resize', function () { if (led && pi) pt.scrollLeft = clampS(mid(pcards[pi])); seen(); });
-    // the lights come up once the wall is on screen; then, until you take over, it walks on by itself
+    hooks.push(function () { cancelAnimationFrame(walk); pvPlace(true); requestAnimationFrame(function () { pt.scrollLeft = pi ? clampS(mid(pi)) : 0; seen(); }); });
+    addEventListener('resize', function () { if (led && pi) pt.scrollLeft = clampS(mid(pi)); seen(); });
+    // the paintings arrive once the row is on screen; then, until you take over, it goes on by itself
     var strolling = !reduced, held = false, onscreen = false;
     var yours = function () { strolling = false; };
     if ('IntersectionObserver' in window && !reduced) {
@@ -1075,7 +1076,7 @@
         onscreen = es[es.length - 1].isIntersecting;
         if (onscreen && pvs.classList.contains('pv-pre')) { pvs.classList.remove('pv-pre'); replay($('pvc'), 'in'); }
       }, { threshold: 0.3 }).observe(pt);
-      setInterval(function () { if (strolling && onscreen && !held && !document.hidden) pvGo(pi + 1); }, 5200);
+      setInterval(function () { if (strolling && onscreen && !held && !document.hidden) pvGo(pi + 1); }, 4200);
       pvs.addEventListener('pointerover', function () { held = true; });
       pvs.addEventListener('pointerleave', function () { held = false; });
       pvs.addEventListener('focusin', function () { held = true; });
@@ -1088,7 +1089,7 @@
       var k = e.key, f = EN ? 1 : -1, to = k === 'ArrowRight' ? pi + f : k === 'ArrowLeft' ? pi - f : k === 'Home' ? 0 : k === 'End' ? PN - 1 : null;
       if (to !== null) { e.preventDefault(); yours(); pvGo(to); }
     });
-    // by hand: a finger or a trackpad scrolls the wall itself; a mouse takes hold of it and it runs on a little
+    // by hand: a finger or a trackpad scrolls the row itself; a mouse takes hold of it and it runs on a little
     var free = function () { yours(); led = false; cancelAnimationFrame(walk); };
     pt.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) free(); }, { passive: true });
     pt.addEventListener('touchstart', free, { passive: true });
