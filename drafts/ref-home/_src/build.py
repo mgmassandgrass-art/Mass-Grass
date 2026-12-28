@@ -1216,7 +1216,7 @@ def build_book():
     man = json.load(open(os.path.join(ASSETS, 'book', 'book.json')))
     pages = [s.split('assets/')[-1] for s in man.get('imgs', [])] or [f'book/pg-{pad(i)}.webp' for i in range(1, 9)]
     wall = ''.join(
-        f'<figure class="wl reveal" style="--r:{[-1.2, .8, -.6, 1.1][i % 4]}deg"><button type="button" class="wl-f" data-lb="assets/{src}" data-cap="{pad(i+1)}">'
+        f'<figure class="wl reveal" style="--r:{[-1.2, .8, -.6, 1.1][i % 4]}deg"><button type="button" class="wl-f" data-lb="assets/{src}" data-cap="{pad(i+1)}" aria-label="صفحة {i+1}" data-en-label="Page {i+1}">'
         f'<img src="assets/{src}" alt="" loading="lazy"></button><figcaption><span>{pad(i+1)}</span>{t("صفحة من المعاينة", "A preview page")}</figcaption></figure>'
         for i, src in enumerate(pages))
     body = f'''<!-- hero: the cover beside the words -->

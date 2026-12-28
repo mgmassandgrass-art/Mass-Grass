@@ -1555,7 +1555,7 @@ wFit(q('msg'));
       if (cv) { cv.dataset.lb = lv.imgs[0]; var ci = cv.querySelector('.cx-lf img'), cn = cv.querySelector('.cx-in'); if (ci) ci.src = lv.imgs[0]; if (cn) cn.src = lv.imgs[1] || lv.imgs[0]; }
       wall.innerHTML = lv.imgs.map(function (src, i) {
         var n = pad(i + 1), r = ((i * 37) % 5 - 2) * 0.6;
-        return '<figure class="wl in" style="--r:' + r.toFixed(1) + 'deg"><button class="wl-f" type="button" data-cap="' + n + '" data-lb="' + esc(src) + '"><img alt="" loading="lazy" src="' + esc(src) + '"></button>' +
+        return '<figure class="wl in" style="--r:' + r.toFixed(1) + 'deg"><button class="wl-f" type="button" aria-label="' + T('صفحة ', 'Page ') + n + '" data-cap="' + n + '" data-lb="' + esc(src) + '"><img alt="" loading="lazy" src="' + esc(src) + '"></button>' +
           '<figcaption><span>' + n + '</span><span>' + (EN ? 'A preview page' : 'صفحة من المعاينة') + '</span></figcaption></figure>';
       }).join('');
     }

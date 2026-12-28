@@ -663,9 +663,9 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .wc-back{background:#faf8f2;container-type:size;color:#3a3b40}
 .wc-back::before{content:"";position:absolute;left:50%;top:9%;bottom:15%;width:1px;background:#cfcac0}
 .wc-msg{position:absolute;left:5.5%;top:9%;width:40%;height:72%;overflow:hidden;font-family:var(--hand);font-weight:300;font-size:4.4cqw;line-height:1.6;color:var(--ink-c,#2f3f73);white-space:pre-wrap;overflow-wrap:anywhere;text-align:start}
-.wc-msg.ph{opacity:.42}
-.wc-cap{position:absolute;left:5.5%;bottom:5%;font-size:1.65cqw;color:#77746c}
-.wc-mg{position:absolute;right:6%;bottom:5%;font-size:1.5cqw;letter-spacing:.12em;color:#8b877d}
+.wc-msg.ph{opacity:.72}
+.wc-cap{position:absolute;left:5.5%;bottom:5%;font-size:1.65cqw;color:#67645d}
+.wc-mg{position:absolute;right:6%;bottom:5%;font-size:1.5cqw;letter-spacing:.12em;color:#6f6b62}
 /* the stamp: her painting on white paper with a perforated edge */
 .wc-stamp{position:absolute;right:5.5%;top:6.5%;width:15.5%;aspect-ratio:4/5;filter:drop-shadow(0 .15cqw .25cqw rgba(60,45,25,.38))}
 .wc-stamp img{width:100%;height:100%;display:block}
@@ -748,7 +748,7 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .wc-ln{position:absolute;left:55%;right:5.5%;top:47%;height:9.5%;border-bottom:1px solid #cfcac0;display:flex;align-items:flex-end;gap:1.4cqw;padding-bottom:.7cqw}
 .wc-ln+.wc-ln{top:59%}.wc-ln+.wc-ln+.wc-ln{top:71%}
 [dir=rtl] .wc-ln{direction:rtl}
-.wc-ln i{font-style:normal;font-size:1.9cqw;color:#8b877d;flex:none}
+.wc-ln i{font-style:normal;font-size:1.9cqw;color:#6f6b62;flex:none}
 .wc-ln b{font-family:var(--hand);font-weight:300;font-size:3.5cqw;line-height:1.3;color:var(--ink-c,#2f3f73);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wc-form h2{margin:10px 0 0;font-size:clamp(28px,2.9vw,44px);line-height:1.3}
 .wc-step{margin-top:22px;display:grid;gap:16px}.wc-step[hidden]{display:none}
@@ -1308,7 +1308,7 @@ body :is(.ft,.ft-s){padding-inline:0}
   .ft-soc{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cx-cover{justify-self:end}
 }
-@media (max-width:760px){.hd .chips{padding-inline:var(--gut)}}
+@media (max-width:860px){.hd .chips{padding-inline:var(--gut);scroll-padding-inline:var(--gut)}}
 
 /* ---------- story, piece and book on the site's look (28 Dec 2026) ---------- */
 :is(.sty-names b,.sty-b h2,.sty-pull p,.pc-h1,.pc-h2,.sty-stamp h2){font-family:var(--fd);font-weight:700}

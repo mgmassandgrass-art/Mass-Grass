@@ -103,3 +103,13 @@ html body .mxc-tg{bottom:8px}
 html body .cm-what{gap:8px}
 html body .cm-what label{border-radius:var(--rb);margin:0;min-height:var(--b-h);font-size:var(--b-f)}
 @media(max-width:560px){html body .cm-what{grid-template-columns:1fr 1fr}}
+
+/* thank-you page: every line of the order the same way at every width, small picture beside its words */
+html body .cd{overflow:hidden}
+html body .cd-its{grid-template-columns:minmax(0,1fr);gap:16px}
+html body .cd-its li{grid-template-columns:88px minmax(0,1fr);column-gap:18px;row-gap:2px;align-content:center;align-items:start}
+html body .cd-its li>.cd-pr{grid-row:1/span 4;width:88px}
+html body .cd-its li>:not(.cd-pr){grid-column:2}
+html body .cd-its li>small,html body .cd-its li>:not(.cd-pr):not(.cd-nm){letter-spacing:0!important;text-transform:none!important;font-size:14px!important;font-weight:500!important;line-height:1.45}
+html body .cd-files b{border-radius:var(--rb)!important;height:32px;padding:0 10px}
+html body .cd-note a{text-decoration:underline;text-underline-offset:3px;font-weight:700}

@@ -36,7 +36,7 @@ body{background:
 /* announcement strip: beige instead of ink */
 .ann{background:var(--beige);color:rgba(29,30,33,.72);border-bottom:1px solid var(--line)}
 .ann-chip{border-color:var(--line-2);color:var(--ink);border-radius:var(--rb);background:var(--glass)}
-.ann-cd{color:var(--coral-ink)!important}
+.ann-cd{color:#A93620!important}
 .ann-sep{background:var(--line-2)}
 .ann-go,.ann b{color:var(--ink)}
 

@@ -220,7 +220,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 
 - The owner asked for the whole site to be rebuilt and redesigned. It lives in `web/` (see `web/README.md` and the skill
   `.claude/skills/site-build/`): pages built from `web/_src/` by `node tools/build-web.mjs`, one shared core (`MG` in
-  `assets/js/core.js`), external CSS/JS only, the collage design system of `DESIGN.md`. `drafts/collage/` is the old draft it grew from.
+  `assets/js/core.js`), external CSS/JS only, the design system of `DESIGN.md`. `drafts/collage/` is the old draft it grew from.
 - Pages: home, shop, paintings, postcards, stickers, calendar, story, account, profile, checkout, help, terms, 404, soon.
   Everything works except payment itself (waits for the owner's PayPal Business keys; until then checkout records the order
   and says payments open soon).
@@ -760,3 +760,21 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   (the tray round tabs) in `_src/glass.css`; the older pages get the same `--rb` at the end of `mx.css`. Never write 999px on a button.
   Two sizes only (owner, 28 Dec): main 42px high with 14px beside the words (`--b-*`), small 32px with 10px (`--bs-*`), 44 / 36 on touch; set at the end of
   `glass.css` (reference pages) and `mx.css` (older pages). New buttons take one of the two; never give a button its own padding.
+
+## Everything on one look, ready to deploy (28 Dec 2026, NOT deployed)
+
+- All pages share the glass look now. Reference pages (`layout:"ref"`: home, calendar, paintings, stickers, postcards, book, story, piece)
+  come from `build.py` → `to_web.py`; all the others use `web/_src/layout.html` with `shell.css` (taken from the reference styles by
+  `to_web.py`) and `shell-skin.css` (loaded last). `DESIGN.md` is rewritten for this look. Build everything:
+  `python3 drafts/ref-home/_src/build.py && python3 drafts/ref-home/_src/to_web.py && node tools/build-web.mjs`, then `git checkout web/sitemap.xml`.
+- The collection pages follow the admin in the browser (`live()` in ref.js): new names and prices, hidden pieces leave, new pieces join
+  the grid, the gallery and the index, and the figures ("21 paintings") are corrected. Test: `worker/test/live.test.cjs` (in `npm test`).
+- `MG.bag.group()` turns four or more loose stickers into packs wherever they are added. The piece page uses `MG.buyBox` in `#pcbox`.
+- Admin: same look, facebook / tiktok links, sections named by their headings, the log in words. Migration 0019 unpublishes whole-page
+  copies saved from the admin's text editor before this rebuild (their versions stay in `site_file_versions`), so they cannot hide the new pages.
+- Running suites side by side: `PORT=8811 STATE=/some/dir sh test/local.sh [paypal]`, then `API=` / `SITE=` / `B=http://localhost:8811 node test/x`.
+  At most two or three at once. `tools/qa/flows.cjs` takes `ONLY=visitor|rules,accounts,admin` and `DEV=desk|mob`.
+- Calendar-only mode is still on (`ONLY = "calendar"`): visitors land on the calendars page, the story and help are open, the rest say
+  "opens soon" and the new home is not seen until `ONLY` is emptied (the owner's decision). On the live site the three calendar PDFs are uploaded.
+- Whole-site preview: https://claude.ai/artifact/PU8N7aF3464uGooDynzsu2 (the QR story pages are left out to stay under 512 files).
+- Only Chromium was used for testing; Safari / iPhone was never tried.
