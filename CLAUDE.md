@@ -739,6 +739,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   drafts/ref-home and web/assets/css); without it the pages fall back to Figtree + Readex Pro and the link answers 404. The
   Worker's CSP has `font-src 'self' data:` for it.
 - Type is smaller and pictures larger on all the reference pages (owner, 26 Dec): overrides at the end of `pages.css`.
+- Header has the menu only (owner, 28 Dec): the donation / Ko-fi / social bar was taken out of it; those links live in the footer.
 - Menu: calendars, paintings, stickers, postcards, more designs, then "Request a design" set apart (`data-req`).
 - Buttons (owner, 28 Dec): a small soft corner everywhere, never a pill: `--rb` 8px (buttons, chips, tabs, arrows, fields) and `--rb-o` 12px
   (the tray round tabs) in `_src/glass.css`; the older pages get the same `--rb` at the end of `mx.css`. Never write 999px on a button.

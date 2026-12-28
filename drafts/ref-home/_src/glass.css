@@ -20,13 +20,12 @@ body{background:
 ::selection{background:var(--beige-2)}
 
 /* the glass recipe */
-.hd,.hd-bar,.grp,.cc,.ph-card,.steps li,.cd,.chip,.pill,.seg,.arr,.lang,.soc,.btn.ghost,.lb-x,.wl-f,.xc-top,.pc-top,
+.hd,.grp,.cc,.ph-card,.steps li,.cd,.chip,.pill,.seg,.arr,.lang,.soc,.btn.ghost,.lb-x,.wl-f,.xc-top,.pc-top,
 .toast,.mgtoast,.bagd,.ft-s-in,.mk figcaption,.cx-z,.chips a,.cf-nav,.sup,.ft-soc a{
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line)}
 
 /* header: frosted bar over the page, beige hair-line under it */
 .hd{background:rgba(251,248,242,.66);border:0;border-bottom:1px solid var(--line);box-shadow:0 8px 30px -22px rgba(92,70,40,.35)}
-.hd-bar{background:rgba(246,240,228,.5);border:0;border-top:1px solid var(--line)}
 .xc-top,.pc-top{background:rgba(251,248,242,.66);border:0;border-bottom:1px solid var(--line)}
 .grp{border-radius:var(--rb-o);border-color:var(--line)}
 .lang,.soc,.arr,.pill,.chip,.chips a{border-radius:var(--rb);border-color:var(--line-2)}

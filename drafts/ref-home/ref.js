@@ -663,8 +663,8 @@
       var NECK = [[.52, .13, .14], [.49, .33, .14], [.5, .2, .15], [.53, .1, .14], [.5, .12, .13], [.62, .1, .11], [.53, .1, .12], [.52, .25, .1], [.45, .2, .13], [.52, .24, .2], [.47, .17, .13], [.5, .12, .14]];
       var size = function () {
         W = box.clientWidth; H = box.clientHeight;
-        var D = Math.min(W, H); bh = D * .185;
-        rx = ry = D / 2 - bh * .56 - D * .03;      // a true circle
+        var D = Math.min(W, H); bh = D * .222;
+        rx = ry = D / 2 - bh * .5 - D * .018;      // a true circle
         box.style.setProperty('--bh', bh.toFixed(1) + 'px');
         tab = [0]; var px = rx, py = 0, L = 0;
         for (var k = 1; k <= 360; k++) { var a = k * Math.PI / 180, x = Math.cos(a) * rx, y = Math.sin(a) * ry; L += Math.hypot(x - px, y - py); tab.push(L); px = x; py = y; }

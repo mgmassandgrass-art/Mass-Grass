@@ -692,8 +692,8 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
    2 three calendars, one layout: the photograph whose front page comes off (ref.js), the words, the twelve pages. */
 .xc-sec,.xc-final,.rg,.cy{--xc-ease:cubic-bezier(.65,0,.35,1);--xc-out:cubic-bezier(.2,.7,.2,1)}
 .rg{height:calc(180svh - var(--hh,125px));max-width:var(--maxw);margin:0 auto}
-.rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:420px;max-height:860px;
-  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,4.4vw,72px);align-items:center;padding:22px 0}
+.rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:420px;max-height:920px;
+  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,64px);align-items:center;padding:14px 0 18px}
 .rg-box{position:relative;height:100%;aspect-ratio:1;max-width:100%;justify-self:end;border-radius:28px;overflow:clip;isolation:isolate;
   background:radial-gradient(60% 60% at 50% 48%,#fdf9f1,#eadfcb);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 30px 60px -36px rgba(92,70,40,.45)}
 .rg-txt h1{margin:12px 0 0;font-size:clamp(46px,5.8vw,92px);line-height:1.12}
@@ -755,7 +755,7 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .cy-pg:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:4px}
 @media (max-width:1000px){
   .rg{height:auto}.rg-in{position:relative;top:0;height:auto;max-height:none;grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 0 0}
-  .rg-box{height:auto;width:100%;max-width:640px;justify-self:center}
+  .rg-box{height:auto;width:100%;max-width:760px;justify-self:center}
   .cy-grid,.cy-grid.flip{grid-template-columns:minmax(0,1fr)}.cy-grid.flip>.cy-stage{order:0}
 }
 @media (max-width:860px){
@@ -912,7 +912,7 @@ html:not([dir=rtl]) .cg-h{font-size:clamp(40px,4.7vw,74px);line-height:1.08}
 .cg-cd{margin-top:20px}.cg-cd p{font-size:16px;line-height:1.6;color:var(--soft)}
 .cg-cd .cd{margin-top:6px}
 .cg .ctas{margin-top:22px}
-.cg-st{--mx:0;position:relative;height:clamp(360px,calc(100svh - 340px),520px);container-type:size;direction:ltr;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cg-st{--mx:0;position:relative;height:clamp(360px,calc(100svh - 282px),520px);container-type:size;direction:ltr;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .cg-k{--w:min(98cqh,55cqw);--x:0;--y:0;--s:1;--o:3;--dp:-10;position:absolute;left:50%;bottom:7cqh;width:var(--w);aspect-ratio:1100/1187;margin:0 0 calc(var(--w)*-.119) calc(var(--w)*-.523);z-index:var(--o);pointer-events:none;outline:none;
   transform-origin:52.3% 89%;transform:translate(calc(var(--x)*1cqw + var(--mx)*var(--dp)*1px),calc(var(--y)*1cqh)) scale(var(--s));transition:transform 1.1s cubic-bezier(.45,.05,.2,1),z-index 1.1s}
 .cg-k.s1{--x:30;--y:-4;--s:.84;--o:2;--dp:12}
@@ -999,7 +999,7 @@ html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;
 
 /* ---------- home: the collections, one scene at a time; each comes in and answers the pointer in its own way ---------- */
 /* the stage keeps 4:3 whatever the window's height, so nothing in it reaches the words under it */
-.hs-stage{height:auto;aspect-ratio:4/3;width:min(100%,780px,max(540px,calc((100svh - 210px)*4/3)));margin-inline:auto;direction:ltr;container-type:inline-size}
+.hs-stage{height:auto;aspect-ratio:4/3;width:min(100%,780px,max(540px,calc((100svh - 152px)*4/3)));margin-inline:auto;direction:ltr;container-type:inline-size}
 .hc{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
 .hc.on{visibility:visible;opacity:1;transition:opacity .2s}
 .hc-i{position:absolute;width:calc(var(--w)*1%);transform:rotate(var(--r));outline:none;z-index:calc(1 + var(--k))}
@@ -1132,7 +1132,7 @@ html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;
 
 /* ---------- one pair of edges for the whole site (owner, 28 Dec 2026): header, sections and footer all start and end on the same lines ---------- */
 :root{--gut:clamp(18px,5vw,64px);--edge:max(var(--gut),calc(50% - 640px))}
-body :is(.st-in,.ann-in,.hd-row,.hd-bar-in,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pv-stage,.pk-stage,.pk-grid,.pk-g,.pol-scatter,.xc-hero,.rg,.xc-sec,.xc-final,.xc-row,.tr-stage){
+body :is(.st-in,.ann-in,.hd-row,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pv-stage,.pk-stage,.pk-grid,.pk-g,.pol-scatter,.xc-hero,.rg,.xc-sec,.xc-final,.xc-row,.tr-stage){
   width:auto;max-width:none;margin-inline:var(--edge);padding-inline:0}
 body .st-in{padding-inline:clamp(14px,4vw,24px)}
 body :is(.ft-in,.ft-bot,.ft-s-in){width:auto;max-width:none;margin-inline:var(--edge);padding-inline:0}

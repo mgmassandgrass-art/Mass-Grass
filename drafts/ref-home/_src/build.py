@@ -110,23 +110,6 @@ def header_full(cur):
       <button type="button" class="btn ink sm bagb" id="bag" data-mock>{t('السلة', 'Bag')} <b id="bagn">0</b></button>
     </div>
   </div>
-  <div class="hd-bar">
-    <div class="hd-bar-in">
-      <div class="grp">
-        <span class="ulab" data-en="Support the studio">ادعموا المرسم</span>
-        <a href="#" class="upill up-coral" data-mock>{SVG['heart']}{t('تبرّعوا', 'Donate')}</a>
-        <a href="#" class="upill up-yellow" data-mock>{SVG['cup']}<span>Ko-fi</span></a>
-      </div>
-      <span class="vr" aria-hidden="true"></span>
-      <div class="grp">
-        <span class="ulab" data-en="Follow">تابعونا</span>
-        <a href="#" class="soc" data-mock aria-label="Instagram">{SVG['ig']}</a>
-        <a href="#" class="soc" data-mock aria-label="Facebook">{SVG['fb']}</a>
-        <a href="#" class="soc" data-mock aria-label="WhatsApp">{SVG['wa']}</a>
-        <a href="#" class="soc" data-mock aria-label="E-mail">{SVG['mail']}</a>
-      </div>
-    </div>
-  </div>
   <nav class="chips" aria-label="الأقسام" data-en-label="Sections">
     {chips}
   </nav>
