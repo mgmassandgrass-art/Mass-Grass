@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the image fields of every product (extra.gallery, extra.mock, extra.back) into web/assets/js/catalog.js, between
 the markers `/* image fields: begin */` and `/* image fields: end */`, from the files the image tools made:
-painting_frames.py (pf-*), postcard_cards.py (pcd-*, pch-*, pcb-*), stamp_images.py (stamp-gaza-*).
+painting_rooms.py (pf-<id>-wall / -shelf), postcard_cards.py (pcd-*, pch-*, pcb-*), stamp_images.py (stamp-gaza-*).
 Run after them:  python3 tools/catalog_images.py
 """
 import os, re, json, glob
@@ -11,6 +11,7 @@ A = R + 'web/assets/'; CAT = A + 'js/catalog.js'
 ROOMN = {'wall-l': ('on a wall', 'على الحائط'), 'wall-p': ('on a wall by the window', 'على حائط قرب النافذة'),
          'mk-bench': ('on a bench', 'على مقعد خشبي'), 'mk-bed': ('over a bed', 'فوق السرير'), 'mk-desk': ('on a desk', 'على مكتب'),
          'held-4x5': ('held up', 'بين يدين'), 'held-1x1': ('held up', 'بين يدين')}
+WHERE = {'wall': ('on a wall', 'على الحائط'), 'shelf': ('standing on a shelf', 'على الرف')}
 SHEET = ['s-lemons', 's-pomegranate', 's-kaak', 's-olives', 's-jaffa', 's-whale']   # the stickers on the sheet photo sh-sk
 
 def wid(f): return Image.open(A + f).width
@@ -35,14 +36,12 @@ def dump(IMG):
 def main():
     s = open(CAT, encoding='utf8').read()
     prods = re.findall(r"\['(painting|postcard|sticker)', '([^']+)', '([^']+)', '([^']+)'(?:, '([a-z]+)')?\]", s)
-    plan = json.load(open(R + 'docs/shop-v2/painting-frames.json'))
     IMG = {'painting': {}, 'postcard': {}, 'sticker': {}, 'stamp': {}}
     for kind, pid, te, ta, shape in prods:
         if kind == 'painting':
             g = [item(f'assets/{pid}.webp', f'{te}, watercolour by Farah Al-Helou', f'{ta}، لوحة مائية لفرح الحلو', 'art', f'assets/t-{pid}.webp {wid("t-" + pid + ".webp")}w, assets/{pid}.webp {wid(pid + ".webp")}w')]
-            for room, _ in plan.get(pid, []):
-                src, ss = sizes(f'pf-{pid}-{room}'); en, ar = ROOMN[room]
-                g.append(item(src, f'{te}, framed {en}', f'{ta}، في إطار {ar}', 'mock', ss))
+            for room, (en, ar) in WHERE.items():
+                if os.path.exists(A + f'pf-{pid}-{room}.webp'): g.append(item(f'assets/pf-{pid}-{room}.webp', f'{te}, framed {en}', f'{ta}، في إطار {ar}', 'mock'))
             IMG[kind][pid] = {'gallery': g, 'mock': g[1]['src'] if len(g) > 1 else None}
         elif kind == 'postcard':
             if not os.path.exists(A + f'pcb-{pid}-1200.webp'): continue

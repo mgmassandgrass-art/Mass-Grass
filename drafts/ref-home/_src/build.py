@@ -638,30 +638,33 @@ def build_paintings():
     line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A3.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A3.'
 
     # ---- 01 the stage: every painting as a print on its white sheet, placed by ref.js (--d, --ad)
+    def size(i):
+        """width in --cw: every painting keeps its own shape and about the same area"""
+        w, h = pic_size(f'tf-{i}.webp'); a = w / h
+        return f'--a:{a:.4f};--kw:{(a ** .5) * 1.1:.3f}'
     cards = ''.join(
         f'<a href="{piece_url("painting", p["id"])}" class="pv-card{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
-        f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="--d:{0 if i == 0 else 9};--ad:{0 if i == 0 else 4}">'
-        f'<span class="pv-sheet"><img src="assets/t-{p["id"]}.webp" alt="" width="640" height="640" draggable="false"></span>'
+        f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="{size(p["id"])};--d:{0 if i == 0 else 9};--ad:{0 if i == 0 else 4}">'
+        f'<img src="assets/tf-{p["id"]}.webp" alt="" draggable="false"{"" if i < 4 or i > n - 4 else " loading=lazy"}>'
         f'<span class="pv-light" aria-hidden="true"></span></a>'
         for i, p in enumerate(ps))
     strip = ''.join(
         f'<button type="button" class="{"on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-        f'<img src="assets/t-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
+        f'<img src="assets/{"tf" if p["id"] == "guitar" else "t"}-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
     data = [{'id': p['id'], 'n': [p['title_ar'], p['title_en']], 'u': piece_url('painting', p['id'])} for p in ps]
 
-    # ---- 02 the drifting rows: each painting framed on a wall and on a desk (sizes read here so rows never jump)
+    # ---- 02 the drifting rows: each painting framed on a wall and standing on a shelf or a desk (sizes read here so rows never jump)
     def mock(p, where):
         i = p['id']
-        names = (f'pf-{i}-wall-l-600.webp', f'pf-{i}-wall-p-680.webp') if where == 'wall' else (f'pf-{i}-mk-desk-600.webp', f'pf-{i}-mk-bench-1024.webp')
-        for f in names:
-            if has(f):
-                w, h = Image.open(os.path.join(ASSETS, f)).size
-                return f, w, h
+        f = f'pf-{i}-{where}.webp'
+        if has(f):
+            w, h = Image.open(os.path.join(ASSETS, f)).size
+            return f, w, h
         return f't-{i}.webp', 640, 640
 
     def item(p, hide=False):
         f, w, h = mock(p, 'wall')
-        g, w2, h2 = mock(p, 'desk')
+        g, w2, h2 = mock(p, 'shelf')
         extra = ' aria-hidden="true" tabindex="-1"' if hide else ''
         return (f'<a href="{piece_url("painting", p["id"])}" class="pv-ditem"{extra} draggable="false">'
                 f'<span class="pv-dfig"><img src="assets/{f}" width="{w}" height="{h}" alt="" loading="lazy" draggable="false" '
@@ -672,7 +675,20 @@ def build_paintings():
         cells = ''.join(item(p) for p in items) + ''.join(item(p, True) for p in items)
         return f'<div class="pv-drow" data-dir="{d}" dir="ltr"><div class="pv-dtrack">{cells}</div></div>'
 
+    # neighbours in a row never share a room: the two rows are dealt out by the shape of the painting
+    shapes = {'l': [], 'p': [], 's': []}
+    for p in ps:
+        w, h = pic_size(f'tf-{p["id"]}.webp'); shapes['l' if w / h > 1.2 else 's' if w / h > .87 else 'p'].append(p)
+    dealt = []
+    while any(shapes.values()):
+        for k in 'lpslp':
+            if shapes[k]: dealt.append(shapes[k].pop(0))
     half = (n + 1) // 2
+    # one wide wall with three paintings; each is a link with its name and price
+    wall = ''.join(
+        f'<a class="lf-c" href="{piece_url("painting", c["id"])}" style="left:{c["x"]}%;top:{c["y"]}%;width:{c["w"]}%;height:{c["h"]}%"><span class="lf-tag">'
+        f'<span data-en="{e(q["title_en"])} · {pr}">{q["title_ar"]} · {pr}</span></span></a>'
+        for c in json.load(open(os.path.join(HERE, 'painting_wall.json')))['spots'] for q in ps if q['id'] == c['id'])
     body = f'''<script type="application/json" id="pvdata">{json.dumps(data, ensure_ascii=False)}</script>
 
 <!-- head -->
@@ -708,11 +724,12 @@ def build_paintings():
 <section class="pv-sec pv-k-drift" aria-labelledby="ah">
   <div class="sec-head reveal">
     <span class="eye" data-en="The second gallery · {n} paintings">المعرض الثاني · {n} لوحة</span>
-    <h2 class="disp" id="ah" data-en="On the wall, and on the desk">على الحائط، وعلى المكتب</h2>
-    <p data-en="Every painting in a frame in a real room. The rows move by themselves: hold one with your finger or the mouse.">كل لوحة في إطار داخل غرفة حقيقية. يتحرّك الشريطان وحدهما: أوقفوهما بالإصبع أو بالفأرة.</p>
-    <div class="pv-ink" role="group" aria-label="مكان اللوحة" data-en-label="Where the painting hangs"><button type="button" class="on" data-pvk="wall" aria-pressed="true" data-en="On the wall">على الحائط</button><button type="button" data-pvk="desk" aria-pressed="false" data-en="On the desk">على المكتب</button></div>
+    <h2 class="disp" id="ah" data-en="In your home">في بيوتكم</h2>
+    <p data-en="Every painting fills its frame, on the wall or standing on a shelf.">كل لوحة تملأ إطارها، على الحائط أو واقفة على الرف.</p>
   </div>
-  <div class="pv-drift" id="pvd">{drow(ps[:half], 1)}{drow(ps[half:], -1)}</div>
+  <figure class="pw reveal"><div class="pw-in"><img src="assets/pw-gallery-m.webp" srcset="assets/pw-gallery-m.webp 1080w, assets/pw-gallery.webp 2000w" sizes="(max-width:760px) 180vw, 1280px" width="2000" height="1011" alt="ثلاث لوحات في إطارات على حائط غرفة جلوس" data-en-alt="Three paintings framed on a living room wall" loading="lazy" draggable="false">{wall}</div></figure>
+  <div class="pv-where"><div class="pv-ink" role="group" aria-label="مكان اللوحة" data-en-label="Where the painting is"><button type="button" class="on" data-pvk="wall" aria-pressed="true" data-en="On the wall">على الحائط</button><button type="button" data-pvk="desk" aria-pressed="false" data-en="On the shelf">على الرف</button></div></div>
+  <div class="pv-drift" id="pvd">{drow(dealt[:half], 1)}{drow(dealt[half:], -1)}</div>
 </section>
 
 {about('عن المجموعة', 'About the collection', 'لوحات مائية رُسمت في غزة', 'Watercolours painted in Gaza', [

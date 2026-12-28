@@ -789,3 +789,12 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   `web/assets/css/roads.css`. The two waves of the road are the same numbers in `ROAD` (js) and in `roads.py`: change both. The home hero's truck uses it too.
 - Figures keep the way they face in the painting (never mirrored). Checkout, bag, order and account pages stay quiet: plain hair-lines, no roads.
 - The preview artifact holds at most 512 files: the Figtree fallback fonts and a few images nothing names are left out of it.
+
+## Paintings page, round 3 (28 Dec 2026, NOT deployed)
+
+- Every painting fills its frame to the edge, in its own shape, with no white border (owner): the stage uses `tf-<id>.webp`
+  (`tools/paintings_fill.py`: the scan's paper margin cut off), under a thin sheet of glass; `--a` = shape, `--kw` = width.
+- New mock-ups replaced the old `pf-*-wall-l / wall-p / mk-*` set: `pf-<id>-wall.webp` and `pf-<id>-shelf.webp`, one wide wall `pw-gallery{,-m}`
+  (`tools/painting_rooms.py`; blanks in `drafts/mockups/paintings/`, Canva holder pages 63-64). Ten rooms; the photo is drawn in or out across the
+  frame's columns so the opening takes the painting's shape. A new painting needs a line in `ROOM`, then `tools/catalog_images.py` (piece page gallery).
+- `boatman` and `boattop` are the same painting in two scans (told the owner).

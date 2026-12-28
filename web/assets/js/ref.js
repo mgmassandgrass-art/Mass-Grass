@@ -83,6 +83,7 @@
         im.removeAttribute('srcset'); im.removeAttribute('sizes');
         if (bk) { if (back) im.src = back; else bk.parentNode.removeChild(bk); return; }
         im.src = src;
+        if (c.matches('.pv-card')) { c.style.setProperty('--a', 1); c.style.setProperty('--kw', 1.1); }
         if (im.dataset.wall) { im.dataset.wall = im.dataset.desk = src + '|640|640'; im.width = im.height = 640; im.style.objectFit = 'contain'; }
       });
       $$('.pl', c).forEach(function (x) { x.className = 'pl pl-die'; x.style.setProperty('--cr', 0); x.style.setProperty('--cl', 0); });
@@ -1073,7 +1074,7 @@
       var dx = e.clientX - psx; psx = null;
       if (Math.abs(dx) > 40) {
         pmoved = true;
-        var step = pcards[0].offsetWidth * (innerWidth <= 760 ? 0.62 : 0.74);
+        var step = ptrack.offsetHeight * 0.5;
         var n = Math.max(1, Math.round(Math.abs(dx) / step));
         pvGo(pi + (dx > 0 ? -1 : 1) * n * (EN ? 1 : -1));
       }
