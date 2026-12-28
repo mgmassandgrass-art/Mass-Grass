@@ -5,7 +5,7 @@
 :root{
   --ink:#1D1E21;--page:#FFFFFF;--grey:#ECEBE8;--quiet:#8A8883;--soft:#55534E;--body-ink:#2D2E31;
   --yellow:#F6D26A;--coral:#EC6650;--aqua:#8FD0D6;--sage:#B8CF9B;--lilac:#CBBFE0;
-  --frame:3px;--mx-side:clamp(20px,5.6vw,80px);--mx-max:1440px;--mx-ease:cubic-bezier(.2,.7,.2,1);
+  --frame:3px;--mx-side:max(clamp(18px,5vw,64px),calc(50vw - 640px));--mx-max:none;--mx-ease:cubic-bezier(.2,.7,.2,1);
   --fs-hero:clamp(52px,8vw,115px);--fs-h1:clamp(44px,5.6vw,84px);--fs-h2:clamp(36px,4.2vw,60px);--fs-h3:clamp(22px,2vw,30px);--fs-body:16px;--fs-cap:13px;
   /* the old names, remapped */
   --cream:#FFFFFF;--paper:#FFFFFF;--kraft:#FFFFFF;--paper-white:#FFFFFF;--c-efe9d9:#FFFFFF;--c-f2ede4:#FFFFFF;
@@ -51,7 +51,7 @@ main>section:not(.hshow)>.wrap{border-inline:0;margin-inline:auto;max-width:var(
 .sx-hd,.sx-side,.rail,.where,.tape{display:none!important}
 
 /* ---------- header: menu at the start, the logo in the middle, language, account and bag at the end ---------- */
-header.mx-top{position:fixed;inset:0 0 auto;z-index:60;height:var(--mx-head,80px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:0 28px;margin:0;border:0;background:var(--page)!important;backdrop-filter:none;box-shadow:none;transition:box-shadow .3s}
+header.mx-top{position:fixed;inset:0 0 auto;z-index:60;height:var(--mx-head,80px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:0 var(--mx-side);margin:0;border:0;background:var(--page)!important;backdrop-filter:none;box-shadow:none;transition:box-shadow .3s}
 header.mx-top.stuck{box-shadow:0 1px 0 rgba(29,30,33,.1)}
 header.mx-top>*{border:0!important}
 header.mx-top .menub{justify-self:start;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:22px;width:auto;height:auto;padding:8px 0;margin:0;border:0;background:none;color:var(--ink);cursor:pointer}
@@ -75,7 +75,7 @@ header.mx-top .bagb.hop .bn{animation:mxBump .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mxBump{40%{transform:scale(1.45)}}
 .mainnav{display:none!important}
 @media(max-width:760px){
-  header.mx-top{--mx-head:64px;padding:0 16px;gap:8px}
+  header.mx-top{--mx-head:64px;padding:0 var(--mx-side);gap:8px}
   header.mx-top .menub .cap,header.mx-top .bagb .cap{display:none}
   header.mx-top .bag-ic{display:block}
   header.mx-top .htools{gap:14px}
@@ -102,7 +102,6 @@ header.mx-top .mmenu[hidden]{display:none}
 [dir=rtl] .mmenu .mn-side :is(a,button){background-position:100% 100%}
 .mmenu .mn-side :is(a,button):hover{background-size:100% 2px}
 .mmenu .mn-foot{display:flex;align-items:stretch;justify-content:space-between;gap:24px;margin:0 var(--mx-side) 40px;border:var(--frame) solid var(--ink)}
-@media(min-width:1600px){.mmenu .mn-foot{margin-inline:calc((100vw - var(--mx-max))/2 + var(--mx-side))}}
 .mmenu .mn-lang{display:flex}
 .mmenu .mn-lang button{border-radius:0!important;min-width:64px;height:56px;padding:0 20px;border:0;background:var(--page);color:var(--ink);font:700 15px var(--f);letter-spacing:.2em;cursor:pointer}
 .mmenu .mn-lang button+button{border-inline-start:var(--frame) solid var(--ink)!important}

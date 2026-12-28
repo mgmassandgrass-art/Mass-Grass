@@ -460,93 +460,67 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
   }
 
-  /* ---------- home: the calendars hang in their frame; push them and they swing, choose one and it comes forward ---------- */
+  /* ---------- home: three calendars on their stands take turns in front; a click, a dot or a swipe chooses ---------- */
   (function () {
     var cg = $('cg'); if (!cg) return;
-    var fr = $('cgs'), ks = $$('.cg-k', fr), tabs = $$('.cg-tabs button', fr), cgVis = true, over = false;
+    var st = $('cgs'), ks = $$('.cg-k', st), dots = $$('.cg-dots button', st), cgVis = true, over = false, held = 0;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { cgVis = es[es.length - 1].isIntersecting; }).observe(cg);
     requestAnimationFrame(function () { cg.classList.add('in'); });
     setTimeout(function () { cg.classList.add('set'); }, 1500);
     if (Date.now() >= END) $$('.cg-cd', cg).forEach(function (q) { q.hidden = true; });
 
-    // the front calendar turns to its next month: the page lifts over the top, the next one is under it (fetched first)
-    var turnK = function (k) {
-      if (k.dataset.busy) return;
-      var box = k.querySelector('.cg-im'), now = box.querySelector('img.on');
-      var n = (+k.dataset.n + 1) % 13, im = new Image();
+    // a calendar that went to the back shows another of its months the next time it comes forward (fetched first)
+    var month = function (k) {
+      if (k.dataset.busy || k.classList.contains('s0')) return;
+      var box = k.querySelector('.cg-in'), now = box.querySelector('img.on'), ms = k.dataset.ms.split(' '), im = new Image();
+      var n = ((+k.dataset.i || 0) + 1) % ms.length;
       k.dataset.busy = 1; im.alt = ''; im.draggable = false;
       im.onload = function () {
-        box.insertBefore(im, now); im.className = 'on'; now.className = 'off'; k.dataset.n = n;
-        setTimeout(function () { now.remove(); k.dataset.busy = ''; }, reduced ? 0 : 960);
+        box.appendChild(im); im.offsetWidth; im.className = 'on'; k.dataset.i = n;
+        setTimeout(function () { now.remove(); k.dataset.busy = ''; }, reduced ? 0 : 760);
       };
-      im.onerror = function () { k.dataset.busy = ''; k.dataset.n = n; };
-      im.src = now.getAttribute('src').replace(/-\d\d(?=\.webp)/, '-' + (n < 10 ? '0' : '') + n);
+      im.onerror = function () { k.dataset.busy = ''; };
+      im.src = now.getAttribute('src').replace(/-\d\d(?=\.webp)/, '-' + ms[n]);
     };
-    // the swing: each calendar is a pendulum on its pin
-    var sw = ks.map(function (k, i) { return { k: k, el: k.querySelector('.cg-sw'), a: 0, v: 0, ph: i * 2.1 }; });
-    var push = function (k, v) { sw.forEach(function (s) { if (s.k === k) s.v += v; }); };
-    var front = function (k) {
-      var f = fr.querySelector('.s0'); if (k === f) return;
-      var was = k.classList.contains('s1') ? 's1' : 's2';
-      f.classList.replace('s0', was); k.classList.replace(was, 's0');
-      ks.forEach(function (q) { q.tabIndex = q === k ? 0 : -1; });
-      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.t === k.dataset.k)); });
-      fr.dataset.f = k.dataset.k;
-      push(k, was === 's1' ? 34 : -34); push(f, was === 's1' ? -24 : 24);
+    // the three go round: the right one to the front, the front one to the left, the left one behind to the right (or the other way)
+    var turn = function (d) {
+      var was = st.querySelector('.s0');
+      ks.forEach(function (k) {
+        var n = +k.className.match(/s(\d)/)[1];
+        k.classList.replace('s' + n, 's' + (n + (d > 0 ? 2 : 1)) % 3);
+      });
+      var f = st.querySelector('.s0');
+      dots.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === f.dataset.k)); });
+      setTimeout(function () { month(was); }, reduced ? 0 : 1200);
     };
-    ks.forEach(function (q) { q.tabIndex = q.classList.contains('s0') ? 0 : -1; });
-    var held = 0;                                        // a choice of the visitor's rests the change of calendars for a while
-    tabs.forEach(function (t) {
-      t.addEventListener('click', function () { held = Date.now(); front(fr.querySelector('.cg-k[data-k=' + t.dataset.t + ']')); });
+    var front = function (k) { held = Date.now(); if (k.classList.contains('s1')) turn(1); else if (k.classList.contains('s2')) turn(-1); };
+    dots.forEach(function (b) { b.addEventListener('click', function () { front(st.querySelector('.cg-k[data-k=' + b.dataset.t + ']')); }); });
+
+    // one at the back comes forward with a click; the one in front opens its page; a swipe turns them
+    var x0 = null, moved = false;
+    st.addEventListener('pointerdown', function (e) { moved = false; x0 = e.button ? null : e.clientX; });
+    addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var d = e.clientX - x0; x0 = null;
+      if (Math.abs(d) > 36) { moved = true; held = Date.now(); turn(d < 0 ? 1 : -1); }
     });
-    // one at the back comes forward with a click; the one in front opens its page
-    var drag = null, moved = false;
-    fr.addEventListener('click', function (e) {
-      var k = e.target.closest('.cg-k'); if (!k) return;
-      if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
-      if (k.classList.contains('s0')) return;
-      e.preventDefault(); e.stopPropagation(); held = Date.now(); front(k);
+    addEventListener('pointercancel', function () { x0 = null; });
+    st.addEventListener('click', function (e) {
+      var k = e.target.closest('.cg-k');
+      if (moved) { moved = false; if (k) { e.preventDefault(); e.stopPropagation(); } return; }
+      if (!k || k.classList.contains('s0')) return;
+      e.preventDefault(); e.stopPropagation(); front(k);
     });
     if (!reduced) {
-      var step = 0;
-      setInterval(function () {
-        if (!cgVis || document.hidden || drag) return;
-        var f = fr.querySelector('.s0');
-        if (++step % 4 === 0 && !over && Date.now() - held > 12000) front(fr.querySelector('.s2'));
-        else turnK(f);
-      }, 2400);
-      var lx = 0, lt = 0;
-      fr.addEventListener('pointerenter', function (e) { over = e.pointerType === 'mouse'; lx = e.clientX; lt = e.timeStamp; });
-      fr.addEventListener('pointerleave', function () { over = false; fr.style.setProperty('--mx', 0); fr.style.setProperty('--my', 0); });
-      fr.addEventListener('pointerdown', function (e) {
-        moved = false; var k = e.target.closest('.cg-k'); if (!k || e.button) return;
-        drag = { s: sw[ks.indexOf(k)], x: e.clientX, a: sw[ks.indexOf(k)].a, id: e.pointerId };
-      });
-      addEventListener('pointermove', function (e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        var d = e.clientX - drag.x; if (Math.abs(d) > 6) moved = true;
-        drag.s.a = Math.max(-24, Math.min(24, drag.a - d * .09)); drag.s.v = 0;
-      });
-      var drop = function () { drag = null; };
-      addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-      fr.addEventListener('pointermove', function (e) {
+      st.addEventListener('pointerover', function (e) { over = e.pointerType === 'mouse' && !!e.target.closest('.cg-k'); });
+      st.addEventListener('pointerleave', function () { over = false; st.style.setProperty('--mx', 0); });
+      st.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
-        var r = fr.getBoundingClientRect(), dt = Math.max(8, e.timeStamp - lt), vx = (e.clientX - lx) / dt; lx = e.clientX; lt = e.timeStamp;
-        fr.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
-        fr.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
-        var k = e.target.closest && e.target.closest('.cg-k');
-        if (k && !drag) push(k, Math.max(-3, Math.min(3, -vx * 1.6)));      // a passing hand nudges it
+        var r = st.getBoundingClientRect(); st.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
       });
-      var pt = 0, sway = function (now) {
-        requestAnimationFrame(sway);
-        var dt = Math.min(.04, (now - pt) / 1000); pt = now;
-        if (!cgVis || document.hidden) return;
-        sw.forEach(function (s) {
-          if (!drag || drag.s !== s) { s.v += (-26 * s.a - 1.5 * s.v) * dt; s.a += s.v * dt; }
-          s.el.style.transform = 'rotate(' + (s.a + Math.sin(now / 1500 + s.ph) * .45).toFixed(3) + 'deg)';
-        });
-      };
-      requestAnimationFrame(sway);
+      setInterval(function () {
+        if (cgVis && !document.hidden && !over && x0 === null && Date.now() - held > 7000) turn(1);
+      }, 4200);
     }
 
     // the road: a soft hill across the page; the truck keeps to it, leans with it, and its wheels turn by the distance

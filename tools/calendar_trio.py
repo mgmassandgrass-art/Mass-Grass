@@ -19,12 +19,13 @@ def poly(size, pts):
     return np.asarray(m.resize(size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(.7))).astype(np.float32) / 255
 
 
-def cut(photo, solid, clear, x0, y0, name):
+def cut(photo, solid, clear, x0, y0, name, gone=None):
     c = np.asarray(photo.convert('RGB')).astype(np.float32)
     shade = np.clip((255 - c.min(2) - 2) / 253, 0, 1)
     a = np.maximum(shade, solid)
     if clear is not None: a = np.maximum(a, clear * .5)
     xs = np.arange(a.shape[1]); a = a * np.where(solid > 0, 1, np.clip((xs - x0 - 4) / 180, 0, 1))   # the shadow fades out before the edge
+    if gone is not None: a = a * (1 - gone)
     rgb = np.clip((c - 255 * (1 - a[..., None])) / np.maximum(a[..., None], .004), 0, 255)
     im = Image.fromarray(np.dstack([rgb, a * 255]).round().astype(np.uint8), 'RGBA').crop((x0, y0, x0 + CW, y0 + CH))
     im.save(A + name, quality=88, alpha_quality=95, method=6)
@@ -33,6 +34,9 @@ def cut(photo, solid, clear, x0, y0, name):
 PD_PAGE = [(647, 241), (664, 237.5), (1173, 241), (1333, 1050), (1300, 1092), (815, 1122), (806, 1118)]
 PD_LIP = [(812, 862), (1337, 833), (1361, 1040), (1357, 1075), (1328, 1097), (820, 1138), (803, 1110)]
 GZ_OBJ = [(625.5, 238.5), (641, 235.5), (1115, 239.5), (1251, 951), (1329, 962), (1328.5, 1102), (837, 1140), (703.5, 1102), (703.5, 963), (758, 960)]
+
+# a sliver of the photographed August page showed along the top and right edges of the other months: taken off
+GZ_RIM = [(640, 225), (1130, 225), (1262, 945), (1245.5, 948), (1110.5, 244.5), (640, 240.5)]
 
 
 def pal(m):
@@ -49,7 +53,7 @@ def gaz(m):
     pg = Image.open(A + f'gzs-{m:02d}.webp').convert('RGBA'); k = cs / 1100
     pg = pg.resize((round(pg.width * k), round(pg.height * k)), Image.LANCZOS)
     p.alpha_composite(pg, (round(x0 + GZ_PC[0] / 100 * cs), round(y0 + GZ_PC[1] / 100 * cs)))
-    cut(p, poly(p.size, GZ_OBJ), None, 403, 111, f'gzc-{m:02d}.webp')
+    cut(p, poly(p.size, GZ_OBJ), None, 403, 111, f'gzc-{m:02d}.webp', poly(p.size, GZ_RIM))
 
 
 def box(css, sel):

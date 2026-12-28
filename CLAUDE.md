@@ -710,14 +710,15 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Gaza as a deck beside a journey line, Palestine photos by swatch, the set (postcards and stickers), how to order, the countdown.
   Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on
   the Worker. Next: book, story, home, piece.
-- Home, first section (owner, 27 Dec, latest; after the reference's hero): words on one side, a rounded frame on the other
-  (`.cg` in `_src/home.html`, code in ref.js, styles in pages.css). In the frame the three 2027 calendars hang from one wire by
-  their flat pages (`v2-MM`, `ps-MM`, `gz-MM`): the front one turns its months every 2.4s, after a few months the next calendar
-  comes forward. The frame is beige (three close sand tones by `data-f`; the owner asked for beige, not the strong colours), and under the
-  pointer a calendar shows its name and price in a dark chip like the stickers' (`.cg-tag`; on phones the front one always shows it). They are pendulums: the pointer nudges
-  them, a drag swings them, a click or one of the three name buttons brings one forward, the front one opens its page. On phones
-  the frame comes right after the heading. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives on the road under it.
-  Tried and dropped: stickers round one calendar; the three cut out on their stands (`pdc-*`, `gzc-*`, `tools/calendar_trio.py`).
+- Home, first section (owner, 28 Dec, latest): words on one side; on the other, with no box, three cut-out calendars on their stands
+  (`.cg-st#cgs`, `cdp-*` bottles, `pdc-*` Palestine, `gzc-*` Gaza, made by `tools/calendar_trio.py`): one large in front, two smaller
+  behind. They go round every 4.2s and a calendar changes its month while it is at the back; a click on a back one, a dot or a swipe
+  brings it forward, the front one opens its page. The pointer shows name and price in the stickers' own chip (`.cg-tag` = `.ws-ord`),
+  tilted 5 degrees; on touch the front one always shows it. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives under it.
+  Tried and dropped: stickers round one calendar; three in an equal row; a beige frame with calendars hanging from a wire.
+- One pair of edges for the whole site (owner, 28 Dec): `--gut` / `--edge` at the end of `pages.css` (5vw, 18-64px; content at most
+  1280px) for header, sections and footer of the reference pages; `--mx-side` in `web/assets/css/mx.css` is the same for the older
+  pages. New containers go in that list; never give a section its own max-width or side padding.
 - Type (owner, 26-27 Dec): Thmanyah for Arabic and English (Serif Display bold for headings, Sans 400/500/700 for text) + a light
   hand, Playpen Sans Arabic 300 (OFL, `.hand`, `--hand`). The owner sent the official zip. Its licence allows commercial websites
   but forbids offering the font files for download, and THIS REPOSITORY IS PUBLIC: `thmanyah.css` (the fonts inside it as base64)
