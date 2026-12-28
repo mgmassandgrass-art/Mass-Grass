@@ -848,7 +848,7 @@
         (fwd ? ready(cur, i) : ready(i, cur)).then(function () { tell(i); run(fwd ? 0 : 1, fwd ? 1 : 0, fwd ? MS : MS * .8, function () {
           if (fwd) { done(i); return; }
           load(i).then(function (m) { base.src = m.src; return base.decode ? base.decode().catch(function () {}) : null; }).then(function () { done(i); });
-        }); }).catch(function () { busy = false; cv.style.visibility = 'hidden'; });
+        }); }).catch(function () { G = false; busy = false; cv.style.visibility = 'hidden'; go(i); });   // no texture from here: a plain swap
       };
       stage.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) go((want === null ? cur : want) + (+b.dataset.d)); });
       stage.addEventListener('keydown', function (e) {
@@ -866,7 +866,7 @@
         if (!dg.on) {
           if (d < 6) return;
           dg.on = true; busy = true; held = Date.now(); S.p = 0; stage.setPointerCapture(e.pointerId);
-          var g = dg; ready(cur, (cur + 1) % 12).then(function () { g.ok = true; paint(g.p); });
+          var g = dg; ready(cur, (cur + 1) % 12).then(function () { g.ok = true; paint(g.p); }, function () { G = false; dg = null; busy = false; cv.style.visibility = 'hidden'; go(cur + 1); });
         }
         dg.p = Math.min(desk ? .44 : .5, d / stage.clientHeight * .8);
         if (dg.ok) { S.p = dg.p; paint(dg.p); stage.dataset.p = dg.p.toFixed(3); }
