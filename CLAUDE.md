@@ -711,7 +711,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   Stage tones are computed from the pages by `cal_tones()` in build.py. `checks/calendars.json` passes on the preview and on
   the Worker. Next: book, story, home, piece.
 - Home, first section (owner, 28 Dec, latest): words on one side; on the other, with no box, three cut-out calendars on their stands
-  (`.cg-st#cgs`, `cdp-*` bottles, `pdc-*` Palestine, `gzc-*` Gaza, made by `tools/calendar_trio.py`): one large in front, two smaller
+  (`.cg-st#cgs`, `cdp-*` bottles, `pdc-*` Palestine, `gzc-*` Gaza, made by `tools/calendar_trio.py`): one in front, two a little smaller (.84; the owner found big ones too much)
   behind. They go round every 4.2s and a calendar changes its month while it is at the back; a click on a back one, a dot or a swipe
   brings it forward, the front one opens its page. The pointer shows name and price in the stickers' own chip (`.cg-tag` = `.ws-ord`),
   tilted 5 degrees; on touch the front one always shows it. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives under it.
