@@ -705,12 +705,15 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Postcards done (round 2, after the reference's city-stamps page): (1) the first section is a pile of cards (owner, 28 Dec; the coverflow was too small):
   words on one side, `#pks` in the calendars' frame on the other; the front card leans and turns to its back under the pointer (tap on touch), can be
   thrown, slides out and goes in under the pile (`kFly`), plays by itself (front, back, next); all 15 small under it (`.pk-th`). Then the
-  collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
+  collections tabs, grid of every card, photographs in real life (`#life`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
 - Postcards, section 2 `#write` (owner, 28 Dec): write a card and send it, free. Choose a painting, type to / from / words (240) and an ink; the card's back
   fills in by hand, "send" marks it with love, puts it in its envelope (below), then WhatsApp, e-mail, copy link or save as a picture (canvas). The whole card is base64url JSON
   after `#c=` in the link, never sent to or kept on the server; opening the link shows the envelope arriving (`dialog#wr`), a press opens it, the card comes out front then back, with "write one
   back". All text goes in with `textContent` and `wOpen()` checks it. In the preview the ways only show what the receiver will see. Code: `.wc-*` / `.wr-*`, ref.js.
+- Postcards, "in real life" `#life` (owner, 28 Dec; replaced the taped polaroids of one desk photo): seven photographs in one grid (`.lf-*`): wall string, window by
+  the sea, coffee, fridge, shelf, bedside, table. `tools/postcard_life.py [scene]` prints the paintings on blank photographs (`drafts/mockups/postcards/life/`,
+  Canva holder pages 61-62) -> `pl-<scene>{,-m}.webp` and writes where each card is to `_src/postcard_life.json`; each card is a link with its name and price.
 - The post (owner, 28 Dec; round 2 more real): `tools/post/make.py [envelope|seal]` makes one stamp per postcard (`st-<id>`: torn comb perforation, paper grain,
   painting, logo, غزة | GAZA, artist / number / year in the painting's own colour; decorative, never postage), the postmark (`pm-ring`, its date is live
   text), `pm-love`, the wax seal `pm-seal` (logo pressed into a blank photograph) and the envelope layers `env-{in,pocket,flap,lid,face}`, cut from blank

@@ -1399,21 +1399,6 @@ wFit(q('msg'));
     addEventListener('hashchange', wHash); wHash();
   }
 
-  /* ---------- postcards: the polaroids lean away from the pointer, each by its depth ---------- */
-  var pols = $('pols');
-  if (pols && !reduced && matchMedia('(pointer: fine)').matches) {
-    var polEls = $$('.pol', pols), polRaf = 0, pmx = 0, pmy = 0;
-    pols.addEventListener('pointermove', function (e) {
-      var b = pols.getBoundingClientRect();
-      pmx = (e.clientX - b.left) / b.width - 0.5; pmy = (e.clientY - b.top) / b.height - 0.5;
-      if (!polRaf) polRaf = requestAnimationFrame(function () {
-        polRaf = 0;
-        polEls.forEach(function (p) { var k = +p.dataset.depth || 0.5; p.style.setProperty('--px', (-pmx * 26 * k).toFixed(1) + 'px'); p.style.setProperty('--py', (-pmy * 20 * k).toFixed(1) + 'px'); });
-      });
-    });
-    pols.addEventListener('pointerleave', function () { polEls.forEach(function (p) { p.style.removeProperty('--px'); p.style.removeProperty('--py'); }); });
-  }
-
   if (MG) bridge(); else if (EN) setLang();
 
   /* ---------- the shop's side: language from MG, bag state on the buttons, real links, the piece page ---------- */

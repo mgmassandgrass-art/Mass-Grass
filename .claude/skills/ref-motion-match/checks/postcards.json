@@ -168,16 +168,16 @@
  },
  {
   "do": "scroll",
-  "sel": "#pols",
-  "ms": 600,
-  "name": "the polaroids float",
-  "expect": "document.getAnimations().some(a=>a.animationName==='polFloat')"
+  "sel": "#life",
+  "ms": 2200,
+  "name": "the photographs rise in",
+  "expect": "[...document.querySelectorAll('#life .lf')].slice(0,2).every(c=>c.classList.contains('in')) && document.querySelector('#life img').naturalWidth>0"
  },
  {
   "do": "hover",
-  "sel": ".pol >> nth=1",
+  "sel": "#life .lf-c >> nth=1",
   "ms": 600,
-  "name": "a polaroid under the pointer straightens and lifts",
-  "expect": "getComputedStyle(document.querySelectorAll('.pol')[1]).transform.split(',')[1].trim()==='0'"
+  "name": "a card in a photograph says its name",
+  "expect": "matchMedia('(hover:none)').matches || getComputedStyle(document.querySelectorAll('#life .lf-tag')[1]).opacity==='1'"
  }
 ]

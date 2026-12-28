@@ -1027,14 +1027,21 @@ def build_postcards():
     # ---- 03 every card
     grid = ''.join(cell(p, i) for i, p in enumerate(pcs))
 
-    # ---- 04 on the desk: eight taped polaroids of the cards on a real desk (positions as in the reference's scatter)
-    spots = [(3, 3, 30, -5), (37, 0, 29, 5), (69, 5, 27, -4), (5, 37, 27, 6), (37, 33, 31, -3), (70, 39, 27, 7), (19, 66, 28, -6), (53, 66, 28, 4)]
-    pick = [x for x in ['hero', 'dovegirl', 'boatman', 'sparklers', 'house', 'guitar', 'waves', 'pflower'] if x in by and has(f'pcd-{x}-600.webp')]
-    pol = ''.join(
-        f'<a href="{piece_url("postcard", k)}" class="pol" data-depth="{.4 + (j % 3) * .3:.1f}" style="left:{l}%;top:{t_}%;--w:{w}%;--r:{r}deg;--ft:{6.3 + (j * .37) % 1.6:.2f}s;--tr:{(-3, 4, -6, 2)[j % 4]}deg;z-index:{10 + j}">'
-        f'<span class="pol-f"><span class="pol-tape" aria-hidden="true"></span><span class="pol-ph"><img src="assets/pcd-{k}-600.webp" alt="" loading="lazy" width="600" height="600"></span>'
-        f'<span class="pol-cap" data-en="{e(by[k]["title_en"])}">{by[k]["title_ar"]}</span></span></a>'
-        for j, ((l, t_, w, r), k) in enumerate(zip(spots, pick)))
+    # ---- 04 in real life: seven photographs (tools/postcard_life.py); each card in them is a link with its name and price
+    life = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'postcard_life.json')))
+    where = [('string', 'على الحائط', 'On the wall'), ('window', 'عند النافذة', 'By the window'), ('linen', 'مع القهوة', 'With coffee'), ('fridge', 'على الثلاجة', 'On the fridge'),
+             ('shelf', 'على الرفّ', 'On the shelf'), ('night', 'قبل النوم', 'By the bed'), ('table', 'على الطاولة', 'On the table')]
+    def photo(i, k, ar, en):
+        big_ = life[k]['wide']; links = ''
+        for c in life[k]['cards']:
+            q = by[c['id']]; pr = price('postcard')
+            links += (f'<a class="lf-c" href="{piece_url("postcard", c["id"])}" style="left:{c["x"]}%;top:{c["y"]}%;width:{c["w"]}%;height:{c["h"]}%">'
+                      f'<span class="lf-tag"><span data-en="{e(q["title_en"])} · {pr}">{q["title_ar"]} · {pr}</span></span></a>')
+        return (f'<figure class="lf{" wide" if big_ else ""} reveal" style="--i:{i % 3}"><div class="lf-in"><img src="assets/pl-{k}-m.webp" srcset="assets/pl-{k}-m.webp {900 if big_ else 640}w, assets/pl-{k}.webp {1700 if big_ else 1100}w" '
+                f'sizes="{"(max-width:760px) 100vw, 840px" if big_ else "(max-width:760px) 50vw, 420px"}" alt="" loading="lazy" width="{1700 if big_ else 1100}" height="{1040 if big_ else 1375}">'
+                f'<button class="lf-z" type="button" data-lb="assets/pl-{k}.webp" data-cap="{ar}" data-en-cap="{en}" aria-label="{ar}" data-en-label="{en}"></button>{links}</div>'
+                f'<figcaption data-en="{en}">{ar}</figcaption></figure>')
+    pol = ''.join(photo(i, *w) for i, w in enumerate(where))
 
     # ---- 02 write one and send it: the card is drawn by ref.js from what is typed (and again for whoever opens its link)
     def wcard(n):
@@ -1181,14 +1188,14 @@ def build_postcards():
 
 {seam}
 
-<!-- 04 on the desk -->
+<!-- 04 in real life -->
 <section class="mocks pk-mocks" aria-labelledby="pch4">
   <div class="sec-head reveal">
     <span class="eye" data-en="In real life">في الحياة اليومية</span>
-    <h2 class="disp" id="pch4" data-en="Your cards, on the desk">بطاقاتكم على المكتب</h2>
+    <h2 class="disp" id="pch4" data-en="Your cards, in every corner">بطاقاتكم في كل زاوية</h2>
     <p data-en="Printed at home, written on, and sent to someone you love.">تطبعونها في البيت، وتكتبون عليها، وترسلونها لمن تحبّون.</p>
   </div>
-  <div class="pol-scatter" id="pols">{pol}</div>
+  <div class="lf-g" id="life">{pol}</div>
 </section>
 
 {about('عن المجموعة', 'About the collection', 'بطاقات بريدية من لوحات فرح', 'Postcards from Farah’s paintings', [
