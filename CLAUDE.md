@@ -714,6 +714,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   photograph underneath: the desk calendar (`cdp-MM`, the white stand cut out; it replaced the `cd-MM` desk photo) is torn along the rings and falls, the cards of Palestine (`pdc-MM`) and Gaza
   (`gzc-MM`) are drawn up out of the stand; it follows the hand when dragged; no WebGL or reduced motion = a plain swap. Then how to
   order, the countdown, postcards and stickers. `checks/calendars.json` passes. Next: book, story, piece.
+- Calendar page spacing (owner, 28 Dec, the reference's rhythm): `--sec` between sections, `--in` between a stage or heading and what follows it (pages.css, before `.rg`); use them, never a one-off gap.
 - Home, first section (owner, 28 Dec, latest): words on one side; on the other, with no box, three cut-out calendars on their stands
   (`.cg-st#cgs`, `cdp-*` bottles, `pdc-*` Palestine, `gzc-*` Gaza, made by `tools/calendar_trio.py`): one in front, two a little smaller (.84; the owner found big ones too much)
   behind. They go round every 4.2s and a calendar changes its month while it is at the back; a click on a back one, a dot or a swipe
