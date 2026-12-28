@@ -89,20 +89,26 @@
 <!-- 02 write a card and send it: the whole card travels inside its link, nothing is kept on the server -->
 <section class="wc" id="write" aria-labelledby="wch">
   <div class="wc-in">
-    <div class="wc-stage reveal" id="wcs"><div class="wc-card" id="wc1"><div class="pk-flip">
+    <div class="wc-stage ep reveal" id="wcs"><div class="ev ev-x" aria-hidden="true"><img class="ev-flap" src="assets/env-flap.webp" alt="" loading="lazy" draggable="false"><img class="ev-in" src="assets/env-in.webp" alt="" loading="lazy" draggable="false"></div>
+      <div class="wc-card" id="wc1"><div class="pk-flip">
         <div class="pk-face"><img data-wc="front" src="assets/t-hero.webp" srcset="assets/t-hero.webp 640w, assets/hero.webp 1300w" sizes="(max-width:1000px) 80vw, 480px" alt="" draggable="false"></div>
         <div class="pk-face pk-back wc-back" dir="ltr">
           <div class="wc-msg" data-wc="msg" dir="auto"></div>
           <div class="wc-cap" data-wc="cap"></div>
-          <div class="wc-stamp"><img data-wc="stamp" src="assets/t-hero.webp" alt="" draggable="false"></div>
-          <svg class="wc-mark" viewBox="0 0 200 100" aria-hidden="true"><defs><path id="wcp1" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
-            <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="28"/><text class="r"><textPath href="#wcp1" textLength="206">MASS &amp; GRASS · GAZA ·</textPath></text>
-            <text class="d" x="50" y="48" text-anchor="middle" data-wc="d1"></text><text class="d" x="50" y="61" text-anchor="middle" data-wc="d2"></text>
-            <path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"/></svg>
+          <div class="wc-stamp"><img data-wc="stamp" src="assets/st-hero.webp" alt="" draggable="false"></div>
+          <img class="wc-love" src="assets/pm-love.webp" alt="" loading="lazy" draggable="false">
           <div class="wc-ln"><i data-en="To">إلى</i><b data-wc="to" dir="auto"></b></div>
           <div class="wc-ln"><i data-en="From">من</i><b data-wc="from" dir="auto"></b></div>
           <div class="wc-ln"></div>
           <span class="wc-mg">MASS &amp; GRASS</span>
+        </div></div></div>
+      <div class="ev ev-y" id="ev1" aria-hidden="true"><div class="ev-flip">
+        <div class="ev-b"><img class="ev-in" src="assets/env-in.webp" alt="" loading="lazy" draggable="false"><img class="ev-pk" src="assets/env-pocket.webp" alt="" loading="lazy" draggable="false"><div class="ev-lid"><img class="ev-flap" src="assets/env-flap.webp" alt="" loading="lazy" draggable="false"></div><img class="ev-seal" src="assets/pm-seal.webp" alt="" loading="lazy" draggable="false"></div>
+        <div class="ev-f"><img class="ev-in" src="assets/env-face.webp" alt="" loading="lazy" draggable="false">
+          <p class="ev-from"><i data-en="From">من</i> <b data-wc="efrom" dir="auto"></b></p>
+          <p class="ev-to"><i data-en="To">إلى</i> <b data-wc="eto" dir="auto"></b></p>
+          <img class="ev-st" data-wc="estamp" src="assets/st-hero.webp" alt="" loading="lazy" draggable="false">
+          <div class="ev-pm"><img class="pm-ring" src="assets/pm-ring.webp" alt="" loading="lazy" draggable="false"><span data-wc="edate" dir="ltr"></span></div>
         </div></div></div></div>
     <div class="wc-form reveal" id="wcf">
       <span class="eye" data-en="Write and send">اكتبوا وأرسلوا</span>
@@ -121,7 +127,7 @@
         </div>
       </div>
       <div class="wc-step" data-step="send" hidden>
-        <p class="wc-p" id="wcready" tabindex="-1" data-en="Your card is stamped and ready. Choose how it travels.">بطاقتكم مختومة وجاهزة. اختاروا كيف تسافر.</p>
+        <p class="wc-p" id="wcready" tabindex="-1" data-en="Your card is in its envelope, stamped and sealed. Choose how it travels.">بطاقتكم في ظرفها، عليها الطابع والختم. اختاروا كيف تسافر.</p>
         <div class="wc-ways">
           <button type="button" class="wc-w" data-way="wa"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"/></svg><span data-en="WhatsApp">واتساب</span></button>
           <button type="button" class="wc-w" data-way="mail"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/><path d="M4 7l8 6 8-6"/></svg><span data-en="E-mail">البريد الإلكتروني</span></button>
@@ -141,22 +147,29 @@
     <div class="wr-in">
       <span class="eye" data-en="A card has arrived for you">وصلتكم بطاقة</span>
       <h2 class="disp" id="wrh"></h2>
-      <div class="wr-card" id="wrc" role="button" tabindex="0" aria-label="اقلبوا البطاقة" data-en-label="Turn the card over"><div class="wc-card" id="wc2"><div class="pk-flip">
+      <div class="wr-card ep" id="wrc" role="button" tabindex="0" aria-label="اقلبوا البطاقة" data-en-label="Turn the card over"><div class="ev ev-x" aria-hidden="true"><img class="ev-flap" src="assets/env-flap.webp" alt="" loading="lazy" draggable="false"><img class="ev-in" src="assets/env-in.webp" alt="" loading="lazy" draggable="false"></div>
+      <div class="wc-card" id="wc2"><div class="pk-flip">
         <div class="pk-face"><img data-wc="front" src="assets/t-hero.webp" srcset="assets/t-hero.webp 640w, assets/hero.webp 1300w" sizes="(max-width:1000px) 80vw, 480px" alt="" draggable="false"></div>
         <div class="pk-face pk-back wc-back" dir="ltr">
           <div class="wc-msg" data-wc="msg" dir="auto"></div>
           <div class="wc-cap" data-wc="cap"></div>
-          <div class="wc-stamp"><img data-wc="stamp" src="assets/t-hero.webp" alt="" draggable="false"></div>
-          <svg class="wc-mark" viewBox="0 0 200 100" aria-hidden="true"><defs><path id="wcp2" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
-            <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="28"/><text class="r"><textPath href="#wcp2" textLength="206">MASS &amp; GRASS · GAZA ·</textPath></text>
-            <text class="d" x="50" y="48" text-anchor="middle" data-wc="d1"></text><text class="d" x="50" y="61" text-anchor="middle" data-wc="d2"></text>
-            <path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"/></svg>
+          <div class="wc-stamp"><img data-wc="stamp" src="assets/st-hero.webp" alt="" draggable="false"></div>
+          <img class="wc-love" src="assets/pm-love.webp" alt="" loading="lazy" draggable="false">
           <div class="wc-ln"><i data-en="To">إلى</i><b data-wc="to" dir="auto"></b></div>
           <div class="wc-ln"><i data-en="From">من</i><b data-wc="from" dir="auto"></b></div>
           <div class="wc-ln"></div>
           <span class="wc-mg">MASS &amp; GRASS</span>
+        </div></div></div>
+      <div class="ev ev-y" id="ev2" aria-hidden="true"><div class="ev-flip">
+        <div class="ev-b"><img class="ev-in" src="assets/env-in.webp" alt="" loading="lazy" draggable="false"><img class="ev-pk" src="assets/env-pocket.webp" alt="" loading="lazy" draggable="false"><div class="ev-lid"><img class="ev-flap" src="assets/env-flap.webp" alt="" loading="lazy" draggable="false"></div><img class="ev-seal" src="assets/pm-seal.webp" alt="" loading="lazy" draggable="false"></div>
+        <div class="ev-f"><img class="ev-in" src="assets/env-face.webp" alt="" loading="lazy" draggable="false">
+          <p class="ev-from"><i data-en="From">من</i> <b data-wc="efrom" dir="auto"></b></p>
+          <p class="ev-to"><i data-en="To">إلى</i> <b data-wc="eto" dir="auto"></b></p>
+          <img class="ev-st" data-wc="estamp" src="assets/st-hero.webp" alt="" loading="lazy" draggable="false">
+          <div class="ev-pm"><img class="pm-ring" src="assets/pm-ring.webp" alt="" loading="lazy" draggable="false"><span data-wc="edate" dir="ltr"></span></div>
         </div></div></div></div>
-      <div class="ctas">
+      <div class="ctas" id="wrc0"><button type="button" class="btn ink" id="wropen" data-en="Open the envelope">افتحوا الظرف</button></div>
+      <div class="ctas" id="wrc1" hidden>
         <button type="button" class="btn ink" id="wrre" data-en="Write one back">اكتبوا ردًّا</button>
         <button type="button" class="btn ghost" id="wrall" data-en="See the postcards">تصفّحوا البطاقات</button>
       </div>

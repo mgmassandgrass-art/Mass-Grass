@@ -1043,15 +1043,27 @@ def build_postcards():
         <div class="pk-face pk-back wc-back" dir="ltr">
           <div class="wc-msg" data-wc="msg" dir="auto"></div>
           <div class="wc-cap" data-wc="cap"></div>
-          <div class="wc-stamp"><img data-wc="stamp" src="assets/t-{hero[0]}.webp" alt="" draggable="false"></div>
-          <svg class="wc-mark" viewBox="0 0 200 100" aria-hidden="true"><defs><path id="wcp{n}" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0"/></defs>
-            <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="28"/><text class="r"><textPath href="#wcp{n}" textLength="206">MASS &amp; GRASS · GAZA ·</textPath></text>
-            <text class="d" x="50" y="48" text-anchor="middle" data-wc="d1"></text><text class="d" x="50" y="61" text-anchor="middle" data-wc="d2"></text>
-            <path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"/></svg>
+          <div class="wc-stamp"><img data-wc="stamp" src="assets/st-{hero[0]}.webp" alt="" draggable="false"></div>
+          <img class="wc-love" src="assets/pm-love.webp" alt="" loading="lazy" draggable="false">
           <div class="wc-ln"><i data-en="To">إلى</i><b data-wc="to" dir="auto"></b></div>
           <div class="wc-ln"><i data-en="From">من</i><b data-wc="from" dir="auto"></b></div>
           <div class="wc-ln"></div>
           <span class="wc-mg">MASS &amp; GRASS</span>
+        </div></div></div>'''
+    # a real kraft envelope in two layers, the card between them: the inside and the open flap behind it, the pocket (then the
+    # shut flap, the seal and the address side) in front. ref.js walks the box through the steps p1..p7, and back when it is opened.
+    def pic(n, c='', lazy=' loading="lazy"'):
+        return f'<img class="{c or n}" src="assets/{n}.webp" alt=""{lazy} draggable="false">'
+    def enveloped(n):
+        return f'''<div class="ev ev-x" aria-hidden="true">{pic('env-flap', 'ev-flap')}{pic('env-in', 'ev-in')}</div>
+      {wcard(n)}
+      <div class="ev ev-y" id="ev{n}" aria-hidden="true"><div class="ev-flip">
+        <div class="ev-b">{pic('env-in', 'ev-in')}{pic('env-pocket', 'ev-pk')}<div class="ev-lid">{pic('env-flap', 'ev-flap')}</div>{pic('pm-seal', 'ev-seal')}</div>
+        <div class="ev-f">{pic('env-face', 'ev-in')}
+          <p class="ev-from"><i data-en="From">من</i> <b data-wc="efrom" dir="auto"></b></p>
+          <p class="ev-to"><i data-en="To">إلى</i> <b data-wc="eto" dir="auto"></b></p>
+          <img class="ev-st" data-wc="estamp" src="assets/st-{hero[0]}.webp" alt="" loading="lazy" draggable="false">
+          <div class="ev-pm">{pic('pm-ring')}<span data-wc="edate" dir="ltr"></span></div>
         </div></div></div>'''
     wths = ''.join(f'<button type="button" class="wc-th" data-k="{k}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{e(by[k]["title_ar"])}" '
                    f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></button>' for i, k in enumerate(hero))
@@ -1060,7 +1072,7 @@ def build_postcards():
     write = f'''<!-- 02 write a card and send it: the whole card travels inside its link, nothing is kept on the server -->
 <section class="wc" id="write" aria-labelledby="wch">
   <div class="wc-in">
-    <div class="wc-stage reveal" id="wcs">{wcard(1)}</div>
+    <div class="wc-stage ep reveal" id="wcs">{enveloped(1)}</div>
     <div class="wc-form reveal" id="wcf">
       <span class="eye" data-en="Write and send">اكتبوا وأرسلوا</span>
       <h2 class="disp" id="wch" data-en="Send a card to someone you love">أرسلوا بطاقة لمن تحبّون</h2>
@@ -1078,7 +1090,7 @@ def build_postcards():
         </div>
       </div>
       <div class="wc-step" data-step="send" hidden>
-        <p class="wc-p" id="wcready" tabindex="-1" data-en="Your card is stamped and ready. Choose how it travels.">بطاقتكم مختومة وجاهزة. اختاروا كيف تسافر.</p>
+        <p class="wc-p" id="wcready" tabindex="-1" data-en="Your card is in its envelope, stamped and sealed. Choose how it travels.">بطاقتكم في ظرفها، عليها الطابع والختم. اختاروا كيف تسافر.</p>
         <div class="wc-ways">
           <button type="button" class="wc-w" data-way="wa">{SVG['wa']}<span data-en="WhatsApp">واتساب</span></button>
           <button type="button" class="wc-w" data-way="mail">{SVG['mail']}<span data-en="E-mail">البريد الإلكتروني</span></button>
@@ -1098,8 +1110,9 @@ def build_postcards():
     <div class="wr-in">
       <span class="eye" data-en="A card has arrived for you">وصلتكم بطاقة</span>
       <h2 class="disp" id="wrh"></h2>
-      <div class="wr-card" id="wrc" role="button" tabindex="0" aria-label="اقلبوا البطاقة" data-en-label="Turn the card over">{wcard(2)}</div>
-      <div class="ctas">
+      <div class="wr-card ep" id="wrc" role="button" tabindex="0" aria-label="اقلبوا البطاقة" data-en-label="Turn the card over">{enveloped(2)}</div>
+      <div class="ctas" id="wrc0"><button type="button" class="btn ink" id="wropen" data-en="Open the envelope">افتحوا الظرف</button></div>
+      <div class="ctas" id="wrc1" hidden>
         <button type="button" class="btn ink" id="wrre" data-en="Write one back">اكتبوا ردًّا</button>
         <button type="button" class="btn ghost" id="wrall" data-en="See the postcards">تصفّحوا البطاقات</button>
       </div>

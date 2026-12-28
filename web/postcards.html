@@ -21,11 +21,11 @@
 <meta name="twitter:image" content="https://www.massandgrass.com/assets/pc-desk2.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.massandgrass.com/"},{"@type":"ListItem","position":2,"name":"Shop","item":"https://www.massandgrass.com/shop"},{"@type":"ListItem","position":3,"name":"Postcards","item":"https://www.massandgrass.com/shop/postcards"}]}</script>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/ref.css?v=c68a8c88">
-<link rel="stylesheet" href="assets/css/ref-pages.css?v=c68a8c88">
-<link rel="stylesheet" href="assets/css/ref-shop.css?v=c68a8c88">
-<link rel="stylesheet" href="assets/css/ref-glass.css?v=c68a8c88">
-<script src="assets/js/boot.js?v=c68a8c88"></script>
+<link rel="stylesheet" href="assets/css/ref.css?v=22056705">
+<link rel="stylesheet" href="assets/css/ref-pages.css?v=22056705">
+<link rel="stylesheet" href="assets/css/ref-shop.css?v=22056705">
+<link rel="stylesheet" href="assets/css/ref-glass.css?v=22056705">
+<script src="assets/js/boot.js?v=22056705"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>
@@ -103,20 +103,26 @@
 <!-- 02 write a card and send it: the whole card travels inside its link, nothing is kept on the server -->
 <section aria-labelledby="wch" class="wc" id="write">
 <div class="wc-in">
-<div class="wc-stage reveal" id="wcs"><div class="wc-card" id="wc1"><div class="pk-flip">
+<div class="wc-stage ep reveal" id="wcs"><div aria-hidden="true" class="ev ev-x"><img alt="" class="ev-flap" draggable="false" loading="lazy" src="assets/env-flap.webp"/><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-in.webp"/></div>
+<div class="wc-card" id="wc1"><div class="pk-flip">
 <div class="pk-face"><img alt="" data-wc="front" draggable="false" sizes="(max-width:1000px) 80vw, 480px" src="assets/t-hero.webp" srcset="assets/t-hero.webp 640w, assets/hero.webp 1300w"/></div>
 <div class="pk-face pk-back wc-back" dir="ltr">
 <div class="wc-msg" data-wc="msg" dir="auto"></div>
 <div class="wc-cap" data-wc="cap"></div>
-<div class="wc-stamp"><img alt="" data-wc="stamp" draggable="false" src="assets/t-hero.webp"/></div>
-<svg aria-hidden="true" class="wc-mark" viewbox="0 0 200 100"><defs><path d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0" id="wcp1"></path></defs>
-<circle cx="50" cy="50" r="46"></circle><circle cx="50" cy="50" r="28"></circle><text class="r"><textpath href="#wcp1" textlength="206">MASS &amp; GRASS · GAZA ·</textpath></text>
-<text class="d" data-wc="d1" text-anchor="middle" x="50" y="48"></text><text class="d" data-wc="d2" text-anchor="middle" x="50" y="61"></text>
-<path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"></path></svg>
+<div class="wc-stamp"><img alt="" data-wc="stamp" draggable="false" src="assets/st-hero.webp"/></div>
+<img alt="" class="wc-love" draggable="false" loading="lazy" src="assets/pm-love.webp"/>
 <div class="wc-ln"><i data-ar="إلى">To</i><b data-wc="to" dir="auto"></b></div>
 <div class="wc-ln"><i data-ar="من">From</i><b data-wc="from" dir="auto"></b></div>
 <div class="wc-ln"></div>
 <span class="wc-mg">MASS &amp; GRASS</span>
+</div></div></div>
+<div aria-hidden="true" class="ev ev-y" id="ev1"><div class="ev-flip">
+<div class="ev-b"><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-in.webp"/><img alt="" class="ev-pk" draggable="false" loading="lazy" src="assets/env-pocket.webp"/><div class="ev-lid"><img alt="" class="ev-flap" draggable="false" loading="lazy" src="assets/env-flap.webp"/></div><img alt="" class="ev-seal" draggable="false" loading="lazy" src="assets/pm-seal.webp"/></div>
+<div class="ev-f"><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-face.webp"/>
+<p class="ev-from"><i data-ar="من">From</i> <b data-wc="efrom" dir="auto"></b></p>
+<p class="ev-to"><i data-ar="إلى">To</i> <b data-wc="eto" dir="auto"></b></p>
+<img alt="" class="ev-st" data-wc="estamp" draggable="false" loading="lazy" src="assets/st-hero.webp"/>
+<div class="ev-pm"><img alt="" class="pm-ring" draggable="false" loading="lazy" src="assets/pm-ring.webp"/><span data-wc="edate" dir="ltr"></span></div>
 </div></div></div></div>
 <div class="wc-form reveal" id="wcf">
 <span class="eye" data-ar="اكتبوا وأرسلوا">Write and send</span>
@@ -135,7 +141,7 @@
 </div>
 </div>
 <div class="wc-step" data-step="send" hidden="">
-<p class="wc-p" data-ar="بطاقتكم مختومة وجاهزة. اختاروا كيف تسافر." id="wcready" tabindex="-1">Your card is stamped and ready. Choose how it travels.</p>
+<p class="wc-p" data-ar="بطاقتكم في ظرفها، عليها الطابع والختم. اختاروا كيف تسافر." id="wcready" tabindex="-1">Your card is in its envelope, stamped and sealed. Choose how it travels.</p>
 <div class="wc-ways">
 <button class="wc-w" data-way="wa" type="button"><svg viewbox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"></path><path d="M9.5 9.2c.3 2.2 2.6 4.6 5 5"></path></svg><span data-ar="واتساب">WhatsApp</span></button>
 <button class="wc-w" data-way="mail" type="button"><svg viewbox="0 0 24 24"><rect height="12" width="16" x="4" y="6"></rect><path d="M4 7l8 6 8-6"></path></svg><span data-ar="البريد الإلكتروني">E-mail</span></button>
@@ -155,22 +161,29 @@
 <div class="wr-in">
 <span class="eye" data-ar="وصلتكم بطاقة">A card has arrived for you</span>
 <h2 class="disp" id="wrh"></h2>
-<div aria-label="Turn the card over" class="wr-card" data-label-ar="اقلبوا البطاقة" id="wrc" role="button" tabindex="0"><div class="wc-card" id="wc2"><div class="pk-flip">
+<div aria-label="Turn the card over" class="wr-card ep" data-label-ar="اقلبوا البطاقة" id="wrc" role="button" tabindex="0"><div aria-hidden="true" class="ev ev-x"><img alt="" class="ev-flap" draggable="false" loading="lazy" src="assets/env-flap.webp"/><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-in.webp"/></div>
+<div class="wc-card" id="wc2"><div class="pk-flip">
 <div class="pk-face"><img alt="" data-wc="front" draggable="false" sizes="(max-width:1000px) 80vw, 480px" src="assets/t-hero.webp" srcset="assets/t-hero.webp 640w, assets/hero.webp 1300w"/></div>
 <div class="pk-face pk-back wc-back" dir="ltr">
 <div class="wc-msg" data-wc="msg" dir="auto"></div>
 <div class="wc-cap" data-wc="cap"></div>
-<div class="wc-stamp"><img alt="" data-wc="stamp" draggable="false" src="assets/t-hero.webp"/></div>
-<svg aria-hidden="true" class="wc-mark" viewbox="0 0 200 100"><defs><path d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0" id="wcp2"></path></defs>
-<circle cx="50" cy="50" r="46"></circle><circle cx="50" cy="50" r="28"></circle><text class="r"><textpath href="#wcp2" textlength="206">MASS &amp; GRASS · GAZA ·</textpath></text>
-<text class="d" data-wc="d1" text-anchor="middle" x="50" y="48"></text><text class="d" data-wc="d2" text-anchor="middle" x="50" y="61"></text>
-<path d="M102 26q12-9 24 0t24 0t24 0t24 0M102 42q12-9 24 0t24 0t24 0t24 0M102 58q12-9 24 0t24 0t24 0t24 0M102 74q12-9 24 0t24 0t24 0t24 0"></path></svg>
+<div class="wc-stamp"><img alt="" data-wc="stamp" draggable="false" src="assets/st-hero.webp"/></div>
+<img alt="" class="wc-love" draggable="false" loading="lazy" src="assets/pm-love.webp"/>
 <div class="wc-ln"><i data-ar="إلى">To</i><b data-wc="to" dir="auto"></b></div>
 <div class="wc-ln"><i data-ar="من">From</i><b data-wc="from" dir="auto"></b></div>
 <div class="wc-ln"></div>
 <span class="wc-mg">MASS &amp; GRASS</span>
+</div></div></div>
+<div aria-hidden="true" class="ev ev-y" id="ev2"><div class="ev-flip">
+<div class="ev-b"><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-in.webp"/><img alt="" class="ev-pk" draggable="false" loading="lazy" src="assets/env-pocket.webp"/><div class="ev-lid"><img alt="" class="ev-flap" draggable="false" loading="lazy" src="assets/env-flap.webp"/></div><img alt="" class="ev-seal" draggable="false" loading="lazy" src="assets/pm-seal.webp"/></div>
+<div class="ev-f"><img alt="" class="ev-in" draggable="false" loading="lazy" src="assets/env-face.webp"/>
+<p class="ev-from"><i data-ar="من">From</i> <b data-wc="efrom" dir="auto"></b></p>
+<p class="ev-to"><i data-ar="إلى">To</i> <b data-wc="eto" dir="auto"></b></p>
+<img alt="" class="ev-st" data-wc="estamp" draggable="false" loading="lazy" src="assets/st-hero.webp"/>
+<div class="ev-pm"><img alt="" class="pm-ring" draggable="false" loading="lazy" src="assets/pm-ring.webp"/><span data-wc="edate" dir="ltr"></span></div>
 </div></div></div></div>
-<div class="ctas">
+<div class="ctas" id="wrc0"><button class="btn ink" data-ar="افتحوا الظرف" id="wropen" type="button">Open the envelope</button></div>
+<div class="ctas" hidden="" id="wrc1">
 <button class="btn ink" data-ar="اكتبوا ردًّا" id="wrre" type="button">Write one back</button>
 <button class="btn ghost" data-ar="تصفّحوا البطاقات" id="wrall" type="button">See the postcards</button>
 </div>
@@ -261,12 +274,12 @@
 <div class="ft-bot"><span>© Mass &amp; Grass 2026</span><span data-ar="رُسمت في غزة، لتبقى الحكاية حيّة">Painted in Gaza, so the story stays alive</span></div>
 </footer>
 <div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="Close" data-label-ar="إغلاق"></button><figure><img alt=""><figcaption></figcaption></figure></div>
-<link rel="stylesheet" href="assets/css/thmanyah.css?v=c68a8c88">
-<script src="assets/js/routes.js?v=c68a8c88" defer></script>
-<script src="assets/js/catalog.js?v=c68a8c88" defer></script>
-<script src="assets/js/art.js?v=c68a8c88" defer></script>
-<script src="assets/js/core.js?v=c68a8c88" defer></script>
-<script src="assets/js/ev.js?v=c68a8c88" defer></script>
-<script src="assets/js/ref.js?v=c68a8c88" defer></script>
+<link rel="stylesheet" href="assets/css/thmanyah.css?v=22056705">
+<script src="assets/js/routes.js?v=22056705" defer></script>
+<script src="assets/js/catalog.js?v=22056705" defer></script>
+<script src="assets/js/art.js?v=22056705" defer></script>
+<script src="assets/js/core.js?v=22056705" defer></script>
+<script src="assets/js/ev.js?v=22056705" defer></script>
+<script src="assets/js/ref.js?v=22056705" defer></script>
 </body>
 </html>

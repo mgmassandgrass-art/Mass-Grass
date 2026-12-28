@@ -1218,7 +1218,7 @@
     var WF = $('wcf'), W1 = $('wc1'), W2 = $('wc2'), WR = $('wr'), wto = $('wcto'), wfr = $('wcfrom'), wmsg = $('wcmsg'), WMAX = 240;
     var INKS = ['#2f3f73', '#26272b', '#9c3f45'];
     var wc = { k: PK[0].id, m: '', t: '', f: '', i: 0 };
-    var wCol = $$('.wc-th').reduce(function (o, b) { o[b.dataset.k] = b.querySelector('img').getAttribute('src'); return o; }, {});
+    var wCol = $$('.wc-th').reduce(function (o, b) { o[b.dataset.k] = b.querySelector('img').getAttribute('src').replace(/t-([^\/]+)$/, 'st-$1'); return o; }, {});   // each painting's stamp
     // the large front of a painting: the pile above already names it
     var wBig = pcs.reduce(function (o, c, j) { var im = c.querySelector('img'); o[PK[j].id] = { src: im.getAttribute('src'), set: im.getAttribute('srcset') || '' }; return o; }, {});
     var wName = function (k) { var p = PK.filter(function (x) { return x.id === k; })[0]; return p ? p.n : ['', '']; };
@@ -1228,13 +1228,17 @@
     };
     var wDraw = function (card, d, ph) {
       var q = function (n) { return card.querySelector('[data-wc=' + n + ']'); }, im = q('front'), b = wBig[d.k], n = wName(d.k), day = d.d ? new Date(d.d * 864e5) : new Date();
-      if (im.getAttribute('src') !== b.src) { if (b.set) { im.srcset = b.set; im.sizes = '(max-width:1000px) 90vw, 680px'; } else { im.removeAttribute('srcset'); im.removeAttribute('sizes'); } im.src = b.src; q('stamp').src = wCol[d.k]; }
-      card.style.setProperty('--ink-c', INKS[d.i] || INKS[0]);
+      if (im.getAttribute('src') !== b.src) { if (b.set) { im.srcset = b.set; im.sizes = '(max-width:1000px) 90vw, 680px'; } else { im.removeAttribute('srcset'); im.removeAttribute('sizes'); } im.src = b.src; }
+      if (q('stamp').getAttribute('src') !== wCol[d.k]) { q('stamp').src = wCol[d.k]; }
+      var box = card.parentNode, ev = function (n) { return box.querySelector('[data-wc=' + n + ']'); };
+      box.style.setProperty('--ink-c', INKS[d.i] || INKS[0]);
+      if (ev('estamp').getAttribute('src') !== wCol[d.k]) ev('estamp').src = wCol[d.k];
+      ev('eto').textContent = d.t || T('مَن أحبّ', 'someone dear'); ev('efrom').textContent = d.f; ev('efrom').parentNode.hidden = !d.f;
+      ev('edate').textContent = pad(day.getDate()) + '.' + pad(day.getMonth() + 1) + '.' + day.getFullYear();
       q('msg').textContent = d.m || ph || ''; q('msg').classList.toggle('ph', !d.m);
       q('to').textContent = d.t; q('from').textContent = d.f;
       q('cap').textContent = T(n[0] + '، ألوان مائية لفرح الحلو', n[1] + ', watercolour by Farah Al-Helou'); q('cap').dir = EN ? 'ltr' : 'rtl';
-      q('d1').textContent = pad(day.getDate()) + '.' + pad(day.getMonth() + 1); q('d2').textContent = day.getFullYear();
-      wFit(q('msg'));
+wFit(q('msg'));
     };
     var wPaint = function () {
       wDraw(W1, wc, T('اكتبوا كلمتكم هنا، وتظهر على البطاقة بخط اليد.', 'Write here, and your words appear on the card by hand.'));
@@ -1242,8 +1246,19 @@
       $$('.wc-th').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === wc.k ? 'true' : 'false'); });
       $$('.wc-ink').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.ink === wc.i ? 'true' : 'false'); });
     };
+    // the envelope: a box stands at step 0 (the card alone) to 7 (sealed, stamped, postmarked); the css knows each step
+    var wAt = function (box, n) { for (var j = 1; j < 8; j++) box.classList.toggle('p' + j, j <= n); };
+    var wRun = function (box, steps, done) {                // [[ms to wait, step], ...]; a new run ends the one before
+      clearTimeout(box._t); box.classList.remove('over', 'still');
+      if (reduced) steps = [[0, steps[steps.length - 1][1]]];
+      var j = 0; box._end = function () { clearTimeout(box._t); box._end = null; wAt(box, steps[steps.length - 1][1]); if (done) done(); };
+      (function next() { if (j === steps.length) { box._end = null; if (done) done(); return; } box._t = setTimeout(function () { wAt(box, steps[j++][1]); next(); }, steps[j][0]); })();
+    };
+    var WB = $('wcs'), RB = $('wrc');
+    var SEAL_IT = [[850, 1], [850, 2], [850, 3], [720, 4], [520, 5], [820, 6], [1150, 7]], OPEN_IT = [[60, 4], [980, 3], [300, 2], [780, 1], [850, 0]];
     var wSide = function (back) { W1.classList.toggle('turn', back); };
     var wStep = function (n) { $$('.wc-step', WF).forEach(function (x) { x.hidden = x.dataset.step !== n; }); if (n === 'write') W1.classList.remove('stamped', 'hit'); };
+    var wUndo = function () { if (WB.classList.contains('p1') || WB._end) wRun(WB, WB.classList.contains('p5') ? [[0, 4], [760, 2], [520, 1], [420, 0]] : [[0, 1], [420, 0]]); };
     // the card <-> the link
     var wPack = function () {
       var t = JSON.stringify([wc.k, wc.m, wc.t, wc.f, wc.i, Math.floor(Date.now() / 864e5)]), b = '';
@@ -1261,23 +1276,33 @@
     };
     var wUrl = function () { return (/^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://www.massandgrass.com/postcards') + '#c=' + wPack(); };
     var wGot = null, wTm = 0, wHead = function () { if (wGot) $('wrh').textContent = wGot.f ? T('من ', 'From ') + wGot.f : T('من شخص يحبّكم', 'From someone who loves you'); };
-    var wShow = function (d) {
-      wGot = d; W2.classList.remove('turn'); W2.classList.add('stamped'); wHead();
+    var wFace = function (open) {                           // which buttons, and what a press on the picture does
+      $('wrc0').hidden = open; $('wrc1').hidden = !open;
+      RB.setAttribute('aria-label', open ? T('اقلبوا البطاقة', 'Turn the card over') : T('افتحوا الظرف', 'Open the envelope'));
+    };
+    var wShow = function (d) {                              // the envelope arrives; a press opens it, the card comes out and turns to its words
+      wGot = d; clearTimeout(wTm); clearTimeout(RB._t); RB._end = null; W2.classList.remove('turn'); W2.classList.add('stamped'); wHead(); wFace(false);
+      RB.classList.add('still'); RB.classList.remove('over'); wAt(RB, 7);
       if (!WR.open) WR.showModal();
       wDraw(W2, d); WR.focus({ preventScroll: true });
-      clearTimeout(wTm); wTm = setTimeout(function () { W2.classList.add('turn'); }, reduced ? 1200 : 2300);
+    };
+    var wUnseal = function () {
+      if (RB._end) return;
+      RB.offsetWidth; wFace(true);
+      wRun(RB, OPEN_IT, function () { clearTimeout(wTm); wTm = setTimeout(function () { wFit(W2.querySelector('.wc-msg')); W2.classList.add('turn'); }, reduced ? 1200 : 1500); });
     };
     var wHash = function () { var m = /^#c=([\w-]+)$/.exec(location.hash), d = m && m[1].length < 4000 && wOpen(m[1]); if (d) wShow(d); else if (m) toast(T('رابط البطاقة غير مكتمل. انسخوه كاملًا وافتحوه من جديد.', 'This card’s link is incomplete. Copy all of it and open it again.')); };
-    var wTurn2 = function () { clearTimeout(wTm); W2.classList.toggle('turn'); };
+    var wTurn2 = function () { if (RB._end) return; if (RB.classList.contains('p7')) { wUnseal(); return; } clearTimeout(wTm); W2.classList.toggle('turn'); };
+    $('wropen').addEventListener('click', wUnseal);
     $('wrc').addEventListener('click', wTurn2);
     $('wrc').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wTurn2(); } });
     $('wrx').addEventListener('click', function () { WR.close(); });
-    WR.addEventListener('close', function () { clearTimeout(wTm); if (/^#c=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+    WR.addEventListener('close', function () { clearTimeout(wTm); clearTimeout(RB._t); RB._end = null; if (/^#c=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); });
     var wTo = function (id) { $(id).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); };
     $('wrre').addEventListener('click', function () {
       var from = wGot && wGot.f; WR.close();
       if (from && !wto.value) { wto.value = wc.t = from; }
-      wStep('write'); wSide(true); wPaint(); wTo('write'); wmsg.focus({ preventScroll: true });
+      wStep('write'); wUndo(); wSide(true); wPaint(); wTo('write'); wmsg.focus({ preventScroll: true });
     });
     $('wrall').addEventListener('click', function () { WR.close(); wTo('all'); });
     // writing
@@ -1292,14 +1317,17 @@
       else if (b.dataset.way) wWay(b.dataset.way);
     });
     $('wcturn').addEventListener('click', function () { wSide(!W1.classList.contains('turn')); });
-    $('wcs').addEventListener('click', function () { wSide(!W1.classList.contains('turn')); });
+    WB.addEventListener('click', function () {              // while it is being sealed: straight to the end; then: the envelope's two sides
+      if (WB._end) WB._end(); else if (WB.classList.contains('p7')) WB.classList.toggle('over'); else wSide(!W1.classList.contains('turn'));
+    });
     $('wcgo').addEventListener('click', function () {
       if (!wc.m.trim()) { wmsg.classList.add('bad'); wmsg.focus(); toast(T('اكتبوا كلمتكم أولًا.', 'Write your words first.')); return; }
       var was = W1.classList.contains('turn'); wSide(true); wStep('send'); $('wcready').focus({ preventScroll: true });
       if (matchMedia('(max-width:1000px)').matches) $('wcs').scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      wRun(WB, [[was ? 60 : 700, 0]].concat(SEAL_IT));
       setTimeout(function () { W1.classList.add('stamped', 'hit'); }, was || reduced ? 60 : 700);
     });
-    $('wcback').addEventListener('click', function () { wStep('write'); wmsg.focus(); });
+    $('wcback').addEventListener('click', function () { wStep('write'); wUndo(); wmsg.focus(); });
     $('wcsee').addEventListener('click', function () { wShow(wOpen(wPack())); });
     var wWay = function (w) {
       if (w === 'img') { wSave(); return; }
@@ -1316,9 +1344,10 @@
     var wSave = function () {
       var X = 1200, Y = 800, G = 60, cv = document.createElement('canvas'), c = cv.getContext('2d'), fam = getComputedStyle(W1.querySelector('.wc-msg')).fontFamily, col = INKS[wc.i];
       var bad = function () { toast(T('تعذّر حفظ الصورة هنا. جرّبوا متصفحًا آخر.', 'The picture could not be saved here. Try another browser.')); };
-      var im = new Image();
-      im.onerror = bad;
-      im.onload = function () {
+      var im = new Image(), st = new Image(), lv = new Image(), left = 3;
+      im.onerror = st.onerror = lv.onerror = bad;
+      im.onload = st.onload = lv.onload = function () {
+        if (--left) return;
         document.fonts.load('300 50px ' + fam, wc.m + wc.t + wc.f + 'a').catch(function () {}).then(function () {
           cv.width = X + G * 2; cv.height = Y * 2 + G * 3; c.fillStyle = '#efe6d6'; c.fillRect(0, 0, cv.width, cv.height);
           var put = function (x, y, w, h) { var s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s; c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); };
@@ -1345,16 +1374,9 @@
             c.fillStyle = '#8b877d'; c.font = '400 23px ' + fam; c.fillText(a[0], EN ? 660 : 1134, a[2]); var g = c.measureText(a[0]).width + 18;
             c.fillStyle = col; c.font = '300 40px ' + fam; c.fillText(a[1], EN ? 660 + g : 1134 - g, a[2] - 4, 460 - g);
           });
-          // stamp and postmark
-          c.save(); c.shadowColor = 'rgba(60,45,25,.35)'; c.shadowBlur = 5; c.shadowOffsetY = 2; c.fillStyle = '#fff'; c.fillRect(960, 60, 174, 218); c.restore();
-          c.fillStyle = '#faf8f2'; for (var i = 0; i <= 10; i++) [[960 + 17.4 * i, 60], [960 + 17.4 * i, 278]].forEach(function (o) { c.beginPath(); c.arc(o[0], o[1], 5, 0, 7); c.fill(); });
-          for (i = 0; i <= 12; i++) [[960, 60 + 18.2 * i], [1134, 60 + 18.2 * i]].forEach(function (o) { c.beginPath(); c.arc(o[0], o[1], 5, 0, 7); c.fill(); });
-          put(976, 76, 142, 186);
-          c.translate(810, 165); c.rotate(-.14); c.globalAlpha = .78; c.strokeStyle = c.fillStyle = '#3b3f55'; c.lineWidth = 2.5; c.direction = 'ltr'; c.textAlign = 'center';
-          c.beginPath(); c.arc(0, 0, 85, 0, 7); c.moveTo(52, 0); c.arc(0, 0, 52, 0, 7);
-          [-44, -15, 14, 43].forEach(function (y) { c.moveTo(98, y); for (var x = 0; x <= 180; x += 4) c.lineTo(98 + x, y - Math.sin(x / 14) * 7); }); c.stroke();
-          c.font = '600 17px Figtree,sans-serif'; 'MASS & GRASS · GAZA · '.split('').forEach(function (ch, n) { c.save(); c.rotate(n / 22 * 6.283 - 1.4); c.fillText(ch, 0, -68); c.restore(); });
-          var t = new Date(); c.fillText(pad(t.getDate()) + '.' + pad(t.getMonth() + 1), 0, -10); c.fillText(t.getFullYear(), 0, 13);
+          // the stamp, and the mark across it
+          c.save(); c.shadowColor = 'rgba(60,45,25,.38)'; c.shadowBlur = 6; c.shadowOffsetY = 2; c.drawImage(st, 948, 52, 186, 232); c.restore();
+          c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .92; c.translate(822, 183); c.rotate(-.157); c.drawImage(lv, -150, -150 * lv.height / lv.width, 300, 300 * lv.height / lv.width); c.restore();
           cv.toBlob(function (b) {
             if (!b) return bad();
             var fl = null; try { fl = new File([b], 'mass-and-grass-card.jpg', { type: 'image/jpeg' }); } catch (e) {}
@@ -1363,7 +1385,7 @@
           }, 'image/jpeg', .9);
         }).catch(bad);
       };
-      var set = wBig[wc.k].set.split(',').pop().trim().split(' ')[0]; im.src = set || wBig[wc.k].src;
+      var set = wBig[wc.k].set.split(',').pop().trim().split(' ')[0]; im.src = set || wBig[wc.k].src; st.src = wCol[wc.k]; lv.src = W1.querySelector('.wc-love').src;
     };
     wSide(true); wPaint(); hooks.push(function () { wPaint(); wHead(); if (wGot && WR.open) wDraw(W2, wGot); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(wPaint);

@@ -83,22 +83,48 @@
   "do": "click",
   "sel": "#wcgo",
   "ms": 1300,
-  "name": "send: the postmark is on, the ways to send are out",
+  "name": "send: the love mark is on the card, the ways to send are out",
   "expect": "document.querySelector('#wc1').classList.contains('stamped') && !document.querySelector('[data-step=send]').hidden"
+ },
+ {
+  "do": "wait",
+  "ms": 1200,
+  "name": "the envelope is up and the card goes into it",
+  "expect": "document.querySelector('#wcs').classList.contains('p2') && document.getAnimations().some(a=>a.transitionProperty==='transform' && a.effect.target.id==='wc1')"
+ },
+ {
+  "do": "wait",
+  "ms": 5200,
+  "name": "shut, sealed, turned over, stamped and postmarked",
+  "expect": "document.querySelector('#wcs').classList.contains('p7') && +getComputedStyle(document.querySelector('#wcs .ev-pm')).opacity>.8 && +getComputedStyle(document.querySelector('#wcs .ev-st')).opacity===1 && document.querySelector('#wcs [data-wc=eto]').textContent==='Sara' && getComputedStyle(document.querySelector('#wc1')).visibility==='hidden'"
+ },
+ {
+  "do": "click",
+  "sel": "#wcs",
+  "ms": 1100,
+  "name": "a press turns the envelope to its seal",
+  "expect": "document.querySelector('#wcs').classList.contains('over') && getComputedStyle(document.querySelector('#wcs .ev-seal')).opacity==='1'"
  },
  {
   "do": "click",
   "sel": "#wcsee",
-  "ms": 3300,
-  "name": "as it arrives: the card comes in and turns to its words",
-  "expect": "document.querySelector('#wr').open && document.querySelector('#wc2').classList.contains('turn') && document.querySelector('#wrh').textContent.includes('Layla') && document.querySelector('#wc2 [data-wc=msg]').textContent==='See you soon'"
+  "ms": 1400,
+  "name": "as it arrives: the envelope, shut",
+  "expect": "document.querySelector('#wr').open && document.querySelector('#wrc').classList.contains('p7') && document.querySelector('#wrh').textContent.includes('Layla') && !document.querySelector('#wropen').closest('[hidden]') && document.querySelector('#wrc1').hidden"
+ },
+ {
+  "do": "click",
+  "sel": "#wropen",
+  "ms": 5600,
+  "name": "opened: the card comes out and turns to its words",
+  "expect": "!document.querySelector('#wrc').classList.contains('p1') && document.querySelector('#wc2').classList.contains('turn') && document.querySelector('#wc2 [data-wc=msg]').textContent==='See you soon' && !document.querySelector('#wrc1').hidden"
  },
  {
   "do": "click",
   "sel": "#wrre",
-  "ms": 900,
-  "name": "write one back: closed, and at the form again",
-  "expect": "!document.querySelector('#wr').open && !document.querySelector('[data-step=write]').hidden"
+  "ms": 2600,
+  "name": "write one back: closed, at the form again, the card out of its envelope",
+  "expect": "!document.querySelector('#wr').open && !document.querySelector('[data-step=write]').hidden && !document.querySelector('#wcs').classList.contains('p1')"
  },
  {
   "do": "scroll",
