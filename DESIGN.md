@@ -31,3 +31,8 @@ mimox looks (all in git history). Read this before designing anything; the desig
 
 ## Before showing a page
 `motion-check.cjs` with the page's steps, 1440 and 390 wide, both languages, no sideways scroll, no console errors, axe (WCAG AA) clean.
+
+## Between sections
+
+No dotted or dashed rules. Sections are parted by space, or by one painted road (`.rdx`, see `web/assets/js/roads.js`): at most one between two sections,
+never on pages where people pay or fill in their account. Lists use a 1px solid hair-line.

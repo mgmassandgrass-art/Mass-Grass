@@ -640,46 +640,6 @@
         if (cgVis && !document.hidden && !over && x0 === null && Date.now() - held > 7000) turn(1);
       }, 4200);
     }
-
-    // the road: a soft hill across the page; the truck keeps to it, leans with it, and its wheels turn by the distance
-    var road = $('cgroad'), svg = $('cgsvg'), trk = $('cgtruck'), veh = trk.firstElementChild, ws = $$('.w', trk);
-    var RW = 0, RH = 0, TW = 0, tx = 0, dist = 0, spd = 1, want = 1, tl = 0;
-    var ry = function (x) { return RH * (.62 + .13 * Math.sin(x / RW * 6.283 + .6) + .05 * Math.sin(x / RW * 14 + 1)); };
-    var layRoad = function (first) {
-      var k = RW ? tx / RW : .74;
-      RW = road.clientWidth; RH = road.clientHeight; TW = trk.offsetWidth; tx = k * RW;
-      var d = '';
-      for (var x = -20; x <= RW + 20; x += 20) d += (d ? 'L' : 'M') + x + ' ' + ry(x).toFixed(1);
-      svg.setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
-      $$('path', svg).forEach(function (q) { q.setAttribute('d', d); });
-      put();
-    };
-    var put = function () {
-      var a = ry(tx + TW * .18), b = ry(tx + TW * .77);
-      trk.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ((a + b) / 2).toFixed(1) + 'px) translateY(-100%) rotate(' +
-        (Math.atan2(b - a, TW * .59) * 57.3).toFixed(2) + 'deg)';
-      ws.forEach(function (w) { w.style.transform = 'rotate(' + (-dist / (TW * .085) * 57.3).toFixed(1) + 'deg)'; });
-    };
-    var roll = function (now) {
-      requestAnimationFrame(roll);
-      var dt = Math.min(.05, (now - tl) / 1000); tl = now;
-      if (!cgVis || document.hidden) return;
-      spd += (want - spd) * Math.min(1, dt * 2.2);
-      var v = RW / 19 * spd * dt;                       // about 19 seconds from side to side
-      tx -= v; dist += v;
-      if (tx < -TW - 30) tx = RW + 30;
-      put();
-    };
-    layRoad(); addEventListener('resize', layRoad);
-    if (!reduced) {
-      requestAnimationFrame(roll);
-      trk.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') want = .25; });
-      trk.addEventListener('pointerleave', function () { want = 1; });
-      trk.addEventListener('click', function () {
-        want = 3.4; veh.classList.remove('hop'); void veh.offsetWidth; veh.classList.add('hop');
-        setTimeout(function () { want = 1; }, 1500);
-      });
-    }
   })();
 
   /* ---------- home: the collections take turns on the stage (5.6s, only on screen, resting under the pointer) ---------- */

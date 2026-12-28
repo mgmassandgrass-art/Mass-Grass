@@ -1,0 +1,22 @@
+/* the painted roads between sections (roads.js); a strip repeats every 1440px and is drawn once the visitor comes near */
+.rdx{--rs:1;position:relative;direction:ltr;height:calc(182px*var(--rs));margin:0;overflow-x:clip;overflow-y:visible;pointer-events:none;background:0 100%/calc(1440px*var(--rs)) calc(92px*var(--rs)) repeat-x}
+.rdx-sea{height:calc(170px*var(--rs));background-size:calc(1440px*var(--rs)) calc(136px*var(--rs))}
+.rdx.on,html:not(.js) .rdx{background-image:url(../rd-sand.webp)}
+.rdx-sea.on{background-image:url(../rd-sea.webp)}
+/* a bottle floats: the water passes in front of its foot */
+.rdx-under{height:calc(204px*var(--rs))}
+.rdx-under.on{background-image:none}
+.rdx-under.on::after{content:"";position:absolute;inset:auto 0 0;height:calc(136px*var(--rs));pointer-events:none;background:url(../rd-sea.webp) 0 100%/calc(1440px*var(--rs)) 100% repeat-x}
+.rdx-f{position:absolute;left:0;top:0;will-change:transform;pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.rdx-b{position:absolute;inset:0}
+.rdx-b img{max-width:none;height:auto}
+.rdx-i{display:block;width:100%;position:relative}
+.rdx-p{position:absolute;will-change:transform}
+.rdx-b.bump{animation:rdBump .36s ease-in-out infinite alternate}
+.rdx-b.hop{animation:rdHop .55s cubic-bezier(.3,.7,.3,1)}
+.rdx-b.bump.hop{animation:rdHop .55s cubic-bezier(.3,.7,.3,1),rdBump .2s ease-in-out .55s infinite alternate}
+@keyframes rdBump{to{translate:0 -1.1px}}
+@keyframes rdHop{35%{transform:translateY(-16px) rotate(2deg)}70%{transform:translateY(0) rotate(-1deg)}}
+@media (max-width:639px){.rdx{--rs:.72}}
+@media (prefers-reduced-motion:reduce){.rdx-b{animation:none!important}}
+@media print{.rdx{display:none}}

@@ -146,13 +146,13 @@ def layout(kind='ref'):
     head = base[:base.index('<body>')]
     # everything up to the page's own styles stays as it is in the file; only the style and script lists differ by kind
     head = re.sub(r'<link rel="stylesheet" href="assets/css/[^"]*">\n?', '', head).replace('{{css}}', '')
-    css = {'ref': ['ref', 'ref-pages', 'ref-shop', 'ref-glass'], 'shell': ['site', 'buybox', 'mx']}[kind]
+    css = {'ref': ['ref', 'ref-pages', 'ref-shop', 'ref-glass', 'roads'], 'shell': ['site', 'buybox', 'mx', 'roads']}[kind]
     link = lambda c: f'<link rel="stylesheet" href="assets/css/{c}.css?v={{{{v}}}}">'
     lines = '\n'.join(link(c) for c in css) + '{{css}}' + ('\n' + link('shell') + '\n' + link('shell-skin') if kind == 'shell' else '')
     head = head.replace('<script src="assets/js/boot.js', lines + '\n<script src="assets/js/boot.js', 1)
     lb = ('<div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="Close" data-label-ar="إغلاق"></button>'
           '<figure><img alt=""><figcaption></figcaption></figure></div>\n') if kind == 'ref' else ''
-    js = ('routes', 'catalog', 'art', 'core', 'ev', 'ref') if kind == 'ref' else ('routes', 'catalog', 'art', 'core', 'buybox', 'mock', 'ev', 'mx')
+    js = ('routes', 'catalog', 'art', 'core', 'ev', 'ref', 'roads') if kind == 'ref' else ('routes', 'catalog', 'art', 'core', 'buybox', 'mock', 'ev', 'mx', 'roads')
     scripts = ''.join(f'\n<script src="assets/js/{s}.js?v={{{{v}}}}" defer></script>' for s in js)
     return (head + '<body>\n<a class="skip" href="#main" data-ar="انتقلوا إلى المحتوى">Skip to content</a>\n'
             + header() + '\n\n{{main}}\n\n' + footer() + '\n' + lb + '<link rel="stylesheet" href="assets/css/thmanyah.css?v={{v}}">' + scripts + '{{js}}\n</body>\n</html>\n')

@@ -778,3 +778,14 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   "opens soon" and the new home is not seen until `ONLY` is emptied (the owner's decision). On the live site the three calendar PDFs are uploaded.
 - Whole-site preview: https://claude.ai/artifact/PU8N7aF3464uGooDynzsu2 (the QR story pages are left out to stay under 512 files).
 - Only Chromium was used for testing; Safari / iPhone was never tried.
+
+## The painted roads (28 Dec 2026, NOT deployed)
+
+- The dotted lines between sections are gone. In their place `<div class="rdx" data-road="NAME" aria-hidden="true">` (`road(who)` in build.py; written by
+  hand at the end of `<main>` on the older pages): a strip laid from the washes of Farah's paintings (`rd-sand`, `rd-sea`; `tools/roads/roads.py`) with a
+  figure cut from one of her paintings travelling on it (`rf-*`; `tools/roads/figures.py`): truck, elephant (tandem), whale (girl and whale on a bike),
+  cart (the girl who pulls her home), boat, bottle, orange. Wheels turn by the distance, legs walk, oars row; pointer slows, click hops, scroll hurries.
+- One script and one stylesheet for every layout and the preview: `web/assets/js/roads.js` (sizes, speeds, where each figure touches the road) and
+  `web/assets/css/roads.css`. The two waves of the road are the same numbers in `ROAD` (js) and in `roads.py`: change both. The home hero's truck uses it too.
+- Figures keep the way they face in the painting (never mirrored). Checkout, bag, order and account pages stay quiet: plain hair-lines, no roads.
+- The preview artifact holds at most 512 files: the Figtree fallback fonts and a few images nothing names are left out of it.

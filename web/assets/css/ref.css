@@ -129,9 +129,6 @@ html:not([dir=rtl]) .eye,html:not([dir=rtl]) .ab-eye,html:not([dir=rtl]) .cc-k,h
 .hs-dot.on{width:32px}
 .hs-dot.on::before{background:var(--ink)}
 
-/* dotted rule between sections (reference: svg 30px) */
-.dots-rule{height:30px;margin:0 0 22px;background:radial-gradient(circle,var(--line-2) 1.2px,transparent 1.6px) 0 50%/14px 30px repeat-x}
-
 /* ---------- 3. collections (reference: head pad 104/40/38, h2 54.4, grid 3 x 362, gap 22, pad 8/24/24) ---------- */
 .sec-head{max-width:var(--maxw);margin:0 auto;padding:104px 40px 38px;text-align:center}
 .sec-head .disp{margin-top:20px;font-size:54.4px;line-height:1.36}

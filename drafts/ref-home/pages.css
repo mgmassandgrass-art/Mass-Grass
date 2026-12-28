@@ -550,10 +550,6 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .pv-strip button:hover{opacity:.8}
 .pv-strip button.on{opacity:1;outline-color:var(--ink);transform:translateY(-3px)}
 .pv-strip button:focus-visible{opacity:1;outline:2px solid var(--ink)}
-.pv-seam{display:block;width:100%;height:30px;margin:clamp(10px,2vw,22px) 0;color:var(--beige-ink);opacity:.55}
-.pv-seam line{stroke:currentColor;stroke-width:1.6;stroke-dasharray:1 10;stroke-linecap:round}
-@media (prefers-reduced-motion:no-preference){.pv-seam line{animation:pvStitch 3s linear infinite}}
-@keyframes pvStitch{to{stroke-dashoffset:-44}}
 .pv-k-drift>.sec-head{padding-top:clamp(52px,6vw,82px)}
 .pv-ink{display:inline-flex;margin-top:26px;padding:4px;gap:2px;border:1px solid var(--line-2);border-radius:var(--rb-o);background:var(--glass)}
 .pv-ink button{padding:8px 18px;border-radius:var(--rb);font-size:.82rem;font-weight:600;color:var(--soft);transition:background .3s,color .3s}
@@ -944,6 +940,13 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .ctas.c{justify-content:center;margin-top:clamp(28px,4vw,44px)}
 
 #more{padding-bottom:var(--sec)}
+/* a road between two sections takes its share of the gap */
+.rdx+section>.sec-head,.rdx+.pv-k-drift>.sec-head{padding-top:clamp(36px,4.4vw,64px)}
+.rdx+.wc{padding-top:calc(var(--sec)*.5)}
+.rdx+.sty-call{margin-top:clamp(36px,4.4vw,64px)}
+.rdx:has(+.cy){margin-top:calc(var(--sec)*.6)}
+.rdx+.cy{padding-top:calc(var(--sec)*.6)}
+.cg .rdx{z-index:5;margin-top:0}
 /* 05 the set: postcards rising, stickers popping on a card */
 .xc-sgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,4.4vw,72px);align-items:center}
 .xc-set{display:flex;flex-direction:column;gap:26px}
@@ -1101,18 +1104,6 @@ html:not([dir=rtl]) .cg-h{font-size:clamp(40px,4.7vw,74px);line-height:1.08}
 .js .cg.in .cg-k.s1{animation-delay:.16s}.js .cg.in .cg-k.s2{animation-delay:.28s}
 .js .cg.set .cg-k{animation:none;opacity:1}
 @keyframes cgDrop{from{opacity:0;translate:0 46px}to{opacity:1;translate:0 0}}
-.cg-road{position:relative;z-index:5;height:130px;margin-top:38px;pointer-events:none;direction:ltr}
-.cg-road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.cg-road path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.cg-road .rd{stroke:var(--beige-2);stroke-width:26}
-.cg-road .ln{stroke:#fff;stroke-width:2.5;stroke-dasharray:18 20}
-.cg-truck{position:absolute;left:0;top:0;width:clamp(104px,8.6vw,142px);cursor:pointer;pointer-events:auto;transform-origin:50% 100%;will-change:transform}
-.veh{position:relative;padding-bottom:5.5%;animation:cgBump .34s ease-in-out infinite alternate}
-.veh img{display:block;width:100%;height:auto}
-.veh .w{position:absolute;width:17%;bottom:0}
-.veh.hop{animation:cgHop .55s var(--ease),cgBump .2s ease-in-out .55s infinite alternate}
-@keyframes cgBump{to{translate:0 -1.2px}}
-@keyframes cgHop{35%{transform:translateY(-16px) rotate(2deg)}70%{transform:translateY(0) rotate(-1deg)}}
 @media (max-width:1000px) and (min-width:861px){.cg-grid{gap:28px}}
 @media (max-width:860px){
   .cg-grid{grid-template-columns:minmax(0,1fr);padding-top:14px;gap:0}
@@ -1124,10 +1115,8 @@ html:not([dir=rtl]) .cg-h{font-size:clamp(40px,4.7vw,74px);line-height:1.08}
   .cg .ctas{justify-content:center;margin-top:16px}
   .cg-st{height:min(74vw,460px);margin-top:4px}
   .cg-k{--w:min(100cqh,63cqw)}.cg-k.s1{--x:29;--s:.82}.cg-k.s2{--x:-29;--s:.82}
-  .cg-road{height:110px;margin-top:30px}
-  .cg-road .rd{stroke-width:20}
 }
-@media (prefers-reduced-motion:reduce){.cg .cg-k{opacity:1!important;animation:none!important;transition:none}.cg-in,.cg-in img{transition:none}.veh{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cg .cg-k{opacity:1!important;animation:none!important;transition:none}.cg-in,.cg-in img{transition:none}}
 
 /* ---------- smaller type, larger pictures (owner, 26 Dec 2026) ---------- */
 .hero2-h,.ph-h,.sk-h{font-size:clamp(34px,4.2vw,58px)}

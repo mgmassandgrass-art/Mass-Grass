@@ -26,7 +26,7 @@
 .pf-sum li:last-child{border-inline-end:0}
 .pf-sum b{font-weight:400;font-size:clamp(24px,2vw,32px);line-height:1.1;color:var(--blue)}
 .pf-sum span{color:var(--soft)}
-.parcel{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.parcel{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .parcel b{font-weight:400}
 .parcel .pst{padding:2px 8px;border:1px solid var(--line)}
 .parcel .pst.sent{border-color:var(--blue);color:var(--blue)}

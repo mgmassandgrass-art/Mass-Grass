@@ -240,6 +240,11 @@ def index_row(items):
   </details>'''
 
 
+def road(who):
+    """a painted road between two sections, with a figure from Farah's paintings on it (web/assets/js/roads.js)"""
+    return f'<div class="rdx" data-road="{who}" aria-hidden="true"></div>'
+
+
 def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, scripts=''):
     if WEB:
         WEB_PAGES.append((name, body))
@@ -264,6 +269,7 @@ def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, sc
 <link rel="stylesheet" href="ref.css">
 <link rel="stylesheet" href="pages.css">
 <link rel="stylesheet" href="glass.css">
+<link rel="stylesheet" href="assets/css/roads.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-title-en="{e(title_en)}">
@@ -277,6 +283,7 @@ def page(name, cur, title_ar, title_en, desc, body, layout='full', back=None, sc
 <div class="lb" id="lb" hidden><button type="button" class="lb-x" aria-label="إغلاق" data-en-label="Close"></button><figure><img alt=""><figcaption></figcaption></figure></div>
 <link rel="stylesheet" href="thmanyah.css">
 <script src="ref.js" defer></script>
+<script src="assets/js/roads.js" defer></script>
 </body>
 </html>
 '''
@@ -511,6 +518,8 @@ def build_calendars():
 </section>
 
 <!-- 01 the desk calendar -->
+{road('bottle')}
+
 <section class="xc-sec cy" id="bottles" aria-labelledby="h01">
   <div class="cy-grid">
     {stage('desk', 'cdp', 1100, 1187)}
@@ -527,6 +536,8 @@ def build_calendars():
 </section>
 
 <!-- 02 Palestine -->
+{road('cart')}
+
 <section class="xc-sec cy" id="palestine" aria-labelledby="h02">
   <div class="cy-grid flip">
     {stage('pal', 'pdc', 1100, 1187)}
@@ -543,6 +554,8 @@ def build_calendars():
 </section>
 
 <!-- 03 Places in Gaza -->
+{road('boat')}
+
 <section class="xc-sec cy" id="gaza" aria-labelledby="h03">
   <div class="cy-grid">
     {stage('gaza', 'gzc', 1100, 1187)}
@@ -660,7 +673,6 @@ def build_paintings():
         return f'<div class="pv-drow" data-dir="{d}" dir="ltr"><div class="pv-dtrack">{cells}</div></div>'
 
     half = (n + 1) // 2
-    seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
     body = f'''<script type="application/json" id="pvdata">{json.dumps(data, ensure_ascii=False)}</script>
 
 <!-- head -->
@@ -690,7 +702,7 @@ def build_paintings():
   <div class="pv-strip" id="pvst">{strip}</div>
 </section>
 
-{seam}
+{road('boat')}
 
 <!-- 02 the paintings at home: two rows that drift by themselves -->
 <section class="pv-sec pv-k-drift" aria-labelledby="ah">
@@ -911,7 +923,7 @@ def build_stickers():
   </div>
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+<div class="rdx" data-road="orange" aria-hidden="true"></div>
 
 <!-- 02 in real life -->
 <section class="mocks" aria-labelledby="mkh">
@@ -923,7 +935,7 @@ def build_stickers():
   <div class="bento tidy">{bento}</div>
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+<div class="rdx" data-road="truck" aria-hidden="true"></div>
 
 <!-- 02b try them on -->
 <section class="tr" id="try" aria-labelledby="trh">
@@ -935,7 +947,7 @@ def build_stickers():
   {trysec}
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+<div class="rdx" data-road="elephant" aria-hidden="true"></div>
 
 <!-- 03 every sticker -->
 <section class="gallery" id="all" aria-labelledby="gh">
@@ -948,7 +960,7 @@ def build_stickers():
   {fold_btn}
 </section>
 
-<div class="dots-rule" aria-hidden="true"></div>
+<div class="rdx" data-road="whale" aria-hidden="true"></div>
 
 <!-- 04 the collections -->
 <section class="shelf" id="sets" aria-labelledby="sth2">
@@ -1128,7 +1140,6 @@ def build_postcards():
   </dialog>
 </section>'''
 
-    seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
     body = f'''<script type="application/json" id="pkdata">{json.dumps(data, ensure_ascii=False)}</script>
 
 <!-- 01 the words on one side, the pile of cards in its frame on the other, every card small under them -->
@@ -1159,11 +1170,11 @@ def build_postcards():
   <ul class="pk-ths" id="pkth">{ths}</ul>
 </section>
 
-{seam}
+{road('cart')}
 
 {write}
 
-{seam}
+{road('boat')}
 
 <!-- 03 the collections -->
 <section class="shelf pk-shelf" id="sets" aria-labelledby="pch2">
@@ -1175,7 +1186,7 @@ def build_postcards():
   <div class="sv-panels">{panels}</div>
 </section>
 
-{seam}
+{road('elephant')}
 
 <!-- 03 every card -->
 <section class="gallery pk-all" id="all" aria-labelledby="pch3">
@@ -1187,7 +1198,7 @@ def build_postcards():
   <div class="pk-grid">{grid}</div>
 </section>
 
-{seam}
+{road('whale')}
 
 <!-- 04 in real life -->
 <section class="mocks pk-mocks" aria-labelledby="pch4">
@@ -1233,6 +1244,8 @@ def build_book():
 </section>
 
 <!-- intro -->
+{road('whale')}
+
 <section class="cx-intro reveal" aria-labelledby="bki">
   <span class="eye" data-en="Inside the book">داخل الكتاب</span>
   <h2 class="disp cx-h2" id="bki" data-en="Pages from the book">صفحات من الكتاب</h2>
@@ -1326,6 +1339,8 @@ def build_story():
 </section>
 
 <!-- the call -->
+{road('cart')}
+
 <section class="sty-call reveal" id="support" aria-labelledby="scl"><div class="sty-cg">
   <h2 class="disp" id="scl" data-en="Art does not bring back what was lost, but it helps us go on">الفنّ لا يعيد ما فُقد، لكنه يساعدنا على الاستمرار</h2>
   <p data-en="{e(sup['text']['en'])}">{sup['text']['ar']}</p>
