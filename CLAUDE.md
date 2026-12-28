@@ -792,8 +792,13 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 
 ## Paintings page, round 3 (28 Dec 2026, NOT deployed)
 
-- Every painting fills its frame to the edge, in its own shape, with no white border (owner): the stage uses `tf-<id>.webp`
-  (`tools/paintings_fill.py`: the scan's paper margin cut off), under a thin sheet of glass; `--a` = shape, `--kw` = width.
+- Every painting fills its frame to the edge, in its own shape, with no white border (owner): `tf-<id>.webp`
+  (`tools/paintings_fill.py`: the scan's paper margin cut off), under a thin sheet of glass.
+- First section = "the gallery wall" (owner, 28 Dec, wanted real frames; it replaced the turning 3D row): one long wall you walk along (`.hw-*` in pages.css,
+  `#pvs` / `#pvt` in ref.js: drag, swipe, arrows, keys, small pictures; it walks by itself until touched; the lamp is on over the painting in front).
+  The title is written on the wall. Frames are photographs used as CSS `border-image` (`fr-oak/walnut/gold.webp`), so any shape fits and a painting added
+  in the admin is framed by itself at the end of the wall; the wall tile, bench and olive tree are `gw-*` (`tools/gallery_wall.py`, blanks in
+  `drafts/mockups/gallery/`, Canva holder pages 65-66). Order, frame colours and what stands on the floor: `HANG`, `WOOD`, `THINGS` in `build_paintings()`.
 - New mock-ups replaced the old `pf-*-wall-l / wall-p / mk-*` set: `pf-<id>-wall.webp` and `pf-<id>-shelf.webp`, one wide wall `pw-gallery{,-m}`
   (`tools/painting_rooms.py`; blanks in `drafts/mockups/paintings/`, Canva holder pages 63-64). Ten rooms; the photo is drawn in or out across the
   frame's columns so the opening takes the painting's shape. A new painting needs a line in `ROOM`, then `tools/catalog_images.py` (piece page gallery).

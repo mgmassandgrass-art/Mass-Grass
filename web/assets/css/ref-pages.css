@@ -497,40 +497,68 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
    cubic-bezier(.22,.72,.18,1), 110ms more per step away; entrance from 240px deep at .9, dark; the name behind
    rises 1.6s; caption lines rise .9s (+.08s, +.18s); strip of thumbs 46px; seam of stitches 3s; two rows drifting
    by themselves, 27vw high (230-350px), lift 10px and tilt toward the pointer, a soft light where it is. ---------- */
-.pv-head{padding-bottom:0}
-.pv-sec{padding:0 0 clamp(30px,5vw,64px)}
-.pv-k-stage{padding-top:clamp(20px,4vw,50px);overflow:hidden}
-.pv-stage{position:relative;max-width:1320px;margin:0 auto;padding:clamp(56px,6.6vw,96px) clamp(16px,4vw,40px) 0;outline:none;
-  --cw:clamp(220px,25vw,360px);--step:calc(var(--cw)*.67)}
-.pv-stage:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
-.pv-ghost{position:absolute;inset-inline:0;top:0;height:clamp(150px,22vw,300px);overflow:hidden;text-align:center;pointer-events:none;z-index:0}
-.pv-ghost span{display:block;font-weight:800;font-size:clamp(4.4rem,15vw,13rem);line-height:1.25;white-space:nowrap;color:rgba(122,100,70,.13);letter-spacing:-.02em}
-html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-height:1.5}
-.js .pv-ghost span{opacity:0;transform:translateY(18px)}
-.js .pv-ghost span.in{animation:pvGhost 1.6s cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes pvGhost{0%{opacity:0;transform:translateY(22px);letter-spacing:.04em}100%{opacity:1;transform:none}}
-.pv-track{position:relative;z-index:1;height:calc(var(--cw)*1.34 + 54px);perspective:1500px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.pv-track:active{cursor:grabbing}
-/* a painting fills its frame to the edge, in its own shape, under a thin sheet of glass */
-.pv-card{position:absolute;top:calc(50% - 10px);left:50%;width:calc(var(--cw)*var(--kw,1.1));aspect-ratio:var(--a,1);margin-left:calc(var(--cw)*var(--kw,1.1)/-2);
-  margin-top:calc(var(--cw)*var(--kw,1.1)/var(--a,1)/-2);display:block;overflow:hidden;border-radius:12px;background:#efe6d6;cursor:pointer;
-  transform:translateX(calc(var(--d,0)*var(--step))) translateZ(calc(var(--ad,0)*-190px)) rotateY(calc(var(--d,0)*-11deg));
-  filter:brightness(calc(1 - var(--ad,0)*.022)) saturate(calc(1 - var(--ad,0)*.06));
-  box-shadow:0 0 0 1px rgba(255,255,255,.65),0 1px 2px rgba(92,70,40,.18),0 40px 60px -34px rgba(92,70,40,.6);
-  transition:transform 1.15s cubic-bezier(.22,.72,.18,1),filter 1.15s,opacity .9s,box-shadow 1.15s;
-  transition-delay:calc(var(--ad,0)*110ms)}
-.pv-card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-.pv-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(118deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.1) 22%,transparent 36%,transparent 74%,rgba(255,255,255,.12) 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -14px 24px -16px rgba(255,255,255,.45)}
-.pv-card.far{opacity:0;pointer-events:none}
-.pv-card.on{transform:translateZ(60px);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 2px 3px rgba(92,70,40,.2),0 60px 90px -40px rgba(92,70,40,.75)}
-.pv-card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.pv-light{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,250,238,.7) 50%,transparent 62%);transform:translateX(-120%)}
-.pv-card.on .pv-light{animation:pvSweep 2.2s cubic-bezier(.3,.6,.2,1) .5s both}
-@keyframes pvSweep{to{transform:translateX(120%)}}
-.js .pv-stage.pv-pre .pv-card{transform:translateZ(-240px) scale(.9);opacity:0;filter:brightness(.6)}
-.pv-cap{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;max-width:980px;margin:clamp(6px,2vw,22px) auto 0;min-height:132px}
+/* 01 the gallery wall: one long wall to walk along, every painting in a real frame, the light on the one in front */
+.hw{--H:clamp(520px,calc(100svh - 262px),800px);--u:calc(var(--H)*.6);outline:none}
+.hw:focus-visible .hw-wall{outline:2px solid var(--ink);outline-offset:-5px}
+.hw-wall{position:relative;height:var(--H);overflow:hidden;background:#ebe4d6}
+.hw-scroll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior-x:contain}
+.hw-scroll::-webkit-scrollbar{display:none}
+.hw-scroll.drag{cursor:grabbing}
+.hw-track{position:relative;isolation:isolate;box-sizing:border-box;display:flex;align-items:flex-start;gap:calc(var(--u)*.24);width:max-content;min-width:100%;height:100%;
+  padding-block:calc(var(--H)*.095) 0;padding-inline:calc(var(--edge) + min(420px,32vw)) calc(var(--edge) + 6vw);background:url(../gw-wall.webp) 0 0/auto 100% repeat-x}
+.hw-head{position:absolute;z-index:2;inset-inline-start:var(--edge);top:calc(var(--H)*.2);width:min(420px,29vw);pointer-events:none;transform:translateX(var(--sx,0px))}
+.hw-head h1{margin-top:14px;font-size:clamp(27px,2.8vw,44px);line-height:1.38}
+.hw-head p{max-width:330px;margin-top:16px;font-size:15.5px;line-height:1.95;color:var(--soft)}
+.hw-col{position:relative;flex:none;height:var(--u);display:flex;flex-direction:column;justify-content:center}
+.hw-col.two{justify-content:space-between}
+.hw-col.two .pv-card:first-child{align-self:flex-start}
+.hw-col.two .pv-card:last-child{align-self:flex-end}
+.hw-col.two .pv-card:first-child:not(:last-child){margin-inline-end:calc(var(--u)*.14)}
+.hw-col.two .pv-card:last-child:not(:first-child){margin-inline-start:calc(var(--u)*.14)}
+.pv-card{position:relative;flex:none;display:block;width:calc(var(--u)*var(--w,.8));aspect-ratio:var(--a,1);--fw:calc(var(--u)*.044);cursor:pointer;
+  transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.two .pv-card{--fw:calc(var(--u)*.034)}
+/* the lamp over a painting: it comes up when you stand in front of it */
+.pv-card::before{content:"";position:absolute;z-index:-1;inset:-34% -42% -30%;pointer-events:none;opacity:0;transition:opacity 1.1s;
+  background:radial-gradient(closest-side,rgba(255,250,236,.98),rgba(255,248,230,.72) 52%,rgba(255,248,230,0))}
+.pv-card.on::before{opacity:1}
+.hw-pic{position:absolute;inset:-1px;overflow:hidden;background:#e4d9c6}
+.hw-pic img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;transition:filter 1.1s;filter:brightness(.93) saturate(.95)}
+.on .hw-pic img,.pv-card:hover .hw-pic img{filter:none}
+/* glass, and the frame's own shade on it */
+.hw-pic::after{content:"";position:absolute;inset:0;box-shadow:inset 3px 5px 10px -3px rgba(48,34,16,.5),inset 0 0 0 1px rgba(48,34,16,.16);
+  background:linear-gradient(115deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 24%,transparent 38%,transparent 76%,rgba(255,255,255,.1));background-size:220% 100%;background-position:calc(var(--gx,50)*1%) 0;transition:background-position .5s}
+.hw-fr{position:absolute;inset:calc(var(--fw)*-1);border:var(--fw) solid transparent;pointer-events:none;
+  box-shadow:0 1px 2px rgba(58,42,20,.45),3px 10px 14px -4px rgba(58,42,20,.38),10px 34px 44px -16px rgba(58,42,20,.42);transition:box-shadow .9s}
+.hw-oak{border-image:url(../fr-oak.webp) 56 57 56 57 stretch}
+.hw-walnut{border-image:url(../fr-walnut.webp) 81 79 80 80 stretch}
+.hw-gold{border-image:url(../fr-gold.webp) 65 64 65 65 stretch}
+/* the little paper name beside a painting */
+.hw-lb{position:absolute;top:calc(100% + var(--fw) + 11px);inset-inline-start:calc(var(--fw)*-1);padding:4px 9px;background:#fffdf8;color:var(--soft);font-size:11.5px;font-weight:500;line-height:1.5;white-space:nowrap;
+  box-shadow:0 1px 1px rgba(58,42,20,.28),1px 4px 6px -2px rgba(58,42,20,.24);transition:color .5s}
+.on .hw-lb,.pv-card:hover .hw-lb{color:var(--ink)}
+.two .hw-lb{top:calc(100% + var(--fw) + 7px);padding:2px 8px;font-size:11px}
+.two .pv-card:last-child .hw-lb{inset-inline:auto calc(var(--fw)*-1)}
+.pv-card:hover{transform:perspective(1100px) translateZ(18px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition-duration:.35s;z-index:2}
+.pv-card:hover .hw-fr{box-shadow:0 1px 2px rgba(58,42,20,.4),6px 20px 24px -8px rgba(58,42,20,.36),16px 56px 60px -20px rgba(58,42,20,.46)}
+.pv-card:focus-visible{outline:none}
+.pv-card:focus-visible .hw-fr{outline:2px solid var(--ink);outline-offset:4px}
+/* on the floor, nearer to you than the wall: they pass a little faster */
+.hw-th{position:relative;z-index:3;flex:none;align-self:flex-start;width:0;height:0;margin-inline-end:calc(var(--u)*-.24);pointer-events:none}
+.hw-th img{position:absolute;display:block;max-width:none;transform:translateX(calc(-50% + var(--px,0px)))}
+.hw-th::before{content:"";position:absolute;transform:translateX(calc(-50% + var(--px,0px)));background:radial-gradient(closest-side,rgba(70,48,22,.5),rgba(70,48,22,0))}
+.hw-bench img{width:calc(var(--H)*.66);left:0;top:calc(var(--H)*.705)}
+.hw-bench::before{width:calc(var(--H)*.72);height:calc(var(--H)*.035);left:0;top:calc(var(--H)*.838)}
+.hw-tree{width:calc(var(--u)*.4);margin-inline-end:0}
+.hw-tree img{height:calc(var(--H)*.68);width:auto;left:50%;top:calc(var(--H)*.175)}
+.hw-tree::before{width:calc(var(--H)*.26);height:calc(var(--H)*.04);left:52%;top:calc(var(--H)*.835)}
+/* the lights come up when you arrive, and the paintings settle on the wall one after another */
+.hw-wall::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(66,48,24,.34),rgba(66,48,24,.16));mix-blend-mode:multiply;opacity:0;transition:opacity 1.8s .15s}
+.js .pv-pre .hw-wall::after{opacity:1}
+.js .hw .hw-col{transition:opacity .8s,transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(min(var(--n,0),6)*110ms + .1s)}
+.js .pv-pre .hw-col{opacity:0;transform:translateY(-16px)}
+.hw-foot{margin-inline:var(--edge)}
+.pv-cap{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding-top:22px;min-height:118px}
 .pv-cap-txt{flex:1 1 0;min-width:0}
 .pv-no{display:block;font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--beige-ink);margin-bottom:8px;font-variant-numeric:tabular-nums}
 .pv-cap-txt h2{font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.25;margin:0 0 8px}
@@ -540,15 +568,14 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .js .pv-cap-txt.in>h2{animation-delay:.08s}
 .js .pv-cap-txt.in>p{animation-delay:.18s}
 @keyframes pvRise{to{opacity:1;transform:none}}
-.pv-cap-act{display:flex;flex-direction:column;align-items:flex-end;gap:18px;flex:0 0 auto}
+.pv-cap-act{display:flex;align-items:center;gap:12px;flex:0 0 auto}
 .pv-arrows{display:flex;align-items:center;gap:14px}
 .pv-arrows .arr{border-radius:var(--rb);border-color:var(--line-2)}
 .pv-bar{width:120px;height:1px;background:var(--line-2);position:relative}
 .pv-bar i{position:absolute;inset-block:-1px;inset-inline-start:0;background:var(--ink);transition:width .6s var(--ease)}
-.pv-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;max-width:980px;margin:clamp(26px,4vw,44px) auto 0;padding:6px clamp(16px,4vw,40px) 14px;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.pv-strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:clamp(18px,2vw,28px);padding:6px 4px 14px}
 .pv-strip::-webkit-scrollbar{display:none}
-.pv-strip button{flex:0 0 auto;width:46px;aspect-ratio:4/5;border-radius:2px;overflow:hidden;background:#fff;opacity:.42;outline:1px solid transparent;outline-offset:2px;transition:opacity .5s,outline-color .5s,transform .5s}
+.pv-strip button{flex:1 0 40px;max-width:52px;aspect-ratio:4/5;border-radius:2px;overflow:hidden;background:#fff;opacity:.42;outline:1px solid transparent;outline-offset:2px;transition:opacity .5s,outline-color .5s,transform .5s}
 .pv-strip button img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .pv-strip button:hover{opacity:.8}
 .pv-strip button.on{opacity:1;outline-color:var(--ink);transform:translateY(-3px)}
@@ -584,23 +611,29 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .pv-dname{font-weight:700;font-size:.98rem;color:var(--ink);opacity:.72;transition:opacity .5s,color .5s}
 .pv-ditem:hover .pv-dname{opacity:1;color:var(--beige-ink)}
 @media (max-width:760px){
-  .pv-stage{--cw:min(62vw,270px);--step:calc(var(--cw)*.66);padding:64px 0 0}
-  .pv-cap{flex-direction:column;align-items:stretch;gap:18px;padding:0 22px;min-height:0}
-  .pv-cap-txt{min-height:150px}
-  .pv-cap-act{flex-direction:row;align-items:center;justify-content:space-between}
-  .pv-cap-act{gap:12px}
+  .hw{--H:clamp(560px,calc(100svh - 150px),700px);--u:calc(var(--H)*.42)}
+  .hw-head{top:26px;inset-inline:var(--gut);width:auto;transform:none;text-align:center}
+  .hw-head h1{margin-top:6px;font-size:33px}.hw-head p{max-width:none;margin-top:8px;font-size:14px;line-height:1.75}
+  .hw-track{padding-top:calc(var(--H)*.335);padding-inline:12vw;gap:calc(var(--u)*.26)}
+  .pv-card{width:min(calc(var(--u)*var(--w,.8)),72vw)}
+  .two .pv-card{width:calc(var(--u)*var(--w,.8)*.93)}
+  .hw-tree img{height:calc(var(--H)*.5);top:calc(var(--H)*.4)}
+  .hw-bench img{width:calc(var(--H)*.5);top:calc(var(--H)*.87)}.hw-bench::before{width:calc(var(--H)*.54);top:calc(var(--H)*.965)}
+  .hw-wall{background-color:#ebe4d6}
+  .pv-cap{flex-direction:column;align-items:stretch;gap:18px;padding:22px 0 0;min-height:0}
+  .pv-cap-txt{min-height:112px}
+  .pv-cap-act{gap:10px;flex-wrap:wrap;justify-content:space-between}
+  .pv-cap-act .btn.ghost{order:3;flex:1 0 100%}
   .pv-cap-act .btn{flex:0 1 auto;min-width:0;height:auto;min-height:44px;white-space:nowrap}
   .pv-arrows{gap:10px;flex:none}
   .pv-bar{display:none}
-  .pv-strip button{width:38px}
+  .pv-strip button{flex-basis:38px}
 }
 @media (max-width:620px){.pv-drift{--dh:250px}.pw{border-radius:16px}.pw-in{width:170%;margin-inline-start:-35%}.pv-dname{font-size:.86rem}}
 @media (prefers-reduced-motion:reduce){
-  .pv-card,.pv-dfig,.pv-strip button,.pv-drift{transition:none!important}
-  .pv-light{display:none}
-  .js .pv-ghost span,.js .pv-cap-txt>*{opacity:1!important;transform:none!important;animation:none!important}
-  .js .pv-stage.pv-pre .pv-card{transform:translateX(calc(var(--d,0)*var(--step))) translateZ(calc(var(--ad,0)*-190px)) rotateY(calc(var(--d,0)*-11deg));opacity:1;filter:none}
-  .js .pv-stage.pv-pre .pv-card.on{transform:translateZ(60px)}
+  .pv-card,.pv-card *,.pv-card::before,.hw-col,.hw-wall::after,.pv-dfig,.pv-strip button,.pv-drift{transition:none!important}
+  .js .pv-cap-txt>*{opacity:1!important;transform:none!important;animation:none!important}
+  .pv-card:hover{transform:none}
 }
 
 /* ---------- postcards, round 2 (18 Dec 2026): measured against the reference's city-stamps page
@@ -1294,7 +1327,7 @@ html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;
 
 /* ---------- one pair of edges for the whole site (owner, 28 Dec 2026): header, sections and footer all start and end on the same lines ---------- */
 :root{--gut:clamp(18px,5vw,64px);--edge:max(var(--gut),calc(50% - 640px))}
-body :is(.st-in,.ann-in,.hd-row,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pv-stage,.pk-in,.pk-ths,.wc-in,.pk-grid,.pk-g,.lf-g,.pw,.xc-hero,.rg,.xc-sec,.xc-final,.xc-row,.tr-stage){
+body :is(.st-in,.ann-in,.hd-row,.hero2-grid,.cg-grid,.sec-head,.cgrid,.about,.phead,.x-hero,.cx-grid,.cx-intro,.cx-wall,.pc-row,.pc-wrap,.bento,.bento.tidy,.gc-grid,.sv-tabs-wrap,.sv-panel,.pk-in,.pk-ths,.wc-in,.pk-grid,.pk-g,.lf-g,.pw,.xc-hero,.rg,.xc-sec,.xc-final,.xc-row,.tr-stage){
   width:auto;max-width:none;margin-inline:var(--edge);padding-inline:0}
 body .st-in{padding-inline:clamp(14px,4vw,24px)}
 @media (max-width:1000px){body .pk-hero .pk-ths{margin-inline:0;padding-inline:var(--edge)}}

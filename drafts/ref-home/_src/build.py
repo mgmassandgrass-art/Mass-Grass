@@ -637,17 +637,35 @@ def build_paintings():
     pr = price('painting')
     line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A3.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A3.'
 
-    # ---- 01 the stage: every painting as a print on its white sheet, placed by ref.js (--d, --ad)
-    def size(i):
-        """width in --cw: every painting keeps its own shape and about the same area"""
+    # ---- 01 the wall: every painting framed on one long gallery wall (real photographs, tools/gallery_wall.py).
+    # A column holds one painting, or two hung one above the other; ref.js walks along it. New paintings go at the end by themselves.
+    HANG = [['hero'], ['sparklers'], ['dovegirl', 'boattop'], ['guitar'], ['blueflowers', 'house'], ['pmoon'], ['waves'], ['seafish'], ['hill'],
+            ['pcartgirl', 'pflower'], ['alley'], ['bikeride'], ['pelephant'], ['snowglobe'], ['deirbalah'], ['psea'], ['pmoonsleep'], ['boatman']]
+    WOOD = {'sparklers': 'gold', 'boattop': 'oak', 'pmoon': 'gold', 'house': 'oak', 'pmoonsleep': 'gold', 'dovegirl': 'walnut', 'hill': 'walnut',
+            'guitar': 'walnut', 'blueflowers': 'gold', 'alley': 'walnut', 'pelephant': 'walnut', 'deirbalah': 'walnut', 'pcartgirl': 'walnut'}
+    THINGS = {2: 'bench', 5: 'tree', 9: 'bench', 13: 'tree', 16: 'bench'}   # what stands on the floor before a column
+    by = {p['id']: p for p in ps}
+    hang = [[i for i in c if i in by] for c in HANG]; hung = [i for c in hang for i in c]
+    hang = [c for c in hang if c] + [[p['id']] for p in ps if p['id'] not in hung]
+    ps = [by[i] for c in hang for i in c]
+    at = {p['id']: i for i, p in enumerate(ps)}
+
+    def framed(p, two):
+        """--a the painting's own shape, --w its width in --u (the height of the hanging space)"""
+        i, k = p['id'], at[p['id']]
         w, h = pic_size(f'tf-{i}.webp'); a = w / h
-        return f'--a:{a:.4f};--kw:{(a ** .5) * 1.1:.3f}'
-    cards = ''.join(
-        f'<a href="{piece_url("painting", p["id"])}" class="pv-card{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
-        f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="{size(p["id"])};--d:{0 if i == 0 else 9};--ad:{0 if i == 0 else 4}">'
-        f'<img src="assets/tf-{p["id"]}.webp" alt="" draggable="false"{"" if i < 4 or i > n - 4 else " loading=lazy"}>'
-        f'<span class="pv-light" aria-hidden="true"></span></a>'
-        for i, p in enumerate(ps))
+        hh = .43 if two else min(.96, 1.3 / a, .84 if .87 < a < 1.2 else 1)
+        return (f'<a href="{piece_url("painting", i)}" class="pv-card{" on" if k == 0 else ""}" data-i="{k}" draggable="false" '
+                f'aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}" style="--a:{a:.4f};--w:{hh * a:.3f}">'
+                f'<span class="hw-pic"><img src="assets/tf-{i}.webp" alt="" draggable="false"{"" if k < 5 else " loading=lazy"}></span>'
+                f'<span class="hw-fr hw-{WOOD.get(i, "oak")}" aria-hidden="true"></span>'
+                f'<span class="hw-lb" data-en="{e(p["title_en"])}">{p["title_ar"]}</span></a>')
+
+    def thing(k):
+        t = THINGS.get(k)
+        return f'<span class="hw-th hw-{t}" aria-hidden="true"><img src="assets/gw-{t}.webp" alt="" draggable="false" loading="lazy"></span>' if t else ''
+    cards = ''.join(f'{thing(k)}<div class="hw-col{" two" if len(c) > 1 else ""}" style="--n:{k}">{"".join(framed(by[i], len(c) > 1) for i in c)}</div>'
+                    for k, c in enumerate(hang))
     strip = ''.join(
         f'<button type="button" class="{"on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
         f'<img src="assets/{"tf" if p["id"] == "guitar" else "t"}-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
@@ -691,18 +709,17 @@ def build_paintings():
         for c in json.load(open(os.path.join(HERE, 'painting_wall.json')))['spots'] for q in ps if q['id'] == c['id'])
     body = f'''<script type="application/json" id="pvdata">{json.dumps(data, ensure_ascii=False)}</script>
 
-<!-- head -->
-<section class="phead pv-head" aria-labelledby="ph">
-  <span class="eye" data-en="An open gallery · watercolour on paper">معرض مفتوح · ألوان مائية على ورق</span>
-  <h1 class="disp ph-h" id="ph"><span data-en="Gaza by the sea,">غزة على البحر،</span><br><span class="acc" data-en="painting by painting">لوحةً لوحة</span></h1>
-  <p class="ph-lead" data-en="{n} watercolours: the sea, the alleys, home, and the girls who dream in them.">{n} لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها.</p>
-</section>
-
-<!-- 01 the stage -->
-<section class="pv-sec pv-k-stage" aria-label="المعرض" data-en-label="The gallery">
-  <div class="pv-stage pv-pre" id="pvs" tabindex="0" aria-roledescription="carousel" aria-label="اللوحات" data-en-label="The paintings">
-    <div class="pv-ghost" aria-hidden="true"><span id="pvg">{ps[0]['title_ar']}</span></div>
-    <div class="pv-track" id="pvt">{cards}</div>
+<!-- 01 the gallery wall -->
+<section class="hw pv-pre" id="pvs" tabindex="0" aria-roledescription="carousel" aria-labelledby="ph">
+  <div class="hw-wall">
+    <div class="hw-head">
+      <span class="eye" data-en="An open gallery · watercolour on paper">معرض مفتوح · ألوان مائية على ورق</span>
+      <h1 class="disp" id="ph"><span data-en="Gaza by the sea,">غزة على البحر،</span><br><span class="acc" data-en="painting by painting">لوحةً لوحة</span></h1>
+      <p data-en="{n} watercolours: the sea, the alleys, home, and the girls who dream in them.">{n} لوحة مائية: البحر والأزقة والبيت، والفتيات اللواتي يحلمن فيها.</p>
+    </div>
+    <div class="hw-scroll" id="pvt"><div class="hw-track">{cards}</div></div>
+  </div>
+  <div class="hw-foot">
     <div class="pv-cap">
       <div class="pv-cap-txt in" id="pvc" aria-live="polite">
         <span class="pv-no" id="pvno">01 / {pad(n)}</span>
@@ -710,12 +727,13 @@ def build_paintings():
         <p data-en="{e(line_en)}">{line_ar}</p>
       </div>
       <div class="pv-cap-act">
+        <a class="btn ghost" id="pvsee" href="#pvs" data-en="See it closer">شاهدوها عن قرب</a>
         <button type="button" class="btn ink" id="pvadd" data-add="painting:{ps[0]['id']}" data-en="Add to bag · {pr}">أضيفوها إلى السلة · {pr}</button>
         <div class="pv-arrows"><button type="button" class="arr" data-pvd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button><span class="pv-bar" aria-hidden="true"><i id="pvbar" style="width:{100 / n:.3f}%"></i></span><button type="button" class="arr" data-pvd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button></div>
       </div>
     </div>
+    <div class="pv-strip" id="pvst">{strip}</div>
   </div>
-  <div class="pv-strip" id="pvst">{strip}</div>
 </section>
 
 {road('boat')}
