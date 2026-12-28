@@ -716,6 +716,10 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   brings it forward, the front one opens its page. The pointer shows name and price in the stickers' own chip (`.cg-tag` = `.ws-ord`),
   tilted 5 degrees; on touch the front one always shows it. Farah's lemon truck (`truck-l`, the owner calls it "الباص") drives under it.
   Tried and dropped: stickers round one calendar; three in an equal row; a beige frame with calendars hanging from a wire.
+- Home, second section (owner, 28 Dec, after the reference's hero): five scenes take turns on one stage every 5.6s (`home_scenes()` in
+  build.py puts them in place of `%HS%`; `.hc-*` in pages.css; code in ref.js): eleven small stickers slapped on, peeling under the pointer;
+  six postcards posted in, turning to their backs; five paintings opening as a fan; the three calendars swinging in, their months turning
+  over the top under the pointer; a mixed table (`.hc-mix`). Dots, swipe; on phones the pieces show their trick by themselves.
 - One pair of edges for the whole site (owner, 28 Dec): `--gut` / `--edge` at the end of `pages.css` (5vw, 18-64px; content at most
   1280px) for header, sections and footer of the reference pages; `--mx-side` in `web/assets/css/mx.css` is the same for the older
   pages. New containers go in that list; never give a section its own max-width or side padding.

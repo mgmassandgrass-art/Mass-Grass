@@ -347,11 +347,11 @@ html:not([dir=rtl]) .pc-back i{transform:scaleX(-1)}
 .pl-die .pl-flap i{-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
 .pl-round .pl-flap i{border-radius:50%}
 /* what lifts it: the wall, the grid, the collections, the try-it sheet and stickers already stuck on */
-.ws:hover .pl,.ws:focus-visible .pl,.gc-pic:hover .pl,.gc-pic:focus-visible .pl,.tr-s:hover .pl,.tr-s:focus-visible .pl,.tr-p:hover .pl,.tr-p:focus-visible .pl{--p:1;
+.ws:hover .pl,.ws:focus-visible .pl,.gc-pic:hover .pl,.gc-pic:focus-visible .pl,.tr-s:hover .pl,.tr-s:focus-visible .pl,.tr-p:hover .pl,.tr-p:focus-visible .pl,.k-stk:hover .pl,.k-stk:focus-visible .pl,.k-stk.play .pl{--p:1;
   transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(-1.6deg) scale(1.035)}
-.ws:hover .pl.pl-l,.ws:focus-visible .pl.pl-l,.gc-pic:hover .pl.pl-l,.gc-pic:focus-visible .pl.pl-l,.tr-s:hover .pl.pl-l,.tr-p:hover .pl.pl-l{
+.ws:hover .pl.pl-l,.ws:focus-visible .pl.pl-l,.gc-pic:hover .pl.pl-l,.gc-pic:focus-visible .pl.pl-l,.tr-s:hover .pl.pl-l,.tr-p:hover .pl.pl-l,.k-stk:hover .pl.pl-l{
   transform:perspective(620px) rotateX(-9deg) translateY(-6px) rotate(1.6deg) scale(1.035)}
-.ws:hover .pl-pic,.ws:focus-visible .pl-pic,.gc-pic:hover .pl-pic,.gc-pic:focus-visible .pl-pic,.tr-s:hover .pl-pic,.tr-p:hover .pl-pic{
+.ws:hover .pl-pic,.ws:focus-visible .pl-pic,.gc-pic:hover .pl-pic,.gc-pic:focus-visible .pl-pic,.tr-s:hover .pl-pic,.tr-p:hover .pl-pic,.k-stk:hover .pl-pic,.k-stk.play .pl-pic{
   filter:drop-shadow(0 2px 2px rgba(29,30,33,.14)) drop-shadow(0 30px 28px rgba(84,64,36,.34))}
 .ws-glow,.gc-glow{position:absolute;inset:12%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,75,.55),transparent);opacity:0;filter:blur(20px);transition:opacity .35s;pointer-events:none}
 .ws:hover .ws-glow,.ws:focus-visible .ws-glow{opacity:1}
@@ -1074,6 +1074,68 @@ html:not([dir=rtl]) .cg-h{font-size:clamp(40px,4.7vw,74px);line-height:1.08}
 html .hand,html:not([dir=rtl]) :is(.eye,.ab-eye,.cc-k,.hs-eye){letter-spacing:0;text-transform:none}
 :is(.eye,.ab-eye,.hs-eye){font-size:16px;color:var(--soft)}
 .cc-k{font-size:14.5px}
+
+/* ---------- home: the collections, one scene at a time; each comes in and answers the pointer in its own way ---------- */
+.hs-stage{height:auto;aspect-ratio:4/3;max-height:min(600px,calc(100svh - 190px));width:100%;direction:ltr;container-type:inline-size}
+.hc{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.hc.on{visibility:visible;opacity:1;transition:opacity .2s}
+.hc-i{position:absolute;width:calc(var(--w)*1%);transform:rotate(var(--r));outline:none;z-index:calc(1 + var(--k))}
+.hc-i:hover,.hc-i:focus-visible,.hc-i.play{z-index:40}
+.hc-a,.hc-b{display:block}
+.hc-i:focus-visible .hc-b{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.hc-print{display:block;width:100%;height:auto;background:#fff;padding:5%;border-radius:2px;box-shadow:0 1px 1px rgba(92,70,40,.14),0 22px 34px -16px rgba(92,70,40,.5);transition:box-shadow .4s}
+.hc-print.bk{padding:0}
+/* stickers: slapped on one after the other */
+.js .hc-stk.on .hc-a{animation:hcSlap .62s cubic-bezier(.2,.9,.3,1.15) backwards;animation-delay:calc(var(--k)*75ms)}
+@keyframes hcSlap{0%{opacity:0;transform:perspective(700px) translateY(-34px) rotateX(38deg) scale(1.5)}60%{opacity:1;transform:perspective(700px) scale(.95)}100%{opacity:1;transform:none}}
+.hc .k-stk .pl{--amt:.26}
+/* postcards: posted in from the corner, and turned over by the pointer */
+.k-card .hc-b{position:relative;aspect-ratio:3/2;perspective:900px;transition:transform .45s var(--ease)}
+.k-card:hover .hc-b,.k-card:focus-visible .hc-b,.k-card.play .hc-b{transform:translateY(-8px) scale(1.06)}
+.k-card:hover .pk-flip,.k-card:focus-visible .pk-flip,.k-card.play .pk-flip{transform:rotateY(180deg)}
+.k-card .pk-face{box-shadow:0 1px 1px rgba(92,70,40,.14),0 18px 26px -12px rgba(92,70,40,.45)}
+.js .hc-card.on .hc-a{animation:hcPost 1s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(var(--k)*110ms)}
+@keyframes hcPost{0%{opacity:0;transform:translate(-46cqw,-30cqw) rotate(-26deg) scale(.8)}35%{opacity:1}100%{opacity:1;transform:none}}
+/* paintings: a closed pile that opens as a fan; the one under the pointer slides up out of it */
+.hc-art .hc-i{transform-origin:50% 112%}
+.hc-art .hc-b{transition:transform .5s var(--ease)}
+.hc-art .hc-i:hover .hc-b,.hc-art .hc-i:focus-visible .hc-b,.hc-art .hc-i.play .hc-b{transform:translateY(-14%)}
+.hc-art .f3:hover .hc-b{transform:translateY(-3%)}
+.hc-art .hc-i:hover{z-index:4}.hc-art .f3,.hc-art .f3:hover{z-index:5}
+.js .hc-art.on .hc-i{animation:hcFan 1.25s cubic-bezier(.3,1.25,.4,1) .3s backwards}
+.js .hc-art.on .hc-a{animation:hcRise .6s var(--ease) backwards;animation-delay:calc(var(--k)*50ms)}
+@keyframes hcFan{from{transform:rotate(0)}}
+@keyframes hcRise{from{opacity:0;transform:translateY(60px)}}
+/* calendars: dropped in with a swing; under the pointer the months turn over the top, one after another */
+.k-cal .hc-b{perspective:1300px;transition:transform .5s var(--ease)}
+.k-cal:hover .hc-b,.k-cal:focus-visible .hc-b,.k-cal.play .hc-b{transform:translateY(-6px)}
+.hc-pgs{position:relative;display:block;width:100%;transform-style:preserve-3d;box-shadow:0 26px 34px -16px rgba(92,70,40,.5),2px 2px 0 #f3eee4,3px 3px 0 #ddd3c1,5px 5px 0 #f6f2ea,6px 6px 0 #d9cfbd}
+.hc-pg{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;background:#fff}
+.hc-pg img{display:block;width:100%;height:100%;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hc-pg::after{content:"";position:absolute;inset:0;background:linear-gradient(#efe8db,#fff);transform:rotateX(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hc-pg.up{z-index:2}
+.hc-pg.go{animation:hcTurn .75s cubic-bezier(.45,.05,.5,1) forwards}
+@keyframes hcTurn{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:rotateX(168deg);opacity:0}}
+.js .hc-cal.on .hc-a{transform-origin:50% -10%;animation:hcSwing 1.5s cubic-bezier(.3,.7,.3,1) backwards;animation-delay:calc(var(--k)*140ms)}
+@keyframes hcSwing{0%{opacity:0;transform:translateY(-60%) rotate(9deg)}35%{opacity:1;transform:rotate(-5deg)}62%{transform:rotate(3deg)}82%{transform:rotate(-1.2deg)}100%{transform:none}}
+/* a bit of everything: tossed on the table */
+.hc-mix .k-art .hc-b{transition:transform .45s var(--ease)}
+.hc-mix .k-art:hover .hc-b,.hc-mix .k-art:focus-visible .hc-b{transform:translateY(-8px) scale(1.04)}
+.js .hc-mix.on .hc-a{animation:hcToss 1s cubic-bezier(.2,.75,.3,1) backwards;animation-delay:calc(var(--k)*120ms)}
+.hc-mix .hc-i:nth-child(even){--tx:60cqw;--tr:50deg}
+@keyframes hcToss{0%{opacity:0;transform:translate(var(--tx,-60cqw),18cqw) rotate(var(--tr,-50deg)) scale(1.15)}30%{opacity:1}100%{opacity:1;transform:none}}
+.hs-cap{max-width:none}.hs-cap[hidden]{display:none}
+.hs-cap :is(b,i,em){white-space:nowrap}
+.hero2{overflow:clip}
+.hs-dot::before{border-radius:9px}
+@media (hover:hover){.hs-dot:hover::before{background:var(--ink)}}
+@media (max-width:760px){
+  .hs-stage{aspect-ratio:1/1;max-height:none}
+  .hc-art,.hc-cal{top:8%}.hs-bar{flex-direction:column;align-items:flex-start;gap:8px;padding-top:8px}
+  .hc-stk .hc-i{width:calc(var(--w)*1.18%);margin-left:-1.5%}
+  .hc-pgs{box-shadow:0 16px 22px -12px rgba(92,70,40,.5),1px 1px 0 #f3eee4,2px 2px 0 #ddd3c1,3px 3px 0 #f6f2ea}
+}
+@media (prefers-reduced-motion:reduce){.js .hc .hc-i,.js .hc .hc-a,.hc-pg.go{animation:none!important}.hc,.hc-b,.hc-b *{transition:none!important}}
 
 /* ---------- one pair of edges for the whole site (owner, 28 Dec 2026): header, sections and footer all start and end on the same lines ---------- */
 :root{--gut:clamp(18px,5vw,64px);--edge:max(var(--gut),calc(50% - 640px))}

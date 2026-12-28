@@ -150,7 +150,7 @@
   }
   $$('.pl').forEach(plSrc);
   document.addEventListener('pointerover', function (e) {
-    var t = e.target.closest && e.target.closest('.ws,.gc-pic,.tr-s,.tr-p');
+    var t = e.target.closest && e.target.closest('.ws,.gc-pic,.tr-s,.tr-p,.k-stk');
     if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
     var pl = t.querySelector('.pl'); if (!pl) return;
     var r = t.getBoundingClientRect();
@@ -564,44 +564,73 @@
     }
   })();
 
-  /* ---------- home: turning collections (4.2s, only on screen, pauses under the pointer) ---------- */
+  /* ---------- home: the collections take turns on the stage (5.6s, only on screen, resting under the pointer) ---------- */
   var hs = $('hs');
-  if (hs) {
-    var SL = [
-      { n: ['اللوحات', 'Paintings'], c: ['21 لوحة', '21 paintings'], k: 'pr', u: 'paintings.html', imgs: ['t-hero', 't-sparklers', 't-dovegirl', 't-boattop', 't-guitar', 't-house'] },
-      { n: ['الملصقات', 'Stickers'], c: ['24 ملصقًا', '24 stickers'], k: 'dc', u: 'stickers.html', imgs: ['s-lemons', 's-pomegranate', 's-kaak', 's-olives', 's-jaffa', 's-jug'] },
-      { n: ['أشياء نحفظها في قوارير', 'Things kept in bottles'], c: ['12 شهرًا', '12 months'], k: 'pr', u: 'calendars.html#bottles', imgs: ['t-v2-01', 't-v2-02', 't-v2-03', 't-v2-04', 't-v2-05', 't-v2-06'] },
-      { n: ['فلسطين عبر الزمان', 'Palestine through time'], c: ['12 شهرًا', '12 months'], k: 'pr', u: 'calendars.html#palestine', imgs: ['t-ps-01', 't-ps-02', 't-ps-03', 't-ps-04', 't-ps-05', 't-ps-06'] },
-      { n: ['أماكن من غزة', 'Places in Gaza'], c: ['12 مكانًا', '12 places'], k: 'pr', u: 'gaza.html', imgs: ['t-gz-01', 't-gz-02', 't-gz-03', 't-gz-04', 't-gz-05', 't-gz-06'] }
-    ];
-    var hsst = $('hsstage'), dots = $('hsdots'), cur = 0, vis = true;
-    dots.innerHTML = SL.map(function (s, i) {
-      return '<button type="button" class="hs-dot" role="tab" aria-label="' + s.n[0] + '" data-i="' + i + '"></button>';
-    }).join('');
-    var paintSlide = function (i, textOnly) {
-      var s = SL[i];
-      $('hsname').textContent = EN ? s.n[1] : s.n[0];
-      $('hscount').textContent = EN ? s.c[1] : s.c[0];
-      if ($('hscap')) $('hscap').href = s.u;
-      $$('.hs-dot', dots).forEach(function (d, j) {
-        d.classList.toggle('on', j === i); d.setAttribute('aria-selected', j === i); d.setAttribute('aria-label', EN ? SL[j].n[1] : SL[j].n[0]);
-      });
-      if (textOnly) return;
-      hsst.innerHTML = s.imgs.map(function (k) {
-        return '<a href="' + s.u + '" class="hs-i ' + s.k + '" tabindex="-1"><span><img src="assets/' + k + '.webp" alt=""></span></a>';
-      }).join('');
-    };
+  if (hs) (function () {
+    var sc = $$('.hc', hs), caps = $$('.hs-cap', hs), dots = $$('.hs-dot', hs), cur = 0, vis = false, last = Date.now(), N = sc.length;
     var go = function (i) {
-      cur = (i + SL.length) % SL.length;
-      hs.classList.remove('on');
-      setTimeout(function () { paintSlide(cur); requestAnimationFrame(function () { hs.classList.add('on'); }); }, reduced ? 0 : 450);
+      cur = (i + N) % N; last = Date.now();
+      sc.forEach(function (x, j) { x.classList.toggle('on', j === cur); });
+      caps.forEach(function (c, j) { c.hidden = j !== cur; });
+      dots.forEach(function (d, j) { d.classList.toggle('on', j === cur); d.setAttribute('aria-pressed', String(j === cur)); });
     };
-    paintSlide(0); requestAnimationFrame(function () { hs.classList.add('on'); });
-    hooks.push(function () { paintSlide(cur, true); });
-    dots.addEventListener('click', function (e) { var b = e.target.closest('.hs-dot'); if (b) go(+b.dataset.i); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }, { threshold: 0.2 }).observe(hs);
-    if (!reduced) setInterval(function () { if (vis && !document.hidden && !hs.matches(':hover')) go(cur + 1); }, 4200);
-  }
+    dots.forEach(function (d) { d.addEventListener('click', function () { go(+d.dataset.i); last += 4000; }); });
+
+    // a swipe changes the scene
+    var st = $('hsstage'), x0 = null, y0 = 0, moved = false;
+    st.addEventListener('pointerdown', function (e) { x0 = e.button ? null : e.clientX; y0 = e.clientY; moved = false; });
+    st.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    var end = function (e) {
+      if (x0 === null) return;
+      var d = e.clientX - x0; x0 = null;
+      if (Math.abs(d) > 44 && Math.abs(d) > Math.abs(e.clientY - y0) * 1.4) { moved = true; go(cur + (d < 0 ? 1 : -1)); }
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', function () { x0 = null; });
+    st.addEventListener('click', function (e) { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+
+    // a calendar turns its month over the top; the next one is already lying under it
+    var turnPg = function (k) {
+      var b = k.querySelector('.hc-pgs'), up = b.querySelector('.up'), un = b.querySelector('.un');
+      if (b.dataset.busy || !un.firstChild.complete) return;
+      var ms = b.dataset.ms.split(' '), n = +b.dataset.n || 0;
+      b.dataset.busy = 1; b.dataset.n = n = (n + 1) % ms.length;
+      up.classList.add('go');
+      setTimeout(function () {
+        up.classList.remove('go'); up.classList.replace('up', 'un'); un.classList.replace('un', 'up');
+        up.firstChild.src = up.firstChild.getAttribute('src').replace(/-\d\d(?=\.webp)/, '-' + ms[(n + 1) % ms.length]);
+        b.dataset.busy = '';
+      }, reduced ? 0 : 750);
+    };
+    $$('.k-cal', hs).forEach(function (k) {
+      var t = 0, stop = function () { clearInterval(t); t = 0; };
+      k.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse' || t) return;
+        turnPg(k); if (!reduced) t = setInterval(function () { turnPg(k); }, 1500);
+      });
+      k.addEventListener('pointerleave', stop);
+      k.addEventListener('focus', function () { if (k.matches(':focus-visible')) turnPg(k); });
+    });
+
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) {
+      var v = e[e.length - 1].isIntersecting;
+      if (v && !vis) last = Date.now();
+      vis = v;
+    }, { threshold: 0.3 }).observe(hs);
+    if (reduced) return;
+    setInterval(function () {
+      if (hs.matches(':hover') && matchMedia('(hover:hover)').matches) { last = Date.now() - 3000; return; }
+      if (vis && !document.hidden && x0 === null && Date.now() - last > 5600) go(cur + 1);
+    }, 300);
+    // with no pointer (phones) the pieces show their trick by themselves, one at a time
+    if (matchMedia('(hover:none)').matches) setInterval(function () {
+      if (!vis || document.hidden || Date.now() - last < 1700) return;
+      var l = $$('.hc-i', sc[cur]), k = l[Math.floor(Math.random() * l.length)];
+      $$('.hc-i.play', hs).forEach(function (x) { x.classList.remove('play'); });
+      if (k.classList.contains('k-cal')) { turnPg(k); return; }
+      k.classList.add('play'); setTimeout(function () { k.classList.remove('play'); }, 1200);
+    }, 1500);
+  })();
 
   /* ---------- calendars (round 2): the wheel, two decks, the journey, the photographs ---------- */
   var cal = $('caldata') ? J('caldata') : null;

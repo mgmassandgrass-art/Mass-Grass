@@ -317,8 +317,78 @@ def price(kind):
 
 # ------------------------------------------------------------------ home
 
+def home_scenes():
+    """The home's collections, one scene at a time (after the reference's hero): every collection comes in and answers the
+    pointer in its own way. Stickers peel, postcards turn to their backs, paintings open as a fan, the calendars turn their
+    months, and a mixed table. Places are % of the stage; --w is the width in % of it, --r the tilt, --k the turn to come in."""
+    by = {(k, p['id']): p for k in KIND for p in KIND[k]}
+
+    def it(x, y, w, r, k, href, ar, en, inner, cls=''):
+        return (f'<a class="hc-i {cls}" href="{href}" draggable="false" style="left:{x}%;top:{y}%;--w:{w};--r:{r}deg;--k:{k}" '
+                f'aria-label="{e(ar)}" data-en-label="{e(en)}"><span class="hc-a"><span class="hc-b">{inner}</span></span></a>')
+
+    def piece(kind, pid, x, y, w, r, k, inner, cls=''):
+        p = by[(kind, pid)]
+        return it(x, y, w, r, k, piece_url(kind, pid), p['title_ar'], p['title_en'], inner, cls)
+
+    def stk(pid, x, y, w, r, k):
+        f = (by[('sticker', pid)].get('extra') or {}).get('shape', 'die')
+        return piece('sticker', pid, x, y, w, r, k, peel(f'{pid}.webp', f), 'k-stk')
+
+    def card(pid, x, y, w, r, k):
+        return piece('postcard', pid, x, y, w, r, k,
+                     f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{pid}.webp" alt="" loading="lazy" draggable="false"></span>'
+                     f'<span class="pk-face pk-back"><img src="assets/pcb-{pid}-1200.webp" alt="" loading="lazy" draggable="false"></span></span>', 'k-card')
+
+    def art(pid, x, y, w, r, k, cls=''):
+        return piece('painting', pid, x, y, w, r, k, f'<img class="hc-print" src="assets/t-{pid}.webp" alt="" loading="lazy" draggable="false">', 'k-art ' + cls)
+
+    def cal(pre, ms, href, ar, en, x, y, w, r, k):
+        im = lambda m, c: f'<span class="hc-pg {c}"><img src="assets/{pre}-{m}.webp" alt="" loading="lazy" draggable="false"></span>'
+        w0, h0 = pic_size(f'{pre}-{ms[0]}.webp')
+        return it(x, y, w, r, k, href, ar, en,
+                  f'<span class="hc-pgs" data-ms="{" ".join(ms)}" data-pre="{pre}" style="aspect-ratio:{w0}/{h0}">{im(ms[1], "un")}{im(ms[0], "up")}</span>', 'k-cal')
+
+    n = {k: len(KIND[k]) for k in ('painting', 'sticker', 'postcard')}
+    book = '<img class="hc-print bk" src="assets/book/pg-01.webp" alt="" loading="lazy" draggable="false">'
+    scenes = [
+        ('stk', 'stickers.html', 'الملصقات', 'Stickers', f'{n["sticker"]} ملصقًا', f'{n["sticker"]} stickers',
+         stk('s-lemons', 3, 7, 16, -7, 0) + stk('s-olives', 28, 2, 17, 5, 1) + stk('s-kaak', 54, 6, 16, -4, 2) + stk('s-pomegranate', 79, 3, 17, 7, 3)
+         + stk('s-jug', 14, 37, 15, 6, 4) + stk('s-jaffa', 41, 34, 18, -5, 5) + stk('s-whale', 68, 37, 17, 4, 6)
+         + stk('s-cactus', 2, 69, 17, 5, 7) + stk('s-coast', 30, 70, 14, -6, 8) + stk('girl-bike', 53, 69, 17, 4, 9) + stk('s-family', 79, 70, 17, -4, 10)),
+        ('card', 'postcards.html', 'البطاقات البريدية', 'Postcards', f'{n["postcard"]} بطاقة', f'{n["postcard"]} cards',
+         card('hero', 1, 10, 31, -5, 0) + card('dovegirl', 34, 4, 31, 3, 1) + card('boatman', 67, 11, 31, 6, 2)
+         + card('house', 4, 54, 31, 4, 3) + card('pflower', 36, 50, 31, -3, 4) + card('waves', 68, 56, 30, -6, 5)),
+        ('art', 'paintings.html', 'اللوحات', 'Paintings', f'{n["painting"]} لوحة', f'{n["painting"]} paintings',
+         art('deirbalah', 31, 17, 38, -27, 0, 'f1') + art('pelephant', 31, 13, 38, 27, 1, 'f5') + art('alley', 31, 14, 38, -13.5, 2, 'f2')
+         + art('guitar', 31, 13, 38, 13.5, 3, 'f4') + art('sparklers', 30.5, 9, 39, 0, 4, 'f3')),
+        ('cal', 'calendars.html', 'تقاويم 2027', 'Calendars 2027', 'ثلاثة تقاويم', 'three calendars',
+         cal('ps', ['06', '07', '09', '04'], 'calendars.html#palestine', 'فلسطين عبر الزمان', 'Palestine through time', 1, 17, 34, -6, 0)
+         + cal('gz', ['10', '11', '12', '08'], 'gaza.html', 'أماكن من غزة', 'Places in Gaza', 69, 13, 29, 6, 1)
+         + cal('v2', ['01', '02', '03', '04'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 31, 4, 39, 0, 2)),
+        ('mix', '#cols', 'المنوّعات', 'A bit of everything', 'من كل مجموعة قطعة', 'one of each',
+         art('seafish', 4, 6, 28, -7, 0) + card('boattop', 63, 5, 35, 6, 1)
+         + cal('v2', ['05', '06', '08', '10'], 'calendars.html#bottles', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 69, 42, 27, -5, 2)
+         + it(31, 14, 36, 2, 3, 'book.html', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', book, 'k-art')
+         + stk('s-kaak', 10, 68, 19, 6, 4) + stk('s-jaffa', 53, 73, 19, -8, 5)),
+    ]
+    st = ''.join(f'<div class="hc hc-{k}{" on" if i == 0 else ""}" data-i="{i}">{x}</div>' for i, (k, u, a, en, ca, ce, x) in enumerate(scenes))
+    cap = ''.join(f'<a href="{u}" class="hs-cap"{"" if i == 0 else " hidden"}><span class="hs-eye" data-en="From the collections">من المجموعات</span>'
+                  f'<b data-en="{e(en)}">{a}</b><i data-en="{ce}">{ca}</i><em data-en="See the collection">تصفّحوا المجموعة</em></a>'
+                  for i, (k, u, a, en, ca, ce, x) in enumerate(scenes))
+    dots = ''.join(f'<button type="button" class="hs-dot{" on" if i == 0 else ""}" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}" '
+                   f'aria-label="{a}" data-en-label="{e(en)}"></button>' for i, (k, u, a, en, ca, ce, x) in enumerate(scenes))
+    return (f'    <div class="hs" id="hs">\n      <div class="hs-stage" id="hsstage">{st}</div>\n      <div class="hs-bar"><div class="hs-caps">{cap}</div>'
+            f'<div class="hs-dots" id="hsdots" role="group" aria-label="المجموعات" data-en-label="Collections">{dots}</div></div>\n    </div>')
+
+
+def pic_size(f):
+    from PIL import Image
+    return Image.open(os.path.join(ASSETS, f)).size
+
+
 def build_home():
-    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar'))
+    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar')).replace('%HS%', home_scenes())
     links = {
         'See the calendars': 'calendars.html', 'Order the calendar': 'calendars.html#order', 'All pieces': 'calendars.html',
         'Request a design': '#', 'Read the whole story': 'story.html',
@@ -333,7 +403,6 @@ def build_home():
             continue
         body = re.sub(r'<a href="#"([^>]*?) data-soon data-en="' + re.escape(en) + '"', f'<a href="{href}"\\1 data-en="{en}"', body)
     body = body.replace('<a href="#" data-soon data-en="All pieces">', '<a href="calendars.html" data-en="All pieces">')
-    body = body.replace('<a href="#" class="hs-cap" data-soon>', '<a href="paintings.html" class="hs-cap" id="hscap">')
     page('index.html', 'home', 'Mass & Grass · فن من غزة بالألوان المائية', 'Mass & Grass · watercolours from Gaza',
          'A preview of the Mass & Grass home page rebuilt on a reference layout: a white shop page in Arabic and English for '
          'watercolours painted in Gaza. It shows the 2027 calendars with a countdown, a turning row of collections, a grid '
