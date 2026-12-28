@@ -706,7 +706,7 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
 - Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):
-  (1) `.rg` in pages.css / ref.js: the words on one side, the twelve bottles on a true circle (never an oval) in a square beige frame (`.rg-box`) on the other (owner's correction the same day); the section is sticky and the scroll turns
+  (1) `.rg` in pages.css / ref.js: the words on one side, the twelve bottles on a true circle (never an oval) in a beige frame of exactly the calendars' stage size (`.rg-box`) on the other (owner's correction the same day); the section is sticky and the scroll turns
   the ring; under the pointer (tap, focus) a paper tag with the month and its line hangs by a string tied at `NECK[i]`, always
   towards the middle, the words fade; a mouse click goes down to that month. (2) Three calendars, one layout (`.cy`): photograph
   stage + words + the twelve pages under it (`pages12()`, press = large page and the calendar turns to it). `makeCal()` draws the

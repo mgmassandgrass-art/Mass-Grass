@@ -693,8 +693,9 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .xc-sec,.xc-final,.rg,.cy{--xc-ease:cubic-bezier(.65,0,.35,1);--xc-out:cubic-bezier(.2,.7,.2,1)}
 .rg{height:calc(180svh - var(--hh,125px));max-width:var(--maxw);margin:0 auto}
 .rg-in{position:sticky;top:var(--hh,125px);height:calc(100svh - var(--hh,125px) - var(--an,46px));min-height:420px;max-height:920px;
-  display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,64px);align-items:center;padding:14px 0 18px}
-.rg-box{position:relative;height:100%;aspect-ratio:1;max-width:100%;justify-self:end;border-radius:28px;overflow:clip;isolation:isolate;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:clamp(28px,4.4vw,68px);align-items:center;padding:14px 0 18px}
+/* the same frame as the calendars' stage below (.cy-stage) */
+.rg-box{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:clip;isolation:isolate;
   background:radial-gradient(60% 60% at 50% 48%,#fdf9f1,#eadfcb);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 30px 60px -36px rgba(92,70,40,.45)}
 .rg-txt h1{margin:12px 0 0;font-size:clamp(46px,5.8vw,92px);line-height:1.12}
 .rg-sub{margin:4px 0 0;font-size:clamp(19px,1.8vw,26px);color:var(--soft)}
@@ -755,11 +756,10 @@ html:not([dir=rtl]) .pv-ghost span{font-size:clamp(3.6rem,12vw,10.5rem);line-hei
 .cy-pg:focus-visible{outline:2px solid var(--ink);outline-offset:5px;border-radius:4px}
 @media (max-width:1000px){
   .rg{height:auto}.rg-in{position:relative;top:0;height:auto;max-height:none;grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 0 0}
-  .rg-box{height:auto;width:100%;max-width:760px;justify-self:center}
   .cy-grid,.cy-grid.flip{grid-template-columns:minmax(0,1fr)}.cy-grid.flip>.cy-stage{order:0}
 }
 @media (max-width:860px){
-  .cy-stage{aspect-ratio:1/1.04;border-radius:20px}
+  .cy-stage,.rg-box{aspect-ratio:1/1.04;border-radius:20px}
   .cy-pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
   .cy-pg>span{font-size:12px;margin-top:7px}
   .cy-now{min-height:92px}
