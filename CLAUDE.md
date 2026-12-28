@@ -702,7 +702,9 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   own add buttons (four or more become a pack on the site).
 - Paintings done (round 2): 3D stage of prints (`.pv-*`, `#pvs`), seam, two drifting rows of the framed photos (`#pvd`,
   wall / desk), about + index. `checks/paintings.json` passes on the preview and on the Worker.
-- Postcards done (round 2, after the reference's city-stamps page): turning carousel with flip to the back (`#pks`, `.pk-*`),
+- Postcards done (round 2, after the reference's city-stamps page): (1) the first section is a pile of cards (owner, 28 Dec; the coverflow was too small):
+  words on one side, `#pks` in the calendars' frame on the other; the front card leans and turns to its back under the pointer (tap on touch), can be
+  thrown, slides out and goes in under the pile (`kFly`), plays by itself (front, back, next); all 15 small under it (`.pk-th`). Then the
   collections tabs, grid of every card, taped polaroids of the desk mockups `pcd-*` (`#pols`). `checks/postcards.json` passes on
   the preview and on the Worker. Next: calendar, book, story, home, piece.
 - Calendar, round 3 (owner, 28 Dec; replaces the wheel, the decks, the hanging calendars and the journey line; shared site header):

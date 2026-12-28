@@ -120,7 +120,7 @@ body{background:
 /* ---------- every button takes one of the two sizes (owner, 28 Dec) ---------- */
 @media (pointer:coarse){:root{--b-h:44px;--bs-h:36px}}
 .btn,.btn.sm2,.gc-more-btn,.xc-swatch{height:var(--b-h);padding:0 var(--b-p);font-size:var(--b-f);gap:8px}
-.arr,.pk-nav,.xc-btn{width:var(--b-h);height:var(--b-h)}
+.arr,.xc-btn{width:var(--b-h);height:var(--b-h)}
 .btn.sm,.gc-ord,.sv-tab,.pv-ink button,.seg button,.seg.big button,.chip,.chips a,.pill,.lang,.lang.wide{display:inline-flex;align-items:center;justify-content:center;height:var(--bs-h);padding:0 var(--bs-p);font-size:var(--bs-f);line-height:1;gap:6px}
 .lang,.lang.wide{min-width:var(--bs-h)}
 .gc-more-btn i{padding:3px 7px}

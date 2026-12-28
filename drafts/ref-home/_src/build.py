@@ -8,6 +8,7 @@ catalog (web/assets/js/catalog.js), the story (content/story.json) and the Gaza 
 a server: the bag, support and payment are stand-ins.
 """
 import html, json, os, subprocess, re, sys
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
@@ -979,24 +980,26 @@ PC_GROUPS = [
 
 def build_postcards():
     """The postcards page, measured against the reference's city-stamps page (it has no postcards page; see
-    .claude/skills/ref-motion-match): a turning carousel of cards that plays by itself (the middle card turns to its back
-    on a press), the collections in tabs with a sliding ink, every card in a grid, the cards on the desk as taped
+    .claude/skills/ref-motion-match): a pile of cards in a frame (the front one turns to its back and goes in under the pile), the collections in tabs with a sliding ink, every card in a grid, the cards on the desk as taped
     polaroids that float and lean toward the pointer, about + index."""
     pcs = KIND['postcard']
     by = {p['id']: p for p in pcs}
     pr = price('postcard')
     num = {p['id']: pad(i + 1) for i, p in enumerate(pcs)}
 
-    # ---- 01 the carousel: every card, front and back, placed by ref.js
+    # ---- 01 the pile: every card, front and back, placed by ref.js
+    def big(k):
+        w = Image.open(os.path.join(ROOT, 'web/assets', f'{k}.webp')).size[0]
+        return f' srcset="assets/t-{k}.webp 640w, assets/{k}.webp {w}w" sizes="(max-width:1000px) 80vw, 480px"' if w > 760 else ''
     hero = [p['id'] for p in pcs]
     items = ''.join(
         f'<a href="{piece_url("postcard", k)}" class="pk-ci{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
         f'aria-label="{e(by[k]["title_ar"])}" data-en-label="{e(by[k]["title_en"])}">'
-        f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" draggable="false"></span>'
-        f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></a>'
+        f'<span class="pk-lean"><span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp"{big(k)} alt="" draggable="false"></span>'
+        f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></span></a>'
         for i, k in enumerate(hero))
-    dots = ''.join(f'<button type="button" class="pk-dot{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(by[k]["title_ar"])}" '
-                   f'data-en-label="{e(by[k]["title_en"])}"></button>' for i, k in enumerate(hero))
+    ths = ''.join(f'<li><button type="button" class="pk-th{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(by[k]["title_ar"])}" '
+                  f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></button></li>' for i, k in enumerate(hero))
     data = [{'id': k, 'n': [by[k]['title_ar'], by[k]['title_en']]} for k in hero]
 
     # ---- a card in a grid: front, and its back under the pointer
@@ -1036,26 +1039,32 @@ def build_postcards():
     seam = '<svg class="pv-seam" aria-hidden="true" focusable="false"><line x1="0" y1="15" x2="100%" y2="15"/></svg>'
     body = f'''<script type="application/json" id="pkdata">{json.dumps(data, ensure_ascii=False)}</script>
 
-<!-- 01 hero: the words, and a carousel of cards that plays by itself -->
+<!-- 01 the words on one side, the pile of cards in its frame on the other, every card small under them -->
 <section class="pk-hero" aria-labelledby="pch">
-  <div class="sec-head reveal">
-    <span class="eye" data-en="Mail from Gaza">بريد من غزة</span>
-    <h1 class="disp" id="pch"><span data-en="Postcards">بطاقات</span> <span class="acc" data-en="from Farah’s paintings">من لوحات فرح</span></h1>
-    <p data-en="{len(pcs)} paintings as postcards, with a note, a stamp and a postmark on the back.">{len(pcs)} لوحة على بطاقات بريدية، وعلى ظهرها كلمة وطابع وختم بريد.</p>
-  </div>
-  <div class="pk-stage" id="pks" tabindex="0" aria-roledescription="carousel" aria-label="البطاقات" data-en-label="The postcards">
-    <div class="pk-track" id="pkt">{items}</div>
-    <button type="button" class="pk-nav prev" data-pkd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button>
-    <button type="button" class="pk-nav next" data-pkd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button>
-  </div>
-  <div class="pk-meta-h">
-    <div class="pk-name disp" id="pkn" aria-live="polite">{by[hero[0]]['title_ar']}</div>
-    <div class="pk-acts">
-      <button type="button" class="btn ink" id="pkadd" data-add="postcard:{hero[0]}" data-en="Add to bag · {pr}">أضيفوها إلى السلة · {pr}</button>
-      <button type="button" class="btn ghost" id="pkturn" aria-pressed="false" data-en="Turn it over">اقلبوها</button>
+  <div class="pk-in">
+    <div class="pk-txt reveal">
+      <span class="eye"><i class="dot" aria-hidden="true"></i><span data-en="Mail from Gaza">بريد من غزة</span></span>
+      <h1 class="disp" id="pch"><span data-en="Postcards">بطاقات</span> <span class="acc" data-en="from Farah’s paintings">من لوحات فرح</span></h1>
+      <p data-en="{len(pcs)} paintings as postcards, with Farah’s note on the back and room for yours.">{len(pcs)} لوحة على بطاقات بريدية، وعلى ظهرها كلمة من فرح ومكان لكلماتكم.</p>
+      <div class="pk-now">
+        <b class="pk-name disp" id="pkn" aria-live="polite">{by[hero[0]]['title_ar']}</b>
+        <span class="hand" data-en="Postcard, both sides · 10 × 15 cm">بطاقة بوجهين · 10 × 15 سم</span>
+      </div>
+      <div class="ctas">
+        <button type="button" class="btn ink" id="pkadd" data-add="postcard:{hero[0]}" data-en="Add to bag · {pr}">أضيفوها إلى السلة · {pr}</button>
+        <button type="button" class="btn ghost" id="pkturn" aria-pressed="false" data-en="Turn it over">اقلبوها</button>
+      </div>
     </div>
-    <div class="pk-dots" id="pkdots">{dots}</div>
+    <div class="pk-stage" id="pks" tabindex="0" role="group" aria-roledescription="carousel" aria-label="البطاقات" data-en-label="The postcards">
+      <div class="pk-pile">{items}</div>
+      <div class="cy-ctl">
+        <button type="button" class="arr" data-pkd="-1" aria-label="السابقة" data-en-label="Previous">{SVG['prev']}</button>
+        <span class="cy-at"><b id="pkno">01</b> / {len(pcs)}</span>
+        <button type="button" class="arr" data-pkd="1" aria-label="التالية" data-en-label="Next">{SVG['next']}</button>
+      </div>
+    </div>
   </div>
+  <ul class="pk-ths" id="pkth">{ths}</ul>
 </section>
 
 {seam}
@@ -1095,12 +1104,12 @@ def build_postcards():
 </section>
 
 {about('عن المجموعة', 'About the collection', 'بطاقات بريدية من لوحات فرح', 'Postcards from Farah’s paintings', [
-        ('وجه كل بطاقة لوحة من لوحات فرح، وعلى ظهرها كلمة منها وطابع وختم بريد ومكان تكتبون فيه.', 'The front of each card is one of Farah’s paintings; the back has her note, a stamp, a postmark and room for your own words.'),
+        ('وجه كل بطاقة لوحة من لوحات فرح، وعلى ظهرها كلمة منها ومكان تكتبون فيه وآخر للطابع.', 'The front of each card is one of Farah’s paintings; the back has her note, lines for your own words and a place for the stamp.'),
         (f'كل بطاقة ملف PDF بمقاس البطاقة البريدية (10 × 15 سم) بوجهين، {pr} للبطاقة.', f'Each card is a two-sided PDF at postcard size (10 × 15 cm), {pr} a card.')],
         index_row([(piece_url('postcard', p['id']), p['title_ar'], p['title_en']) for p in pcs]))}
 '''
     page('postcards.html', 'postcards', 'البطاقات البريدية · Mass & Grass', 'Postcards · Mass & Grass',
-         'Farah\'s postcards: a carousel of cards that plays by itself and turns over to show the back, the collections in '
+         'Farah\'s postcards: a pile of cards that turn over to show the back, the collections in '
          'tabs, every card in a grid, the cards on a desk as floating polaroids, and an index.', body)
 
 
@@ -1254,7 +1263,7 @@ KINDS = {
                  'PDF وPNG بدقة 300 dpi، للطباعة حتى A3', 'PDF and PNG at 300 dpi, to print up to A3', 'أضيفوا اللوحة إلى السلة', 'Add the painting to the bag'),
     'postcard': ('البطاقات البريدية', 'Postcards', 'postcards.html', 'بطاقة', 'Postcard', 'PC',
                  'بطاقة بريدية · ملف بوجهين', 'Postcard · a two-sided file',
-                 'لوحة من لوحات فرح على بطاقة بريدية، وعلى ظهرها كلمة منها وطابع وختم بريد.', 'One of Farah’s paintings as a postcard, with her note, a stamp and a postmark on the back.',
+                 'لوحة من لوحات فرح على بطاقة بريدية، وعلى ظهرها كلمة منها ومكان لكلماتكم وللطابع.', 'One of Farah’s paintings as a postcard, with her note on the back, lines for yours and a place for the stamp.',
                  'PDF بوجهين، 10 × 15 سم', 'Two-sided PDF, 10 × 15 cm', 'أضيفوا البطاقة إلى السلة', 'Add the card to the bag'),
     'sticker': ('الملصقات', 'Stickers', 'stickers.html', 'ملصق', 'Sticker', 'ST',
                 'ملصق · ملف رقمي جاهز للطباعة', 'Sticker · a digital file ready to print',

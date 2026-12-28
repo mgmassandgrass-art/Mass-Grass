@@ -1100,72 +1100,116 @@
     });
   }
 
-  /* ---------- postcards: a carousel that plays by itself (as the reference's city stamps), the middle card turns over ---------- */
+  /* ---------- postcards: a pile of cards. The front one leans with the pointer and turns to its back under it (a tap does the
+     same); let go, thrown or left alone, it slides out to the side and goes in under the pile. All of them small below. ---------- */
   var pks = $('pks'), PK = pks ? J('pkdata') : null;
   if (pks && PK && PK.length) {
-    var pcs = $$('.pk-ci', pks), PKN = pcs.length, ki = 0, kvis = false, kturn = false;
-    var pdots = $$('.pk-dot');
+    var pcs = $$('.pk-ci', pks), PKN = pcs.length, ki = 0, kvis = false, kturn = false, kheld = 0, kz = null;
+    var pths = $$('.pk-th'), kth = $('pkth'), can = !reduced && !!pcs[0].animate;
+    // how each card happens to lie: turn, and how far off the middle (percent of the card)
+    var LIE = [[-6, -3, 2], [5, 4, -3], [-9, -5, -2], [8, 3, 5], [-4, -6, 4], [10, 5, 1], [-7, 2, -5]];
+    var kPose = function (j, d) {
+      if (!d) return 'translate(-50%,-50%) translate(0%,0%) rotate(-1.5deg) scale(1)';
+      var l = LIE[j % LIE.length], q = Math.min(d, 4);
+      return 'translate(-50%,-50%) translate(' + l[1] * (1 + q * .16) + '%,' + l[2] * (1 + q * .16) + '%) rotate(' + l[0] + 'deg) scale(' + (1 - .018 * q).toFixed(3) + ')';
+    };
     var kPlace = function () {
-      var w = pcs[0].offsetWidth;
       pcs.forEach(function (c, j) {
-        var d = j - ki;
-        if (d > PKN / 2) d -= PKN; if (d < -PKN / 2) d += PKN;
-        var a = Math.abs(d), vd = EN ? d : -d;
-        c.style.transform = 'translate(-50%,-50%) translateX(' + (vd * w * 0.86).toFixed(1) + 'px) translateZ(' + (-170 * a) + 'px) rotateY(' + (-40 * vd) + 'deg) scale(' + (1 - 0.12 * Math.min(a, 3)).toFixed(2) + ')';
-        c.style.opacity = a > 3 ? 0 : (1 - 0.26 * a).toFixed(2);
-        c.style.zIndex = 100 - a;
-        c.style.pointerEvents = a > 3 ? 'none' : 'auto';
-        c.classList.toggle('on', a === 0);
-        c.classList.toggle('turn', a === 0 && kturn);
-        c.tabIndex = a === 0 ? 0 : -1;
-        if (a > 3) c.setAttribute('aria-hidden', 'true'); else c.removeAttribute('aria-hidden');
+        var d = (j - ki + PKN) % PKN, on = !d;
+        c.style.transform = kPose(j, d); c.style.opacity = d > 4 ? 0 : 1; c.style.zIndex = 50 - d;
+        c.classList.toggle('on', on); c.classList.toggle('turn', on && kturn);
+        c.tabIndex = on ? 0 : -1;
+        if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
       });
-      pdots.forEach(function (b, j) { b.classList.toggle('on', j === ki); b.setAttribute('aria-current', j === ki ? 'true' : 'false'); });
+      pths.forEach(function (b, j) { b.classList.toggle('on', j === ki); b.setAttribute('aria-current', j === ki ? 'true' : 'false'); });
+      if (kth && kth.scrollWidth > kth.clientWidth + 4) {
+        var tb = pths[ki].getBoundingClientRect(), tr = kth.getBoundingClientRect();
+        kth.scrollBy({ left: tb.left + tb.width / 2 - tr.left - tr.width / 2, behavior: reduced ? 'auto' : 'smooth' });
+      }
       var p = PK[ki];
-      $('pkn').textContent = EN ? p.n[1] : p.n[0];
+      $('pkn').textContent = EN ? p.n[1] : p.n[0]; $('pkno').textContent = pad(ki + 1);
       var add = $('pkadd');
       if (MG) { add.dataset.add = 'postcard'; add.dataset.id = p.id; if (MG.bag) add.setAttribute('aria-pressed', MG.bag.has('postcard', p.id) ? 'true' : 'false'); }
       else add.dataset.add = 'postcard:' + p.id;
       $('pkturn').setAttribute('aria-pressed', kturn ? 'true' : 'false');
     };
-    var kGo = function (i) { ki = ((i % PKN) + PKN) % PKN; kturn = false; kPlace(); };
+    // out to one side over the pile, then in under it; or the same road back, from under the pile to its top
+    var kFly = function (c, from, side, back) {
+      if (!can) return;
+      c.getAnimations().forEach(function (a) { a.cancel(); });
+      var j = +c.dataset.i, out = 'translate(-50%,-50%) translate(' + side * 74 + '%,-7%) rotate(' + side * 9 + 'deg) scale(1.01)', low = kPose(j, 4), top = kPose(j, 0);
+      var E1 = 'cubic-bezier(.3,.1,.3,1)', E2 = 'cubic-bezier(.45,0,.2,1)';
+      c.animate(back
+        ? [{ transform: low, opacity: 1, zIndex: 40, easing: E1 }, { transform: out, opacity: 1, zIndex: 40, offset: .46, easing: 'steps(1,start)' }, { transform: out, opacity: 1, zIndex: 60, offset: .461, easing: E2 }, { transform: top, opacity: 1, zIndex: 60 }]
+        : [{ transform: from, opacity: 1, zIndex: 60, easing: E1 }, { transform: out, opacity: 1, zIndex: 60, offset: .46, easing: 'steps(1,start)' }, { transform: out, opacity: 1, zIndex: 40, offset: .461, easing: E2 }, { transform: low, opacity: 1, zIndex: 40 }],
+        { duration: 860 });
+    };
+    var kGo = function (i, side, from) {
+      i = ((i % PKN) + PKN) % PKN; if (i === ki) return;
+      var old = ki, fwd = i === (ki + 1) % PKN, c = pcs[fwd ? old : i];
+      side = side || (EN ? 1 : -1);
+      ki = i; kturn = false; kz = null; kheld = Date.now(); kPlace();
+      kFly(c, from || kPose(old, 0), fwd ? side : -side, !fwd);
+    };
     var kStep = function (s) { kGo(ki + s); };
+    var kTurn = function (on) { kheld = Date.now(); if (on === kturn) return; kturn = on; kPlace(); };
     pks.addEventListener('click', function (e) {
       var nb = e.target.closest('[data-pkd]');
       if (nb) { kStep(+nb.dataset.pkd); return; }
       var c = e.target.closest('.pk-ci'); if (!c) return;
-      e.preventDefault();
-      if (kDragged) return;
-      var j = +c.dataset.i;
-      if (j === ki) { kturn = !kturn; kPlace(); } else kGo(j);
+      if (kDragged) { e.preventDefault(); return; }
+      if (+c.dataset.i !== ki) { e.preventDefault(); kGo(+c.dataset.i); return; }
+      if (kpen !== 'mouse') { e.preventDefault(); kTurn(!kturn); }        // a mouse sees the back already: its press opens the card's page
     });
-    pcs.forEach(function (c) {
-      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' && c.classList.contains('on')) { location.href = c.getAttribute('href'); } });
-    });
-    $('pkturn').addEventListener('click', function () { kturn = !kturn; kPlace(); });
-    pdots.forEach(function (b) { b.addEventListener('click', function () { kGo(+b.dataset.i); }); });
+    $('pkturn').addEventListener('click', function () { kTurn(!kturn); });
+    pths.forEach(function (b) { b.addEventListener('click', function () { kGo(+b.dataset.i); }); });
     pks.addEventListener('keydown', function (e) {
       var rtl = !EN;
       if (e.key === 'ArrowRight') { e.preventDefault(); kStep(rtl ? -1 : 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); kStep(rtl ? 1 : -1); }
-      else if (e.key === ' ') { e.preventDefault(); kturn = !kturn; kPlace(); }
+      else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); kTurn(!kturn); }
+      else if (e.key === 'Enter') kpen = 'mouse';
     });
-    // drag or swipe sideways
-    var kx0 = null, kDragged = false;
-    pks.addEventListener('pointerdown', function (e) { if (e.target.closest('.pk-nav')) return; kx0 = e.clientX; kDragged = false; });
-    addEventListener('pointerup', function (e) {
-      if (kx0 === null) return;
-      var dx = e.clientX - kx0; kx0 = null;
-      if (Math.abs(dx) > 40) { kDragged = true; var s = dx < 0 ? 1 : -1; kStep(EN ? s : -s); setTimeout(function () { kDragged = false; }, 50); }
+    // the front card in the hand: it follows, and past a fifth of its width it goes
+    var kg = null, kDragged = false, kpen = 'mouse';
+    pks.addEventListener('pointerdown', function (e) {
+      kpen = e.pointerType; var c = e.target.closest('.pk-ci.on'); if (!c || e.button) return;
+      kg = { x: e.clientX, y: e.clientY, c: c, id: e.pointerId, on: false }; kDragged = false;
     });
+    pks.addEventListener('pointermove', function (e) {
+      if (kg && e.pointerId === kg.id) {
+        kg.dx = e.clientX - kg.x; kg.dy = e.clientY - kg.y;
+        if (!kg.on && Math.abs(kg.dx) > 7) { kg.on = kDragged = true; kg.c.classList.add('held'); try { pks.setPointerCapture(kg.id); } catch (x) {} }
+        if (kg.on) { kheld = Date.now(); kg.t = 'translate(-50%,-50%) translate(' + kg.dx.toFixed(1) + 'px,' + (kg.dy * .5).toFixed(1) + 'px) rotate(' + (-1.5 + kg.dx * .035).toFixed(2) + 'deg) scale(1.02)'; kg.c.style.transform = kg.t; }
+        return;
+      }
+      if (e.pointerType !== 'mouse') return;
+      var c = pcs[ki], r = pks.getBoundingClientRect(), over = !!e.target.closest('.pk-ci.on');
+      c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 12).toFixed(2) + 'deg');
+      c.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 9).toFixed(2) + 'deg');
+      // a card that has just come up waits for the hand to move before it turns
+      if (!over) { kz = null; if (kturn) kTurn(false); return; }
+      if (!kz) kz = [e.clientX, e.clientY];
+      if (!kturn && Date.now() - kheld > 700 && Math.hypot(e.clientX - kz[0], e.clientY - kz[1]) > 5) kTurn(true);
+    });
+    var kDrop = function (e) {
+      if (!kg || e.pointerId !== kg.id) return; var g = kg; kg = null; if (!g.on) return;
+      g.c.classList.remove('held');
+      if (e.type === 'pointerup' && Math.abs(g.dx) > g.c.offsetWidth * .2) kGo(ki + 1, g.dx > 0 ? 1 : -1, g.t); else kPlace();
+      setTimeout(function () { kDragged = false; }, 60);
+    };
+    pks.addEventListener('pointerup', kDrop); pks.addEventListener('pointercancel', kDrop);
+    pks.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse' || kg) return; pcs.forEach(function (c) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }); kz = null; if (kturn) kTurn(false); });
     pks.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    kPlace();
-    addEventListener('resize', kPlace);
+    kPlace(); requestAnimationFrame(function () { requestAnimationFrame(function () { pks.classList.add('in'); }); });
     hooks.push(kPlace);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { kvis = es[0].isIntersecting; }, { threshold: 0.3 }).observe(pks);
+    // left alone: the front for a while, its back, then the next card
+    kheld = Date.now();
     if (!reduced) setInterval(function () {
-      if (kvis && !document.hidden && !kturn && !pks.matches(':hover') && !pks.contains(document.activeElement) && !$('pkturn').matches(':hover')) kGo(ki + 1);
-    }, 4000);
+      if (!kvis || document.hidden || kg || pks.closest('section').matches(':hover') || pks.contains(document.activeElement) || Date.now() - kheld < 2700) return;
+      if (!kturn) kTurn(true); else kGo(ki + 1);
+    }, 300);
   }
 
   /* ---------- postcards: the polaroids lean away from the pointer, each by its depth ---------- */
