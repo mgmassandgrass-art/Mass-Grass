@@ -1348,7 +1348,7 @@ def build_story():
   <article class="sty-b two reveal"><div class="sty-w">{head(S['war']['title'])}
     {tx(S['war']['text'])}
     <div class="chips-row"><span class="chip" data-en="Sketchbook">دفتر الرسم</span><span class="chip" data-en="Watercolour">ألوان مائية</span><span class="chip" data-en="Photographs">صور</span></div></div>
-    {shots('trio', ('مشاهد من الطريق', 'Scenes along the way'), ('sketch', 'دفتر الرسم على ركبتي', 'The sketchbook on my knees', 't'), ('stall', 'بسطة فواكه تحت شجرة مجنونة', 'A fruit stall under a bougainvillea'), ('street', 'ولدان في الشارع بعد المطر', 'Two boys in the street after the rain'))}
+    {shots('duo', ('مشاهد من الطريق', 'Scenes along the way'), ('stall', 'بسطة فواكه تحت زهر الجهنمية', 'A fruit stall under a bougainvillea'), ('street', 'ولدان في الشارع بعد المطر', 'Two boys in the street after the rain'))}
   </article>
 </div>
 

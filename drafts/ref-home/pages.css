@@ -1453,8 +1453,8 @@ html:not([dir=rtl]) .sty-more i{transform-origin:left}
 .fps.draw .fps-g{grid-template-columns:repeat(6,minmax(0,1fr))}
 .draw .fp{grid-column:span 2;aspect-ratio:1}.draw .fp.w{grid-column:span 3;aspect-ratio:9/8}.draw .fp.w+.fp{grid-column:span 3;aspect-ratio:9/8}
 .fp.cut{background:#fff}.fp.cut img{object-fit:contain;padding:9%}
-.fps.trio .fps-g{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
-.trio .fp{aspect-ratio:6/5}.trio .fp.t{grid-row:span 2;aspect-ratio:auto}
+.fps.duo .fps-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo .fp{aspect-ratio:3/4}
 .fps.cal .fps-g{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cal .fp{aspect-ratio:1}.cal .fp.w{grid-column:1/-1;aspect-ratio:3/2}
 .sty-b.wide .fps{margin-top:clamp(24px,2.6vw,38px)}
