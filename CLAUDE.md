@@ -828,3 +828,8 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
 - Texts that end with the year carry `.yb` / `.ya` (before / after new year, `html.y27`).
 - Light copies: `m-<sticker>.webp` (`tools/stickers/small.py`, run it after adding a sticker); the preview artifact leaves them out.
 - `web/.assetsignore` keeps the scripts and styles of the retired pages from being deployed.
+- **The whole shop is live since 29 Dec 2026** (`ONLY = ""`). All 128 sale files are in the live shop; only the book has none. Version before it: `4b89f821`.
+  Deployed in two steps: first with `web/_sale/` while the shop was still calendar-only, then without the folder and open.
+- Checkout says that PayPal takes euros (`.co-fx`) whenever prices show in the visitor's currency: keep that line.
+- The preview artifact was NOT updated on 29 Dec (the live site is the reference). When it is next needed:
+  `python3 -I tools/preview_pack.py LIST.json OUT 'assets/d-*.webp' 'assets/bm-*.webp' 'assets/pcd-*-1200.webp' assets/hymn.webp assets/thoub.webp` fits 512.

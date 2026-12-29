@@ -131,3 +131,5 @@ html body button.is-soon,html body .cdesk .cbuy2>.ink.is-soon{background:var(--c
 html body .sm-ph img{border-radius:14px}
 html body .sm-end a{border-radius:var(--rb,8px);min-height:42px;padding:0 14px}
 html body .files a{border-radius:var(--rb,8px);background:rgba(255,255,255,.8)}
+
+html body .co-fx{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--soft);text-align:center}html body .co-fx b{color:var(--ink);font-weight:700}
