@@ -12,11 +12,17 @@ held = {f['path']: f.get('sha256') for f in json.JSONDecoder().raw_decode(raw[ra
 want = {p for p in held if os.path.exists(R + p)}
 for g in sys.argv[3:]: want |= {f[len(R):] for f in glob.glob(R + g)}
 pages = {p: open(R + p, encoding='utf-8').read() for p in want if p.endswith('.html')}
-# the light copies of the stickers stay out of the preview (512 files at most)
-pages = {p: re.sub(r' srcset="assets/m-[^"]*" sizes="[^"]*"', '', c) for p, c in pages.items()}
+# one size of each picture is enough here: the light copies (m- stickers, cs- cards, pcd-*-600, t-v2 / ps / gz-*) stay out, the full one takes their place
+def one(c):
+    c = re.sub(r'(?<![\w-])t-((?:v2|ps|gz)-[\d$])', r'\1', c)     # the calendars' months too
+    c = re.sub(r' srcset="assets/m-[^"]*"', '', c)
+    return re.sub(r'(?<![\w-])cs-(?=[\w$\'(])', 'cf-', re.sub(r'(pcd-[\w-]+?)-600\.webp', r'\1-1200.webp', c))
+pages = {p: one(c) for p, c in pages.items()}
 # what the last pack put inside the pages is named by them, not held: every picture and stylesheet a page names is wanted again
 for c in list(pages.values()): want |= {f for f in re.findall(r'assets/[\w./-]+\.(?:webp|svg|png|css|js)', c) if os.path.exists(R + f)}
 code = {p: open(R + p, encoding='utf-8').read() for p in want if p.endswith(('.css', '.js', '.json')) and 'thmanyah' not in p}
+light = {p for p in want if re.match(r'assets/(m-s-|m-girl|cs-|pcd-.*-600|t-(v2|ps|gz)-)', p)}; want -= light
+code = {p: one(c) for p, c in code.items()}
 # a story page's data is of no use without that page
 if 'story-month.html' not in want: want.discard('assets/gaza/stories.json')
 users = lambda name: [h for h in pages if name in pages[h]]
@@ -27,10 +33,10 @@ for p in sorted(p for p in want if p.endswith('.css')):
 small = []
 for p in want:
     n = os.path.basename(p)
-    if not p.endswith('.webp') or n.startswith(('t-', 'st-')) or re.search(r'-\d+\.', n): continue   # names the scripts build
+    if not p.endswith('.webp') or n.startswith(('t-', 'st-')) or (re.search(r'-\d+\.', n) and not n.startswith('sp-')): continue   # names the scripts build
     if any(n in c or n[:-5] in c for c in code.values()): continue
     u = users(n)
-    if len(u) == 1 and pages[u[0]].count(p) == 1 and f'src="{p}"' in pages[u[0]]: small.append((os.path.getsize(R + p), p, u[0]))
+    if len(u) == 1 and pages[u[0]].count(p) == pages[u[0]].count(f'src="{p}"') <= 2: small.append((os.path.getsize(R + p), p, u[0]))
 for size, p, h in sorted(small):
     if len(want) <= MOST: break
     pages[h] = pages[h].replace(f'src="{p}"', 'src="data:image/webp;base64,' + base64.b64encode(open(R + p, 'rb').read()).decode() + '"'); want.discard(p); print('inside', h, p, size)
@@ -40,6 +46,7 @@ send = []
 for p in sorted(want):
     d = f'{out}/site/{p}'; os.makedirs(os.path.dirname(d), exist_ok=True)
     if p in pages: open(d, 'w', encoding='utf-8').write(pages[p])
+    elif p in code and code[p] != open(R + p, encoding='utf-8').read(): open(d, 'w', encoding='utf-8').write(code[p])
     else: shutil.copyfile(R + p, d)
     if hashlib.sha256(open(d, 'rb').read()).hexdigest() != held.get(p): send.append({'as': p, 'path': d})
 plan = {'files': send, 'remove': sorted(set(held) - want)}
