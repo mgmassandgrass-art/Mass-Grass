@@ -811,3 +811,5 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   edge (`fs-wash.webp`, a mask; `--e` on `.sk-pic`; a range input is the hand). Plays by itself until touched. Matches: tent = hero, palms = deirbalah,
   the fire house = house, the Maghazi alley = alley (its pencil sketch), the fishermen = seafish, the window's view = month 10 of Places in Gaza.
 - The office section (`.so`) replaced the fan of stamps. Captions say only what is seen in the photographs; which house or street it is was not told.
+- Whole-site preview: it is PUBLIC now (the owner opened it, 29 Dec 2026; a save needs `shared_live: "public"` and its title), so ask before anything personal goes in.
+  It holds at most 512 files: pack it with `python3 -I tools/preview_pack.py LIST_FILES.json OUT_DIR ['assets/new-*.webp' ...]` and send what `plan.json` says.
