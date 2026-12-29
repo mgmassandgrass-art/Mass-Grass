@@ -1297,10 +1297,10 @@ def build_story():
     def tx(o, tag='p'): return f'<{tag} data-en="{e(o["en"])}">{o["ar"]}</{tag}>'
     def head(o): return f'<h2><i class="dot" aria-hidden="true"></i><span data-en="{e(o["en"])}">{o["ar"]}</span></h2>'
     # Farah's own photographs and drawings (tools/story_photos.py): name, what is in it
-    def shot(n, ar, en, cls=''):
+    def shot(n, ar, en, cls='', tag=None):
         w, h = pic_size(f'fs-{n}.webp')
         return (f'<button type="button" class="fp {cls}" data-lb="assets/fs-{n}.webp" data-cap="{e(ar)}" data-en-cap="{e(en)}" aria-label="{e(ar)}" data-en-label="{e(en)}">'
-                f'<img src="assets/fs-{n}.webp" alt="" width="{w}" height="{h}" loading="lazy" draggable="false"></button>')
+                f'<img src="assets/fs-{n}.webp" alt="" width="{w}" height="{h}" loading="lazy" draggable="false">' + (f'<span class="fp-t" data-en="{tag[1]}">{tag[0]}</span>' if tag else '') + '</button>')
     def shots(cls, cap, *p):
         return f'<figure class="fps {cls}"><div class="fps-g">{"".join(shot(*x) for x in p)}</div><figcaption class="hand" data-en="{e(cap[1])}">{cap[0]}</figcaption></figure>'
     # the places she photographed, then painted: photograph, painting, the place's name, where the painting is
@@ -1374,7 +1374,7 @@ def build_story():
   <article class="sty-b wide reveal"><div class="sty-w">{head({'ar': 'العودة، وبيت مقصوف', 'en': 'Return, and a bombed home'})}
     <p data-en="{e(S['return']['text']['en'] + ' ' + S['again']['text']['en'] + ' ' + S['bombed']['text']['en'])}">{S['return']['text']['ar']} {S['again']['text']['ar']} {S['bombed']['text']['ar']}</p>
     <div class="wish"><div class="w"><b data-en="al-Jalaa">الجلاء</b><span data-en="our home, bombed">بيتنا، مقصوفًا</span></div><div class="w"><b data-en="Deir al-Balah">دير البلح</b><span data-en="the second displacement">النزوح الثاني</span></div><div class="w on"><b data-en="Tel al-Hawa">تل الهوا</b><span data-en="a rented home in Gaza">بيت مستأجر في غزة</span></div></div></div>
-    {shots('row4', ('صوري من تلك الأيام', 'My photographs from those days'), ('road', 'عربات محمّلة بالأغراض، من خلف زجاج السيارة', 'Carts loaded with belongings, through the car window'), ('things', 'أغراض بيت مكدّسة', 'The things of a home, piled up'), ('rubble', 'الركام من فوق', 'The rubble from above'), ('burnt', 'بناية محترقة وحافلة زرقاء تمرّ أمامها', 'A burnt building, and a blue van driving past'))}
+    {shots('row4', ('صوري من تلك الأيام', 'My photographs from those days'), ('road', 'عربات محمّلة بالأغراض، من خلف زجاج السيارة', 'Carts loaded with belongings, through the car window'), ('things', 'أغراض بيت مكدّسة', 'The things of a home, piled up'), ('burnt', 'بناية محترقة وحافلة زرقاء تمرّ أمامها', 'A burnt building, and a blue van driving past'), ('rubble', 'بيتنا في الجلاء بعد القصف', 'Our home in al-Jalaa after the bombing', 'home', ('بيتنا في الجلاء', 'Our home in al-Jalaa')))}
   </article>
 </div>
 
