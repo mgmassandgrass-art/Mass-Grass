@@ -3,7 +3,7 @@
   "do": "wait",
   "ms": 1700,
   "name": "the pile is dealt: the front card and four under it, each lying its own way",
-  "expect": "document.querySelectorAll('.pk-ci.on').length===1 && [...document.querySelectorAll('.pk-ci')].filter(c=>c.style.opacity==='1').length===5 && document.querySelector('#pks').classList.contains('in') && document.querySelectorAll('.pk-th').length===15"
+  "expect": "document.querySelectorAll('.pk-ci.on').length===1 && [...document.querySelectorAll('.pk-ci')].filter(c=>c.style.opacity==='1').length===5 && document.querySelector('#pks').classList.contains('in') && document.querySelectorAll('.pk-th').length===20"
  },
  {
   "do": "click",
@@ -57,7 +57,7 @@
   "sel": "#write",
   "ms": 900,
   "name": "write a card: its back is up, waiting for words",
-  "expect": "document.querySelector('#wc1').classList.contains('turn') && document.querySelectorAll('.wc-th').length===15"
+  "expect": "document.querySelector('#wc1').classList.contains('turn') && document.querySelectorAll('.wc-th').length===20"
  },
  {
   "do": "click",

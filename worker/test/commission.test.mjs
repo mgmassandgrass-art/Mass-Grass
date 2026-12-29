@@ -47,9 +47,10 @@ const good = { what: 'portrait', size: 'A3 for a wall', body: 'A portrait of my 
   ok('deleted', (await req('DELETE', '/api/admin/commissions?id=' + mine.id)).status === 200 && !(await js(await req('GET', '/api/admin/commissions'))).requests.some((x) => x.id === mine.id)); }
 
 // ---------- designs and the book in the shop ----------
-{ const cat = await js(await req('GET', '/api/catalog'));
+{ await req('DELETE', '/api/admin/book');   // local.sh seeds one so the reader can be tried
+  const cat = await js(await req('GET', '/api/catalog'));
   ok('prices for designs and the book', cat.prices.design === 6 && cat.prices.book === 10, JSON.stringify(cat.prices));
-  ok('no book manifest yet: the site uses its placeholders', cat.book === null);
+  ok("no book manifest yet: the site shows the book's photograph", cat.book === null);
   let o = await js(await req('POST', '/api/orders', { body: { email: 'b@example.com', items: [{ k: 'zero-waste', kind: 'book', t: 'cheap', ta: 'x' }] }, cookie: '', ip: '10.8.8.8' }));
   ok('the book is sold at the server’s price, under its own name', o && o.total === 10, JSON.stringify(o));
   o = await req('POST', '/api/orders', { body: { email: 'b@example.com', items: [{ k: 'another-book', kind: 'book' }] }, cookie: '', ip: '10.8.8.8' });

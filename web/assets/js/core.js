@@ -115,7 +115,7 @@
     return AR ? '⁦' + s + '⁩' : s; };
   const KIND = {
     painting: ['Painting, PDF and JPG', 'لوحة، PDF وJPG'], postcard: ['Postcard, PDF and JPG', 'بطاقة بريدية، PDF وJPG'],
-    sticker: ['Sticker, PNG', 'ملصق، PNG'], pack: ['Sticker pack, PNG', 'مجموعة ملصقات، PNG'], calendar: ['Calendar, PDF in A5', 'تقويم، PDF بمقاس A5'],
+    sticker: ['Sticker, PNG', 'ملصق، PNG'], pack: ['Sticker pack, PNG', 'مجموعة ملصقات، PNG'], calendar: ['Calendar, PDF', 'تقويم، PDF'],
     design: ['Design, PDF', 'تصميم، PDF'], book: ['Book, PDF', 'كتاب، PDF'],
     stamp: ['Decorative stamp, printed. Not valid for postage', 'طابع تذكاري مطبوع، لا يصلح للبريد'], bookmark: ['Bookmark, PDF', 'فاصل كتاب، PDF'],
   };
@@ -403,6 +403,8 @@
     $$('[data-link]').forEach((a) => {
       const k = a.dataset.link, v = linkUrl(k);
       if (!v && (k === 'kofi' || k === 'donate')) { a.href = 'story.html#support'; return; }
+      /* once the admin fills the link, "soon" goes */
+      const sub = a.querySelector('.sc>span'); if (sub && v) { sub.dataset.ar = k === 'kofi' ? 'Ko-fi' : 'بأي مبلغ'; sub.dataset.en = k === 'kofi' ? 'Ko-fi' : 'Any amount'; sub.textContent = AR ? sub.dataset.ar : sub.dataset.en; }
       a.hidden = !v; if (!v) return;
       a.href = v; a.toggleAttribute('data-set', true);
       if (/^https?:/.test(v)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }

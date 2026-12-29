@@ -715,3 +715,5 @@ main .ol-ac .mx-card .pic,main .ol-ac .mx-card[href*=palestine] .pic,.ol-ac .mx-
 .cfull,.cf-film{background:#fff}
 @media(max-width:900px){.cf-bar{background:#fff}}
 @media(max-width:900px){main .cd-block{border-inline:0}.cd-stamp{width:72px;height:72px;top:16px}}
+/* the photograph shows once the chosen page is laid on it */
+.js .btshow .bts-im{opacity:0;transition:opacity .3s}.js .btshow.rdy .bts-im{opacity:1}

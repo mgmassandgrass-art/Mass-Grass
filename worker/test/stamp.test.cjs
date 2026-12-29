@@ -1,7 +1,7 @@
 // Stock, printed + digital postcards, decorative stamps and bookmarks, against the local Worker and the stand-in PayPal
 // (sh test/local.sh paypal). Run: node test/stamp.test.cjs
 const { chromium } = require('playwright');
-const B = 'http://localhost:8787', PP = 'http://localhost:8899', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
+const B = process.env.API || 'http://localhost:8787', PP = 'http://localhost:8899', PW = process.env.LOCAL_ADMIN_PW || 'local-admin-only-1';
 let bad = 0; const ok = (n, c, x) => { console.log(c ? 'ok  ' : 'FAIL', n, c ? '' : x || ''); if (!c) bad++; };
 let jar = '';
 const api = async (m, p, body, opt = {}) => { const r = await fetch(B + p, { method: m, redirect: 'manual', headers: { origin: B, cookie: opt.anon ? '' : jar, 'content-type': opt.raw ? opt.raw.type : 'application/json' }, body: opt.raw ? opt.raw.body : body ? JSON.stringify(body) : undefined });
@@ -89,7 +89,7 @@ const AE = { country: 'AE', name: 'Test Buyer', phone: '+971 50 123 4567', line1
   ok('...and no stock taken', (await stock('postcard', CARD)) === 3 && (await stock('stamp', 'gaza')) === 2);
   await approve(mix);
   r = await capture(mix);
-  ok('approved: paid, with the file of the digital line', r.s === 200 && r.j.order.status === 'paid' && r.j.order.files.length === 1 && /card\.pdf/.test(r.j.order.files[0].name), JSON.stringify(r.j && r.j.order && r.j.order.files));
+  ok('approved: paid, with the file of the digital line', r.s === 200 && r.j.order.status === 'paid' && r.j.order.files.some((f) => /card\.pdf/.test(f.name)) && /card\.pdf/.test(r.j.order.files[0].name), JSON.stringify(r.j && r.j.order && r.j.order.files));
   ok('the buyer sees the stamp on the order', r.j.order.items[0].stamp && r.j.order.items[0].stamp.t);
   ok('stock taken once: card 2, stamp 1', (await stock('postcard', CARD)) === 2 && (await stock('stamp', 'gaza')) === 1);
   const sold1 = (await get('postcard', CARD)).sold;

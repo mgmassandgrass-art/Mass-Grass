@@ -6,3 +6,16 @@ assets/pch-*
 assets/pcm-*
 assets/pc-hands*
 assets/pc-sea*
+# code of the earlier pages, loaded by no page now
+assets/js/home.js
+assets/js/paintings.js
+assets/js/postcards.js
+assets/js/stickers.js
+assets/js/calendar.js
+assets/js/show.js
+assets/css/home.css
+assets/css/paintings.css
+assets/css/postcards.css
+assets/css/stickers.css
+assets/css/show.css
+assets/css/hand.css

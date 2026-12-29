@@ -1583,11 +1583,15 @@ wFit(q('msg'));
       th[0].innerHTML = art.slice(0, th.length > 1 ? half : art.length).join('');
       if (th[1]) th[1].innerHTML = art.slice(half).join('');
     }
-    /* the book's pages: the ones the admin uploaded (MG.book.live) take the place of the placeholders on the wall */
+    /* the book's pages: the ones the admin uploaded (MG.book.live) open the wall and the turning cover; until then the book's own photograph stands */
     function bookWall() {
       var lv = MG.book && MG.book.live, wall = $('wall'); if (!lv || !lv.imgs || !lv.imgs.length || !wall) return;
       var esc = MG.esc, cv = document.querySelector('.cx-cover');
-      if (cv) { cv.dataset.lb = lv.imgs[0]; var ci = cv.querySelector('.cx-lf img'), cn = cv.querySelector('.cx-in'); if (ci) ci.src = lv.imgs[0]; if (cn) cn.src = lv.imgs[1] || lv.imgs[0]; }
+      if (cv) {
+        cv.dataset.lb = lv.imgs[0]; cv.classList.remove('photo'); var ph = cv.querySelector('.cx-ph');
+        if (ph) ph.outerHTML = '<span class="cx-bk" aria-hidden="true"><img class="cx-in" alt="" src="' + esc(lv.imgs[1] || lv.imgs[0]) + '"><span class="cx-lf"><img alt="" src="' + esc(lv.imgs[0]) + '"><i></i></span></span>';
+      }
+      wall.hidden = false; $('bkin').hidden = false; $('bkin').classList.add('in'); $$('[data-bklook]').forEach(function (a) { a.hidden = false; });
       wall.innerHTML = lv.imgs.map(function (src, i) {
         var n = pad(i + 1), r = ((i * 37) % 5 - 2) * 0.6;
         return '<figure class="wl in" style="--r:' + r.toFixed(1) + 'deg"><button class="wl-f" type="button" aria-label="' + T('صفحة ', 'Page ') + n + '" data-cap="' + n + '" data-lb="' + esc(src) + '"><img alt="" loading="lazy" src="' + esc(src) + '"></button>' +
@@ -1652,7 +1656,7 @@ wFit(q('msg'));
       var big = g.map(function (x, i) {
         var pl = k === 'sticker' && x.role === 'art' && PEEL[id];
         if (pl) return '<span class="pc-v stk' + (i ? '' : ' on') + '"><span class="k-stk">' + pl.replace('alt=""', 'alt="' + alt(x) + '"') + '</span></span>';
-        return '<button type="button" class="pc-v' + mk(x) + (i ? '' : ' on') + '" data-lb="' + esc(x.src) + '" data-cap="' + esc(ttl) + '"><img src="' + esc(x.src) + '" alt="' + alt(x) + '"' + (i ? ' loading="lazy"' : '') + '></button>';
+        return '<button type="button" class="pc-v' + mk(x) + (i ? '' : ' on') + '" data-lb="' + esc(x.src) + '" data-cap="' + esc(ttl) + '" aria-label="' + alt(x) + '"><img src="' + esc(x.src) + '" alt="' + alt(x) + '"' + (i ? ' loading="lazy"' : '') + '></button>';
       }).join('');
       return '<div class="pc-gal"><figure class="pc-fig k-' + k + '">' + big + '</figure>' + (g.length > 1 ? '<div class="pc-ths" role="group" aria-label="' + (EN ? 'Pictures' : 'الصور') + '">' +
         g.map(function (x, i) { return '<button type="button" class="' + mk(x).trim() + '" data-pv="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-label="' + alt(x) + '"><img src="' + esc(x.src) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';

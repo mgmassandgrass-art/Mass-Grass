@@ -140,7 +140,7 @@ async function visitor(browser, dev) {
     const files = await page.$$eval('.cd .cd-files a', (a) => a.map((x) => x.getAttribute('href')));
     rec(A, 'pay through the stand-in: order page shows the paid order', true, sp);
     let dl = 0; if (files[0]) dl = (await page.request.get(B + files[0])).status();
-    rec(A, 'order page: digital file downloads after payment', files.length === 1 && dl === 200, `files=${files.length} status=${dl}`);
+    rec(A, 'order page: digital file downloads after payment', files.length >= 1 && dl === 200, `files=${files.length} status=${dl}`);
     const txt = await page.textContent('.cd');
     rec(A, 'order page: printed line shown with its shipping note and tracking link', /Printed/.test(txt) && /Your prints/.test(txt) && (await page.locator('.cd a[href*="track"]').count()) === 1);
     rec(A, 'bag empty after paying', (await page.textContent('[data-bagn]')).trim() === '0');

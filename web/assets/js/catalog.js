@@ -92,11 +92,11 @@ window.MG_DEFAULT = {
     ['bookmark', 'bm-fishers', 'The Fishers', 'الصيّادان']
   ].map(function (x) { return { kind: x[0], id: x[1], title_en: x[2], title_ar: x[3], extra: x[4] ? { shape: x[4] } : {} }; }),
   /* the book (kind 'book', one PDF at prices.book). Its pages come from the admin's Book panel (the server's catalog carries them);
-     without the server the reader reads assets/book/book.json, whose eight pages are TEMPORARY placeholders */
+     until the pages are uploaded in the admin the book shows its own photograph (cover) */
   book: {
     id: 'zero-waste', title: ['Zero Waste & Our Palestinian Ancestors', 'صفر نفايات وأجدادنا الفلسطينيون'],
     credit: ['Text: Najla Abdellatif, drawings: Farah Al-Helou', 'النص: نجلاء عبد اللطيف، الرسوم: فرح الحلو'],
-    cover: 'assets/book/pg-01.webp', page: 'book.html', manifest: 'assets/book/book.json', pages: 112, year: 2026
+    cover: 'assets/book/cover.webp', page: 'book.html', pages: 112, year: 2026
   },
   /* the 2027 calendar, "Things kept in bottles": the cover and all twelve months (assets c27-MM*, rendered from the owner's calendar artifact) */
   calendar: {

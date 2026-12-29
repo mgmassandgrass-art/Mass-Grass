@@ -1,7 +1,7 @@
 /* The book reader: every [data-book] on a page becomes a book whose pages turn like paper (CSS 3D).
    Two pages side by side when there is room, one page on phones. Drag a page, click its half, use the arrows or the keys.
    Only the preview pages are here; after them a last page says the rest is in the full book, with a Buy button.
-   The pages: the admin's Book panel (MG.book.live, from the server's catalog), else assets/book/book.json (temporary placeholders).
+   The pages: the admin's Book panel (MG.book.live, from the server's catalog), else the book's own photograph stands in the reader's place.
    Reduced motion: pages change without turning. */
 (function () {
   'use strict';
@@ -11,8 +11,7 @@
 
   async function load() {
     if (B.live) return { imgs: B.live.imgs, pages: B.live.pages, ratio: B.live.ratio || 0.75, dir: B.live.dir || 'ltr' };
-    try { const r = await fetch(B.manifest, { credentials: 'same-origin' }); const j = await r.json(); return { imgs: j.imgs, pages: j.pages, ratio: j.ratio || 0.75, dir: j.dir || 'ltr', placeholder: !!j.placeholder }; }
-    catch (e) { return { imgs: [B.cover], pages: B.pages, ratio: 0.75, dir: 'ltr' }; }
+    return { imgs: [B.cover], pages: B.pages, photo: true };
   }
 
   /* the words around a reader: title, credit, page count, price */
@@ -20,7 +19,7 @@
     $$('[data-book-title]').forEach((e) => (e.textContent = L(B.title)));
     $$('[data-book-credit]').forEach((e) => (e.textContent = L(B.credit)));
     $$('[data-book-pages]').forEach((e) => (e.textContent = data ? t(`${data.pages} pages, a PDF`, `${data.pages} صفحة، ملف PDF`) : ''));
-    $$('[data-book-preview]').forEach((e) => (e.textContent = data ? t(`The first ${data.imgs.length} pages to read here`, `أول ${data.imgs.length} صفحات للقراءة هنا`) : ''));
+    $$('[data-book-preview]').forEach((e) => (e.hidden = !data || !!data.photo, e.textContent = data ? t(`The first ${data.imgs.length} pages to read here`, `أول ${data.imgs.length} صفحات للقراءة هنا`) : ''));
     $$('[data-buy-book]').forEach((e) => { const on = bag.has('book', B.id); e.textContent = on ? t('In your bag', 'في السلة') : t('Buy the book', 'اشتروا الكتاب'); e.setAttribute('aria-pressed', on); });
   }
   document.addEventListener('click', (e) => {
@@ -127,6 +126,7 @@
   const readers = $$('[data-book]');
   load().then((d) => {
     data = d; words();
+    if (data.photo) { readers.forEach((el) => { el.classList.add('bk-photo'); el.innerHTML = `<img src="${esc(B.cover)}" width="1294" height="970" alt="${esc(L(B.title))}">`; }); MG.page(words); return; }
     readers.forEach((el) => Reader(el));
     MG.page((why) => { words(); if (why === 'lang') readers.forEach((el) => el._rebuild && el._rebuild()); });
   });

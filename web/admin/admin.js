@@ -112,7 +112,7 @@
     const D = I.byDay, n = D.length, maxR = Math.max(1, ...D.map((d) => d.revenue)), maxO = Math.max(1, ...D.map((d) => d.orders)), X = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
     const line = (f, mx) => D.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)},${(96 - (f(d) / mx) * 86).toFixed(2)}`).join(' ');
     const rev = line((d) => d.revenue, maxR), ord = line((d) => d.orders, maxO), maxV = Math.max(1, ...D.map((d) => d.visits || 0)), vis = line((d) => d.visits || 0, maxV);
-    const thumb = (kind, id) => kind === 'calendar' ? `../assets/${id === 'palestine-2027' ? 't-ps-00' : id === 'gaza-2027' ? 't-gz-00' : 't-v2-00'}.webp` : kind === 'book' ? '../assets/book/pg-01.webp' : small(kind, id);
+    const thumb = (kind, id) => kind === 'calendar' ? `../assets/${id === 'palestine-2027' ? 't-ps-00' : id === 'gaza-2027' ? 't-gz-00' : 't-v2-00'}.webp` : kind === 'book' ? '../assets/book/cover.webp' : small(kind, id);
     const pic = (kind, id) => `<span class="pic"><img src="${esc(thumb(kind, id))}" alt="" loading="lazy"></span>`;
     const sp = I.split, spT = sp.digital.n + sp.printed.n, spD = spT ? sp.digital.n / spT : 0;
     const ring = `<svg viewBox="0 0 42 42" class="ring" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--ring-b)" stroke-width="5"/>${spT ? `<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--kraft)" stroke-width="5" stroke-dasharray="${(spD * 100).toFixed(1)} ${(100 - spD * 100).toFixed(1)}" stroke-dashoffset="25"/>` : ''}<text x="21" y="23" text-anchor="middle">${spT ? Math.round(spD * 100) + '%' : '—'}</text></svg>`;
@@ -421,7 +421,7 @@
         <ul class="files" id="bkP" hidden></ul><p class="msgl" id="bkM" role="status" aria-live="polite"></p>
         <div><button class="btn go">${t('انشروا الكتاب', 'Publish the book')}</button></div></form></section>
       <section class="leaf"><div class="hd"><h2>${t('في الموقع الآن', 'On the site now')}</h2><span class="num">${B.imgs ? `${B.imgs.length} / ${B.pages}` : t('صفحات مؤقتة', 'Placeholder pages')}</span></div>
-        <div class="in">${B.imgs ? `<div class="bk-thumbs">${B.imgs.map((s) => `<img src="../${esc(s)}" alt="" loading="lazy">`).join('')}</div>` : `<p class="hint">${t('يعرض الموقع ثماني صفحات مؤقتة حتى تنشروا الكتاب.', 'The site shows eight placeholder pages until you publish the book.')}</p>`}
+        <div class="in">${B.imgs ? `<div class="bk-thumbs">${B.imgs.map((s) => `<img src="../${esc(s)}" alt="" loading="lazy">`).join('')}</div>` : `<p class="hint">${t('يعرض الموقع صورة الكتاب حتى تنشروا صفحاته من هنا.', 'The site shows the book’s photograph until you publish its pages here.')}</p>`}
         <div id="bkFiles" style="margin-top:16px"></div></div></section></div>`;
     filesBox($('#bkFiles'), 'book', id);
     $('#bkF').addEventListener('submit', async (e) => {
@@ -562,8 +562,8 @@
   async function pages() {
     head(t('الصفحات', 'Pages'), t('أخفوا صفحة أو قسمًا، وعدّلوا أي نص بالعربية والإنجليزية', 'Hide a page or a section, and edit any text in Arabic and English')); loading();
     const r = await api('GET', '/api/admin/pages'); if (!r.ok) return; const O = Object.keys(PNAME), L = r.data.pages.sort((a, b) => (O.indexOf(a.path) + 99) % 99 - (O.indexOf(b.path) + 99) % 99);
-    view.innerHTML = `<section class="leaf"><div class="scroll"><table class="rows"><thead><tr><th>${t('الصفحة', 'Page')}</th><th>${t('الأقسام', 'Sections')}</th><th>${t('الحالة', 'State')}</th><th></th></tr></thead><tbody>${L.map((p) => `<tr><td><b>${pname(p.path)}</b><small dir="ltr">${esc(p.url)}</small></td>
-      <td>${p.sections.length ? p.sections.map((s) => `<label class="chk" style="margin-inline-end:12px"><input type="checkbox" data-sec="${esc(s.id)}" data-path="${esc(p.path)}"${s.hidden ? '' : ' checked'}> <span>${esc((AR ? s.ar : s.en) || s.id)}</span></label>`).join('') : `<span class="hint">—</span>`}</td>
+    view.innerHTML = `<section class="leaf"><div class="scroll"><table class="rows pgs"><thead><tr><th>${t('الصفحة', 'Page')}</th><th>${t('الأقسام', 'Sections')}</th><th>${t('الحالة', 'State')}</th><th></th></tr></thead><tbody>${L.map((p) => `<tr><td><b>${pname(p.path)}</b><small dir="ltr">${esc(p.url)}</small></td>
+      <td>${p.sections.length ? p.sections.map((s) => `<label class="chk" style="margin-inline-end:12px"><input type="checkbox" data-sec="${esc(s.id)}" data-path="${esc(p.path)}"${s.hidden ? '' : ' checked'}> <span>${esc((AR ? s.ar : s.en) || (s.id === 'faq' ? t('الأسئلة', 'Questions') : s.id))}</span></label>`).join('') : `<span class="hint">—</span>`}</td>
       <td class="tight">${p.system ? `<span class="tag">${t('أساسية', 'Core page')}</span>` : `<label class="chk"><input type="checkbox" data-vis="${esc(p.path)}"${p.hidden ? '' : ' checked'}> ${t('ظاهرة', 'Visible')}</label>`}${p.edited ? ` <span class="tag on">${t('معدّلة', 'Edited')}</span>` : ''}</td>
       <td class="tight end"><button type="button" class="btn sm" data-edit="${esc(p.path)}">${t('النصوص', 'Texts')} <span class="num">${p.texts}</span></button> <a class="btn sm" href="..${esc(p.url)}" target="_blank" rel="noopener">${t('افتحوها', 'Open')}</a></td></tr>`).join('')}</tbody></table></div></section>
       <p class="hint">${t('القسم غير المؤشَّر يختفي من الصفحة عند كل الزوار. الصفحة المخفية تعطي «غير موجودة» وتختفي روابطها.', 'An unticked section disappears for every visitor. A hidden page answers “not found” and its links disappear.')}</p>`;

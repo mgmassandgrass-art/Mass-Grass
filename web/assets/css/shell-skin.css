@@ -113,3 +113,21 @@ html body .cd-its li>:not(.cd-pr){grid-column:2}
 html body .cd-its li>small,html body .cd-its li>:not(.cd-pr):not(.cd-nm){letter-spacing:0!important;text-transform:none!important;font-size:14px!important;font-weight:500!important;line-height:1.45}
 html body .cd-files b{border-radius:var(--rb)!important;height:32px;padding:0 10px}
 html body .cd-note a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+/* ---- review, 29 Dec 2026 ---- */
+[data-link][hidden]{display:none!important}
+.ft-soc{display:flex;flex-wrap:wrap}
+.ft-soc a{flex:1 1 calc(50% - 5px);min-width:0;box-sizing:border-box}
+/* the calendars' first section keeps the page's own edges */
+@media(min-width:901px){
+  html body .cdesk:is(.cd-palestine,.cd-gaza){padding-inline:var(--mx-side);gap:clamp(24px,3vw,48px);align-items:center;min-height:max(600px,calc(100svh - var(--head) - 60px));padding-block:clamp(24px,3vw,44px)}
+  html body .cdesk:is(.cd-palestine,.cd-gaza) .cd-txt{padding:0;align-self:center}
+}
+/* the other calendars, as the site's own soft cards */
+html body .ol-ac .mx-card .pic{border-radius:22px;overflow:hidden;background:var(--pane)!important;border-color:var(--glass-line)}
+html body .ol-ac .mx-card .pic img{background:none;box-shadow:none;mix-blend-mode:multiply}
+html body .ol-ac .mx-card .box{border-radius:16px;overflow:hidden}
+/* small states and corners */
+html body button.is-soon,html body .cdesk .cbuy2>.ink.is-soon{background:var(--c-soon,#efe6d6)!important;color:var(--soft)!important;box-shadow:none!important;cursor:default}
+html body .sm-ph img{border-radius:14px}
+html body .sm-end a{border-radius:var(--rb,8px);min-height:42px;padding:0 14px}
+html body .files a{border-radius:var(--rb,8px);background:rgba(255,255,255,.8)}

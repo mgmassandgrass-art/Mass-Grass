@@ -12,6 +12,8 @@ held = {f['path']: f.get('sha256') for f in json.JSONDecoder().raw_decode(raw[ra
 want = {p for p in held if os.path.exists(R + p)}
 for g in sys.argv[3:]: want |= {f[len(R):] for f in glob.glob(R + g)}
 pages = {p: open(R + p, encoding='utf-8').read() for p in want if p.endswith('.html')}
+# the light copies of the stickers stay out of the preview (512 files at most)
+pages = {p: re.sub(r' srcset="assets/m-[^"]*" sizes="[^"]*"', '', c) for p, c in pages.items()}
 # what the last pack put inside the pages is named by them, not held: every picture and stylesheet a page names is wanted again
 for c in list(pages.values()): want |= {f for f in re.findall(r'assets/[\w./-]+\.(?:webp|svg|png|css|js)', c) if os.path.exists(R + f)}
 code = {p: open(R + p, encoding='utf-8').read() for p in want if p.endswith(('.css', '.js', '.json')) and 'thmanyah' not in p}

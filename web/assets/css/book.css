@@ -89,3 +89,6 @@
 .bkpg{padding-bottom:clamp(40px,5vw,72px)}
 .bkpg .mx-intro h1{font-size:var(--fs-h2)}
 .bkpg .mx-intro{max-width:900px}
+/* until its pages are uploaded the book shows its own photograph */
+.bk.bk-photo{overflow:hidden;border-radius:22px}
+.bk-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}

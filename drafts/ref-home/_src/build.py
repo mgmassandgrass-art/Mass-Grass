@@ -187,7 +187,7 @@ def footer_full():
         <p data-en="Your support, or a piece you take home, keeps the studio in Gaza painting.">دعمكم، أو قطعة تقتنونها، يبقي المرسم في غزة يرسم.</p>
         <div class="ft-sup">
           <a href="#" class="sup up-coral" data-mock><span class="smk">{SVG['heart']}</span><span class="sc"><strong data-en="Donate directly">تبرّعوا مباشرة</strong><span data-en="Coming soon">قريبًا</span></span><span class="sa" aria-hidden="true"></span></a>
-          <a href="#" class="sup up-yellow" data-mock><span class="smk">{SVG['cup']}</span><span class="sc"><strong data-en="Buy us a coffee">اشتروا لنا قهوة</strong><span>Ko-fi</span></span><span class="sa" aria-hidden="true"></span></a>
+          <a href="#" class="sup up-yellow" data-mock><span class="smk">{SVG['cup']}</span><span class="sc"><strong data-en="Buy us a coffee">اشتروا لنا قهوة</strong><span data-en="Ko-fi, soon">Ko-fi، قريبًا</span></span><span class="sa" aria-hidden="true"></span></a>
         </div>
       </div>
       <div class="ft-col">
@@ -342,7 +342,7 @@ def home_scenes():
                   f'<span class="hc-pgs" data-ms="{" ".join(ms)}" data-pre="{pre}" style="aspect-ratio:{w0}/{h0}">{im(ms[1], "un")}{im(ms[0], "up")}</span>', 'k-cal')
 
     n = {k: len(KIND[k]) for k in ('painting', 'sticker', 'postcard')}
-    book = glass_pic('book/pg-01.webp')
+    book = glass_pic('book/cover.webp')
     scenes = [
         ('stk', 'stickers.html', 'الملصقات', 'Stickers', f'{n["sticker"]} ملصقًا', f'{n["sticker"]} stickers',
          stk('s-lemons', 3, 7, 16, -7, 0) + stk('s-olives', 28, 2, 17, 5, 1) + stk('s-kaak', 54, 6, 16, -4, 2) + stk('s-pomegranate', 79, 3, 17, 7, 3)
@@ -404,7 +404,7 @@ def home_cards():
          'بطاقات', 'Postcards', 'البطاقات البريدية', 'Postcards', f'{n["postcard"]} لوحة على بطاقات، وعلى ظهرها كلمة من فرح.', f'{n["postcard"]} paintings as postcards, with Farah’s note on the back.'),
         ('', 'gaza.html', '#a04a22', 'cuts two', cut('gzc-08', 'l') + cut('gzc-10', 'c'),
          'تقويم', 'Calendar', 'أماكن من غزة', 'Places in Gaza', 'تقويم صغير لأماكن من غزة، وفي كل صفحة حكاية تُفتح.', 'A small calendar of places in Gaza; every page opens a story.'),
-        ('big', 'book.html', '#6d5130', 'gal', glass_pic('book/pg-02.webp', 'l') + glass_pic('book/pg-03.webp', 'r') + glass_pic('book/pg-01.webp', 'c'),
+        ('big', 'book.html', '#6d5130', 'one', glass_pic('book/cover.webp'),
          'كتاب', 'The book', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', 'نص نجلاء عبد اللطيف ورسوم فرح: كيف لم يُضِع أجدادنا شيئًا.', 'Text by Najla Abdellatif, drawings by Farah: how our grandparents wasted nothing.'),
     ]
     return ''.join(
@@ -420,7 +420,7 @@ def pic_size(f):
 
 
 def build_home():
-    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar')).replace('%HS%', home_scenes()).replace('%CARDS%', home_cards())
+    body = open(os.path.join(HERE, 'home.html')).read().replace('%CAL%', price('calendar')).replace('%HS%', home_scenes()).replace('%NP%', str(len(KIND['painting']))).replace('%NS%', str(len(KIND['sticker']))).replace('%CARDS%', home_cards())
     links = {
         'See the calendars': 'calendars.html', 'Order the calendar': 'calendars.html#order', 'All pieces': 'calendars.html',
         'Request a design': '#', 'Read the whole story': 'story.html',
@@ -502,7 +502,7 @@ def build_calendars():
 <section class="rg" id="xtop" aria-labelledby="xch">
   <div class="rg-in">
     <div class="rg-txt reveal xc-rv">
-      <span class="eye"><i class="dot" aria-hidden="true"></i><span data-en="New · until the first day of 2027">جديد · حتى أول يوم في 2027</span></span>
+      <span class="eye"><i class="dot" aria-hidden="true"></i><span class="yb" data-en="New · until the first day of 2027">جديد · حتى أول يوم في 2027</span><span class="ya" data-en="For the whole of 2027">لسنة 2027 كلها</span></span>
       <h1 class="disp" id="xch" data-en="Calendar 2027">تقويم 2027</h1>
       <p class="rg-sub hand" data-en="A bottle for every month">قارورة لكل شهر</p>
       <p class="xc-lead" data-en="Three calendars that Farah painted in Gaza: things kept in bottles, Palestine through time and space, and places in Gaza. As a PDF, or printed with its stand.">ثلاثة تقاويم رسمتها فرح في غزة: أشياء نحفظها في قوارير، وفلسطين عبر الزمان والمكان، وأماكن من غزة. ملفًا رقميًا، أو مطبوعًا مع حامله.</p>
@@ -588,8 +588,8 @@ def build_calendars():
 <section class="xc-final" id="order" aria-labelledby="hfin">
   <div class="xc-fin reveal xc-rv">
   <span class="eye" data-en="New · the 2027 calendars">جديد · تقاويم 2027</span>
-  <h2 class="disp xc-fin-h" id="hfin" data-en="Before the year begins">قبل أن تبدأ السنة</h2>
-  <span class="cd-l" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
+  <h2 class="disp xc-fin-h" id="hfin"><span class="yb" data-en="Before the year begins">قبل أن تبدأ السنة</span><span class="ya" data-en="A year with Farah’s paintings">سنة مع رسوم فرح</span></h2>
+  <span class="cd-l yb" data-en="2027 begins in">تبدأ سنة 2027 بعد</span>
   {cd}
   <div class="fin-pick">
     {btn_add('calendar', 'calendar-2027', 'القوارير', 'Bottles', 'btn ink')}
@@ -614,7 +614,7 @@ def build_calendars():
       <span class="xc-no"><b>05</b>{t('ملصقات وبطاقات', 'Stickers and postcards')}</span>
       <h2 class="disp xc-h2" id="h05" data-en="Small stories, in two shapes">حكايات صغيرة، بشكلين</h2>
       <p class="xc-lead" data-en="The paintings as postcards with Farah’s note on the back, and the lemons, the ka’ak and the clay jug as stickers cut along their edges.">اللوحات بطاقاتٍ بريدية وعلى ظهرها كلمة من فرح، والليمون والكعك وإبريق الفخار ملصقاتٍ مقصوصة على حوافها.</p>
-      <div class="chips-row">{chip('15 بطاقة بريدية', '15 postcards')}{chip('24 ملصقًا', '24 stickers')}</div>
+      <div class="chips-row">{chip(str(len(KIND['postcard'])) + ' بطاقة بريدية', str(len(KIND['postcard'])) + ' postcards')}{chip(str(len(KIND['sticker'])) + ' ملصقًا', str(len(KIND['sticker'])) + ' stickers')}</div>
       <div class="ctas"><a href="postcards.html" class="btn ink" data-en="See the postcards">تصفّحوا البطاقات</a><a href="stickers.html" class="btn ghost" data-en="See the stickers">تصفّحوا الملصقات</a></div>
     </div>
   </div>
@@ -801,7 +801,7 @@ def img_ar(f):
     w, h = Image.open(os.path.join(ASSETS, f)).size
     return round(h / w, 4)
 
-def peel(f, shape='die', lazy=True):
+def peel(f, shape='die', lazy=True, big=False):
     """A sticker that peels: one markup for the wall, the grid, the collections and the try-it sheet.
     --cr / --cl: where its own edge is from each bottom corner (box-width units); --ar: height / width of its box."""
     if shape == 'die':
@@ -811,8 +811,10 @@ def peel(f, shape='die', lazy=True):
     else:
         cr = cl = 0; ar = img_ar(f)
     ld = ' loading="lazy"' if lazy else ''
+    sm = '' if big or not os.path.exists(os.path.join(ASSETS, 'm-' + f)) else (   # the light copy (tools/stickers/small.py); the piece page shows the full one
+        f' srcset="assets/m-{f} {pic_size("m-" + f)[0]}w, assets/{f} {pic_size(f)[0]}w" sizes="(max-width:760px) {round(30 * min(1, pic_size(f)[0] / pic_size(f)[1]))}vw, {round(230 * min(1, pic_size(f)[0] / pic_size(f)[1]))}px"')
     return (f'<span class="pl pl-{shape}" style="--cr:{cr};--cl:{cl};--ar:{ar}"><span class="pl-pic">'
-            f'<img src="assets/{f}" alt=""{ld} draggable="false"></span><span class="pl-flap" aria-hidden="true"><i></i></span></span>')
+            f'<img src="assets/{f}"{sm} alt=""{ld} draggable="false"></span><span class="pl-flap" aria-hidden="true"><i></i></span></span>')
 
 def build_stickers():
     """The stickers page, measured against the reference's stickers page (see .claude/skills/ref-motion-match):
@@ -1023,7 +1025,7 @@ def build_postcards():
     # ---- 01 the pile: every card, front and back, placed by ref.js
     def big(k):
         w, h = pic_size(f'cf-{k}.webp'); up = h > w
-        return f' srcset="assets/cs-{k}.webp {400 if up else 600}w, assets/cf-{k}.webp {w}w" sizes="{"(max-width:1000px) 50vw, 320px" if up else "(max-width:1000px) 80vw, 480px"}"'
+        return f' srcset="assets/cs-{k}.webp {400 if up else 600}w, assets/cf-{k}.webp {w}w" sizes="{"(max-width:1000px) 33vw, 320px" if up else "(max-width:1000px) 50vw, 480px"}"'
     up = {k: ' up' if (lambda s: s[1] > s[0])(pic_size(f'cs-{k}.webp')) else '' for k in by}      # an upright card stands upright, and turns to its side with its back
     hero = [p['id'] for p in pcs]
     items = ''.join(
@@ -1245,12 +1247,6 @@ def build_postcards():
 
 def build_book():
     B = CAT['book']
-    man = json.load(open(os.path.join(ASSETS, 'book', 'book.json')))
-    pages = [s.split('assets/')[-1] for s in man.get('imgs', [])] or [f'book/pg-{pad(i)}.webp' for i in range(1, 9)]
-    wall = ''.join(
-        f'<figure class="wl reveal" style="--r:{[-1.2, .8, -.6, 1.1][i % 4]}deg"><button type="button" class="wl-f" data-lb="assets/{src}" data-cap="{pad(i+1)}" aria-label="صفحة {i+1}" data-en-label="Page {i+1}">'
-        f'<img src="assets/{src}" alt="" loading="lazy"></button><figcaption><span>{pad(i+1)}</span>{t("صفحة من المعاينة", "A preview page")}</figcaption></figure>'
-        for i, src in enumerate(pages))
     body = f'''<!-- hero: the cover beside the words -->
 <section class="cx-hero" aria-labelledby="bkh">
   <div class="cx-grid">
@@ -1258,23 +1254,23 @@ def build_book():
       <span class="eye" data-en="The book · 2026">الكتاب · 2026</span>
       <h1 class="disp cx-h" id="bkh" data-en="{e(B['title'][0])}">{B['title'][1]}</h1>
       <p class="cx-lead" data-en="{e(B['credit'][0])}. How our grandparents in Palestine wasted nothing: about {B['pages']} pages, as a PDF.">{B['credit'][1]}. كيف لم يُضِع أجدادنا في فلسطين شيئًا: نحو {B['pages']} صفحة، ملف PDF.</p>
-      <div class="ctas">{btn_add('book', B['id'], f'اطلبوا الكتاب · {price("book")}', f'Order the book · {price("book")}')}<a href="#wall" class="btn ghost" data-en="Look inside">تصفّحوا الصفحات</a></div>
+      <div class="ctas">{btn_add('book', B['id'], f'اطلبوا الكتاب · {price("book")}', f'Order the book · {price("book")}')}<a href="#wall" class="btn ghost" data-en="Look inside" data-bklook hidden>تصفّحوا الصفحات</a></div>
     </div>
-    <button type="button" class="cx-cover" data-lb="{B['cover']}" data-cap="{e(B['title'][1])}"><span class="cx-bk" aria-hidden="true"><img class="cx-in" src="assets/{pages[1]}" alt="" width="900" height="1200"><span class="cx-lf"><img src="{B['cover']}" alt="" width="900" height="1200"><i></i></span></span><span class="cx-z" data-en="Press to enlarge">اضغطوا للتكبير</span></button>
+    <button type="button" class="cx-cover photo" data-lb="{B['cover']}" data-cap="{e(B['title'][1])}"><img class="cx-ph" src="{B['cover']}" alt="{e(B['title'][1])}" width="1294" height="970"><span class="cx-z" data-en="Press to enlarge">اضغطوا للتكبير</span></button>
   </div>
 </section>
 
 <!-- intro -->
 {road('whale')}
 
-<section class="cx-intro reveal" aria-labelledby="bki">
+<section class="cx-intro reveal" aria-labelledby="bki" id="bkin" hidden>
   <span class="eye" data-en="Inside the book">داخل الكتاب</span>
   <h2 class="disp cx-h2" id="bki" data-en="Pages from the book">صفحات من الكتاب</h2>
-  <p data-en="Farah’s drawings beside Najla’s words. These preview pages are temporary until the final file arrives; press any page to see it whole.">رسوم فرح بجانب كلمات نجلاء. صفحات المعاينة هذه مؤقتة حتى يصل الملف النهائي، واضغطوا على أي صفحة لتروها كاملة.</p>
+  <p data-en="Farah’s drawings beside Najla’s words. Press any page to see it whole.">رسوم فرح بجانب كلمات نجلاء. اضغطوا على أي صفحة لتروها كاملة.</p>
 </section>
 
-<!-- the wall of pages -->
-<div class="cx-wall" id="wall">{wall}</div>
+<!-- the wall of pages: filled in the browser once the admin has uploaded the book (bookWall in ref.js) -->
+<div class="cx-wall" id="wall" hidden></div>
 
 {about('عن الكتاب', 'About the book', 'صفر نفايات وأجدادنا الفلسطينيون', 'Zero Waste & Our Palestinian Ancestors', [
         ('كتاب نصّه لنجلاء عبد اللطيف ورسومه لفرح الحلو، عن عادات أجدادنا في فلسطين التي لم تُضِع شيئًا: من المطبخ إلى الثياب إلى الأرض.', 'A book with text by Najla Abdellatif and drawings by Farah Al-Helou, about the habits of our grandparents in Palestine that wasted nothing: from the kitchen to clothes to the land.'),
@@ -1314,7 +1310,7 @@ def build_story():
         frm = ('الخطوط الأولى', 'The first lines') if sk else ('الصورة', 'The photograph')
         return (f'<figure class="sk-f{" on" if k == 0 else ""}" data-i="{k}" style="--a:{w / h:.4f}" data-url="{url}">'
                 f'<div class="sk-pic" dir="ltr"><img src="assets/fs-{n}-a.webp" alt="" draggable="false"{"" if k == 0 else " loading=lazy"}><img class="sk-p" src="assets/{f}" alt="" draggable="false"{"" if k == 0 else " loading=lazy"}>'
-                f'<i class="sk-h" aria-hidden="true"></i><span class="sk-t a" data-en="The painting">اللوحة</span><span class="sk-t b" data-en="{frm[1]}">{frm[0]}</span>'
+                f'<i class="sk-grip" aria-hidden="true"></i><span class="sk-t a" data-en="The painting">اللوحة</span><span class="sk-t b" data-en="{frm[1]}">{frm[0]}</span>'
                 f'<input type="range" min="0" max="100" value="50" aria-label="{e(ar)}: من الصورة إلى اللوحة" data-en-label="{e(en)}: from the photograph to the painting"></div></figure>')
     skf = ''.join(seen(k, x) for k, x in enumerate(SEEN))
     skt = ''.join(f'<button type="button" data-i="{k}"{" aria-current=true" if k == 0 else ""} aria-label="{e(x[2][1])}" data-en-label="{e(x[2][0])}"><img src="assets/{x[1]}" alt="" loading="lazy"></button>' for k, x in enumerate(SEEN))
@@ -1472,7 +1468,7 @@ def shape(p): return (p.get('extra') or {}).get('shape', 'die')
 
 def peel_all():
     """id -> the peeling sticker's markup, for the site's piece page."""
-    return {p['id']: peel(stk_img(p), shape(p), lazy=False) for p in KIND['sticker']}
+    return {p['id']: peel(stk_img(p), shape(p), lazy=False, big=True) for p in KIND['sticker']}
 
 
 def stage(kind, p):
@@ -1480,7 +1476,7 @@ def stage(kind, p):
     g = [x for x in (CAT_IMG.get(kind, {}).get(p['id'], {}).get('gallery') or []) if x.get('src')] or [{'src': 'assets/' + piece_img(p), 'role': 'art'}]
     ttl = e(p['title_ar']); mk = lambda x: ' mock' if x.get('role') == 'mock' else ''
     big = ''.join(
-        f'<span class="pc-v stk{"" if i else " on"}"><span class="k-stk">{peel(stk_img(p), shape(p), lazy=False)}</span></span>' if kind == 'sticker' and x.get('role') == 'art' else
+        f'<span class="pc-v stk{"" if i else " on"}"><span class="k-stk">{peel(stk_img(p), shape(p), lazy=False, big=True)}</span></span>' if kind == 'sticker' and x.get('role') == 'art' else
         f'<button type="button" class="pc-v{mk(x)}{"" if i else " on"}" data-lb="{x["src"]}" data-cap="{ttl}"><img src="{x["src"]}" alt="{e(x.get("alt_ar") or ttl)}"{" loading=lazy" if i else ""}></button>'
         for i, x in enumerate(g))
     ths = ''.join(f'<button type="button" class="{mk(x).strip()}" data-pv="{i}" aria-pressed="{"false" if i else "true"}" aria-label="{e(x.get("alt_ar") or ttl)}"><img src="{x["src"]}" alt="" loading="lazy"></button>' for i, x in enumerate(g))

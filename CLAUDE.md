@@ -815,3 +815,16 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   the other captions say only what is seen, nobody told which street or building it is.
 - Whole-site preview: it is PUBLIC now (the owner opened it, 29 Dec 2026; a save needs `shared_live: "public"` and its title), so ask before anything personal goes in.
   It holds at most 512 files: pack it with `python3 -I tools/preview_pack.py LIST_FILES.json OUT_DIR ['assets/new-*.webp' ...]` and send what `plan.json` says.
+
+## The full review (29 Dec 2026)
+
+- The owner gave full permission to finish, review everything and deploy the whole shop (`ONLY` emptied). Skills: `shop-qa` (how to review, with
+  `tools/qa/{buttons,admin_buttons,shots,axe}.cjs`) and `sale-files` (files buyers download, `web/_sale/` + `worker/src/sale.js`; never in git).
+- Postcards print edge to edge in every photograph (no white border). New pieces: 5 postcards, bookmarks (2 euro), designs (6 euro).
+  Nothing can be bought before its file is in the shop (`nofile` in `/api/catalog`).
+- `boatman` = the same painting as `boattop`: hidden by migration 0020 (painting and postcard). `hero` had price 0 on the live site: back to 12.
+- The book has no pages until the owner uploads its PDF in the admin: until then `assets/book/cover.webp` (Farah's photograph of it) stands for it and the
+  page wall and the turning reader stay hidden (`MG.book.live`). `test/local.sh` seeds a sample book so the reader is still tested.
+- Texts that end with the year carry `.yb` / `.ya` (before / after new year, `html.y27`).
+- Light copies: `m-<sticker>.webp` (`tools/stickers/small.py`, run it after adding a sticker); the preview artifact leaves them out.
+- `web/.assetsignore` keeps the scripts and styles of the retired pages from being deployed.

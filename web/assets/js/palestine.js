@@ -17,7 +17,8 @@
   const bts = $$('.btb', row);
   /* the calendar on its stand: one photograph, and only its page changes; all twelve are fetched once the section comes near */
   pg.innerHTML = MS.map((p, i) => `<img src="assets/pdp-${pad(p.m)}.webp" alt="" ${i ? 'loading="lazy" ' : ''}decoding="async" draggable="false"${i ? '' : ' class="on"'}>`).join('');
-  const pgs = $$('img', pg);
+  const pgs = $$('img', pg), ready = () => $('#btshow').classList.add('rdy');
+  if (pgs[0].complete) ready(); else { pgs[0].addEventListener('load', ready); pgs[0].addEventListener('error', ready); }
   new IntersectionObserver((es, o) => es.forEach((en) => { if (en.isIntersecting) { pgs.forEach((im) => { im.loading = 'eager'; }); o.disconnect(); } }), { rootMargin: '600px' }).observe(pg);
   function show(i, scroll) {
     sel = (i + MS.length) % MS.length; const p = MS[sel];

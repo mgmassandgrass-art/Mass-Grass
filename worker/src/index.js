@@ -604,7 +604,7 @@ async function sharePage(env, url, p) {
   let title = 'Things kept in bottles, the calendar', image = 'assets/v2-00.webp', to = `${o}${FILE_PATH['calendar.html']}`;
   if (kind === 'calendar' && id === 'palestine-2027') { title = CALS[id][0]; image = 'assets/pm-1.webp'; to = `${o}${FILE_PATH['palestine.html']}`; }
   if (kind === 'calendar' && id === 'gaza-2027') { title = CALS[id][0]; image = 'assets/gzm-2.webp'; to = `${o}${FILE_PATH['gaza.html']}`; }
-  if (kind === 'book') { const cat = await catalog(env); title = (cat.book && cat.book.title[0]) || 'Zero Waste & Our Palestinian Ancestors'; image = (cat.book && cat.book.imgs[0]) || 'assets/book/pg-01.webp'; to = `${o}${FILE_PATH['book.html']}`; }
+  if (kind === 'book') { const cat = await catalog(env); title = (cat.book && cat.book.title[0]) || 'Zero Waste & Our Palestinian Ancestors'; image = (cat.book && cat.book.imgs[0]) || 'assets/book/cover.webp'; to = `${o}${FILE_PATH['book.html']}`; }
   else if (kind !== 'calendar') {
     const cat = await catalog(env), pr = cat.products.find((x) => x.kind === kind && x.id === id);
     if (!pr) return Response.redirect(`${o}${FILE_PATH[page]}`, 302);

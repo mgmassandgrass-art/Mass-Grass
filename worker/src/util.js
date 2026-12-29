@@ -18,7 +18,7 @@ export const CALS = {
 };
 export const calFile = (k) => (CALS[k] || CALS['calendar-2027'])[2];
 // The book: one piece, one PDF, priced by prices.book; its id is also its file key. The admin's Book panel stores its
-// manifest (titles, credit, pages, preview pictures) in settings 'book'; web/assets/book/book.json is the static fallback.
+// manifest (titles, credit, pages, preview pictures) in settings 'book'; until then the pages show web/assets/book/cover.webp.
 export const BOOK_ID = 'zero-waste';
 export const BOOKS = {
   [BOOK_ID]: ['Zero Waste & Our Palestinian Ancestors', 'صفر نفايات وأجدادنا الفلسطينيون'],

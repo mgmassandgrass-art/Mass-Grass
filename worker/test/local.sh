@@ -12,6 +12,7 @@ npx wrangler d1 execute mass-grass --local --persist-to "$ST" -c wrangler.local.
 cat > "$ST/files.sql" <<'SQL'
 INSERT INTO product_files(id,kind,product_id,name,size,type,chunks,created_at) SELECT 'stub-'||kind||'-'||id, kind, id, id||'.pdf', 14, 'application/pdf', 1, 0 FROM products WHERE kind<>'stamp' AND id<>'hill';
 INSERT INTO product_files(id,kind,product_id,name,size,type,chunks,created_at) VALUES('stub-c1','calendar','current','calendar-2027.pdf',14,'application/pdf',1,0),('stub-c2','calendar','palestine-2027','palestine.pdf',14,'application/pdf',1,0),('stub-c3','calendar','gaza-2027','gaza.pdf',14,'application/pdf',1,0),('stub-b1','book','zero-waste','book.pdf',14,'application/pdf',1,0);
+INSERT OR REPLACE INTO settings(k,v) VALUES('book','{"title_en": "Zero Waste & Our Palestinian Ancestors", "title_ar": "صفر نفايات وأجدادنا الفلسطينيون", "credit_en": "Text: Najla Abdellatif, drawings: Farah Al-Helou", "credit_ar": "النص: نجلاء عبد اللطيف، الرسوم: فرح الحلو", "pages": 112, "dir": "ltr", "ratio": 0.75, "imgs": ["assets/cf-hero.webp", "assets/cf-alley.webp", "assets/cf-waves.webp", "assets/cf-house.webp", "assets/cf-guitar.webp", "assets/cf-seafish.webp", "assets/cf-pflower.webp", "assets/cf-hill.webp"]}');
 INSERT INTO file_chunks(file_id,idx,data) SELECT id, 0, CAST('%PDF-1.4 stub' || char(10) AS BLOB) FROM product_files;
 SQL
 [ -n "$NOFILES" ] || npx wrangler d1 execute mass-grass --local --persist-to "$ST" -c wrangler.local.toml --file "$ST/files.sql" >/dev/null 2>&1 || exit 1
