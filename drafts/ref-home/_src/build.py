@@ -1296,8 +1296,28 @@ def build_story():
 
     def tx(o, tag='p'): return f'<{tag} data-en="{e(o["en"])}">{o["ar"]}</{tag}>'
     def head(o): return f'<h2><i class="dot" aria-hidden="true"></i><span data-en="{e(o["en"])}">{o["ar"]}</span></h2>'
-    def place(m):  # one of the paintings Farah made in the places she was displaced to, under glass, with the place's own name
-        return (f'<figure class="sty-fig">{glass_pic(f"sp-{pad(m)}.webp")}<figcaption class="hand" data-en="{e(pl[m][0])}">{pl[m][1]}</figcaption></figure>')
+    # Farah's own photographs and drawings (tools/story_photos.py): name, what is in it
+    def shot(n, ar, en, cls=''):
+        w, h = pic_size(f'fs-{n}.webp')
+        return (f'<button type="button" class="fp {cls}" data-lb="assets/fs-{n}.webp" data-cap="{e(ar)}" data-en-cap="{e(en)}" aria-label="{e(ar)}" data-en-label="{e(en)}">'
+                f'<img src="assets/fs-{n}.webp" alt="" width="{w}" height="{h}" loading="lazy" draggable="false"></button>')
+    def shots(cls, cap, *p):
+        return f'<figure class="fps {cls}"><div class="fps-g">{"".join(shot(*x) for x in p)}</div><figcaption class="hand" data-en="{e(cap[1])}">{cap[0]}</figcaption></figure>'
+    # the places she photographed, then painted: photograph, painting, the place's name, where the painting is
+    SEEN = [('tent', 'tf-hero.webp', pl[7], piece_url('painting', 'hero'), 0), ('palms', 'tf-deirbalah.webp', pl[3], piece_url('painting', 'deirbalah'), 0),
+            ('house', 'tf-house.webp', pl[2], piece_url('painting', 'house'), 0), ('alley', 'tf-alley.webp', pl[8], piece_url('painting', 'alley'), 1),
+            ('boat', 'tf-seafish.webp', pl[0], piece_url('painting', 'seafish'), 0), ('window', 'fs-window-b.webp', pl[10], 'gaza.html', 0)]
+    def seen(k, x):
+        n, f, (en, ar), url, sk = x
+        w, h = pic_size(f)
+        frm = ('الخطوط الأولى', 'The first lines') if sk else ('الصورة', 'The photograph')
+        return (f'<figure class="sk-f{" on" if k == 0 else ""}" data-i="{k}" style="--a:{w / h:.4f}" data-url="{url}">'
+                f'<div class="sk-pic" dir="ltr"><img src="assets/fs-{n}-a.webp" alt="" draggable="false"{"" if k == 0 else " loading=lazy"}><img class="sk-p" src="assets/{f}" alt="" draggable="false"{"" if k == 0 else " loading=lazy"}>'
+                f'<i class="sk-h" aria-hidden="true"></i><span class="sk-t a" data-en="The painting">اللوحة</span><span class="sk-t b" data-en="{frm[1]}">{frm[0]}</span>'
+                f'<input type="range" min="0" max="100" value="50" aria-label="{e(ar)}: من الصورة إلى اللوحة" data-en-label="{e(en)}: from the photograph to the painting"></div></figure>')
+    skf = ''.join(seen(k, x) for k, x in enumerate(SEEN))
+    skt = ''.join(f'<button type="button" data-i="{k}"{" aria-current=true" if k == 0 else ""} aria-label="{e(x[2][1])}" data-en-label="{e(x[2][0])}"><img src="assets/{x[1]}" alt="" loading="lazy"></button>' for k, x in enumerate(SEEN))
+    skn = ''.join(f'<b class="{"on" if k == 0 else ""}" data-en="{e(x[2][0])}">{x[2][1]}</b>' for k, x in enumerate(SEEN))
     cals = ''.join(f'<img src="assets/{f}" alt="" loading="lazy" draggable="false">' for f in ('pdc-02.webp', 'gzc-10.webp', 'cdp-00.webp'))
     drift = lambda ms, d: (f'<div class="sp-row" style="--d:{d}"><div class="sp-tr">' + ''.join(
         f'<figure class="sp-i"{" aria-hidden=true" if k else ""}>{glass_pic(f"sp-{pad(m)}.webp")}<figcaption class="hand" data-en="{e(pl[m][0])}">{pl[m][1]}</figcaption></figure>'
@@ -1317,16 +1337,29 @@ def build_story():
 <div class="sty-thread" id="t1">
   <article class="sty-b two reveal"><div class="sty-w">{head(S['home']['title'])}
     {tx(S['home']['text'])}
-    {tx(S['calendars']['text'])}
     <div class="st-nums"><div><b>14</b><span data-en="my age when I began to draw">عمري حين بدأت الرسم</span></div><div><b class="acc">2</b><span data-en="displacements: az-Zawayda, then Deir al-Balah">نزوحان: الزوايدة، ثم دير البلح</span></div><div><b>1</b><span data-en="calendar, every year">تقويم، كل سنة</span></div></div></div>
+    {shots('draw', ('من رسوماتي', 'From my drawings'), ('deer', 'فتاة تعانق غزالة في الغابة', 'A girl hugging a deer in the forest', 'w'), ('oldboat', 'قارب بين الزنابق، من فوق', 'A boat among the lilies, from above'),
+           ('whale', 'حوت أزرق بوشاح', 'A blue whale in a scarf', 'cut'), ('leaves', 'فتاة على أوراق الخريف', 'A girl on autumn leaves', 'cut'), ('peacock', 'طاووس', 'A peacock', 'cut'))}
+  </article>
+  <article class="sty-b two reveal"><div class="sty-w">{head(S['calendars']['title'])}
+    {tx(S['calendars']['text'])}</div>
     <figure class="sty-fig sty-cals"><a href="calendars.html" aria-label="التقاويم" data-en-label="The calendars">{cals}</a><figcaption class="hand" data-en="A calendar every year">{S['calendars']['title']['ar']}</figcaption></figure>
   </article>
   <article class="sty-b two reveal"><div class="sty-w">{head(S['war']['title'])}
     {tx(S['war']['text'])}
     <div class="chips-row"><span class="chip" data-en="Sketchbook">دفتر الرسم</span><span class="chip" data-en="Watercolour">ألوان مائية</span><span class="chip" data-en="Photographs">صور</span></div></div>
-    {place(6)}
+    {shots('trio', ('مشاهد من الطريق', 'Scenes along the way'), ('sketch', 'دفتر الرسم على ركبتي', 'The sketchbook on my knees', 't'), ('stall', 'بسطة فواكه تحت شجرة مجنونة', 'A fruit stall under a bougainvillea'), ('street', 'ولدان في الشارع بعد المطر', 'Two boys in the street after the rain'))}
   </article>
 </div>
+
+<!-- the photograph becomes the painting: drag the wet edge -->
+<section class="sk reveal" id="seen" aria-labelledby="skh"><div class="sk-in">
+  <div class="sk-w"><h2 class="disp" id="skh" data-en="I photographed them, then painted them">صوّرتها، ثم رسمتها</h2>
+    <div class="sk-n hand" aria-live="polite">{skn}</div>
+    <div class="sk-ths">{skt}</div>
+    <a href="{SEEN[0][3]}" class="btn ghost sk-go" data-en="See the painting">شاهدوا اللوحة</a></div>
+  <div class="sk-st">{skf}</div>
+</div></section>
 
 <!-- pull quote, on Farah's painting of the sea -->
 <section class="sty-pull reveal"><p data-en="MASS&amp;GRASS is here to tell everything we have lived.">MASS&amp;GRASS هنا ليروي كل ما عشناه.</p></section>
@@ -1336,12 +1369,12 @@ def build_story():
   <article class="sty-b two reveal"><div class="sty-w">{head(S['calendar']['title'])}
     {tx(S['calendar']['text'])}
     <blockquote data-en="{e(S['calendar']['quote']['en'])}">{S['calendar']['quote']['ar']}</blockquote></div>
-    {place(7)}
+    {shots('cal', ('تقويم 2025', 'The 2025 calendar'), ('cal2025', 'صفحات من تقويم 2025', 'Pages of the 2025 calendar', 'w'), ('sea', 'لوحة القارب في دفتر الرسم', 'The painting of the boat in the sketchbook'), ('table', 'ورقة وقلم أمام البحر', 'Paper and pencil by the sea'))}
   </article>
-  <article class="sty-b two reveal"><div class="sty-w">{head({'ar': 'العودة، وبيت مقصوف', 'en': 'Return, and a bombed home'})}
+  <article class="sty-b wide reveal"><div class="sty-w">{head({'ar': 'العودة، وبيت مقصوف', 'en': 'Return, and a bombed home'})}
     <p data-en="{e(S['return']['text']['en'] + ' ' + S['again']['text']['en'] + ' ' + S['bombed']['text']['en'])}">{S['return']['text']['ar']} {S['again']['text']['ar']} {S['bombed']['text']['ar']}</p>
     <div class="wish"><div class="w"><b data-en="al-Jalaa">الجلاء</b><span data-en="our home, bombed">بيتنا، مقصوفًا</span></div><div class="w"><b data-en="Deir al-Balah">دير البلح</b><span data-en="the second displacement">النزوح الثاني</span></div><div class="w on"><b data-en="Tel al-Hawa">تل الهوا</b><span data-en="a rented home in Gaza">بيت مستأجر في غزة</span></div></div></div>
-    {place(1)}
+    {shots('row4', ('صوري من تلك الأيام', 'My photographs from those days'), ('road', 'عربات محمّلة بالأغراض، من خلف زجاج السيارة', 'Carts loaded with belongings, through the car window'), ('things', 'أغراض بيت مكدّسة', 'The things of a home, piled up'), ('rubble', 'الركام من فوق', 'The rubble from above'), ('burnt', 'بناية محترقة وحافلة زرقاء تمرّ أمامها', 'A burnt building, and a blue van driving past'))}
   </article>
 </div>
 
@@ -1351,11 +1384,11 @@ def build_story():
   {drift([1, 2, 3, 4, 5, 6], 1)}{drift([7, 8, 9, 10, 11, 12], -1)}
 </section>
 
-<!-- the shop begins: its own stamps -->
-<section class="sty-stamp reveal" aria-labelledby="sst">
-  <div class="sty-sts" aria-hidden="true"><img src="assets/st-waves.webp" alt="" loading="lazy"><img src="assets/st-boatman.webp" alt="" loading="lazy"><img src="assets/st-hero.webp" alt="" loading="lazy"><img class="pmk" src="assets/pm-ring.webp" alt="" loading="lazy"></div>
-  <h2 class="disp" data-en="{e(S['office']['title']['en'])}">{S['office']['title']['ar']}</h2>
-  <p id="sst" data-en="{e(S['office']['text']['en'])}">{S['office']['text']['ar']}</p>
+<!-- the small office, where the shop begins -->
+<section class="so" aria-labelledby="sst"><div class="so-w reveal">
+  <div><h2 class="disp" data-en="{e(S['saraya']['title']['en'])}">{S['saraya']['title']['ar']}</h2>{tx(S['saraya']['text'])}</div>
+  <div><h2 class="disp" id="sst" data-en="{e(S['office']['title']['en'])}">{S['office']['title']['ar']}</h2>{tx(S['office']['text'])}</div></div>
+  <div class="so-g reveal">{shot('office', 'مكتبي: الدفاتر والتقاويم والأضواء', 'My office: sketchbooks, calendars and lights', 'o1')}{shot('board', 'الخطة على اللوح', 'The plan on the board', 'o2')}{shot('cards', 'بطاقات مطبوعة قبل أن تخرج', 'Printed cards before they go out', 'o3')}{shot('line', 'خطوط أولى لرسمة جديدة', 'The first lines of a new drawing', 'o4')}{shot('book', 'كتاب Zero Waste', 'The book Zero Waste', 'o5')}</div>
 </section>
 
 <!-- the call -->
@@ -1370,7 +1403,7 @@ def build_story():
 </div></section>
 '''
     page('story.html', 'story', 'الحكاية · Mass & Grass', 'Our story · Mass & Grass',
-         'Farah\'s story in her own words beside the paintings she made in the places she was displaced to: growing up in '
+         'Farah\'s story in her own words with her own photographs and drawings: growing up in '
          'al-Jalaa, a calendar every year, the war and displacement, a bombed home, and the small office at al-Saraya where '
          'Mass & Grass began, then a call to support the studio.', body)
 

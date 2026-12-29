@@ -565,6 +565,45 @@
   var spS = document.querySelector('.sp');
   if (spS && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { spS.classList.toggle('off', !es[es.length - 1].isIntersecting); }).observe(spS);
 
+  /* ---------- the story: the photograph becomes the painting (the range input is the hand: mouse, finger, arrow keys) ---------- */
+  var sk = $('seen');
+  if (sk) {
+    var skF = $$('.sk-f', sk), skT = $$('.sk-ths button', sk), skN = $$('.sk-n b', sk), skI = 0, skOn = false, skHeld = false, skRaf = 0, skTimer = 0;
+    // the wet edge wobbles, so both ends go a little past the picture
+    var skSet = function (f, v) { f.querySelector('.sk-pic').style.setProperty('--e', (v * 1.16 - 8).toFixed(2)); f.querySelector('input').value = v; };
+    var skRun = function (from, to, ms, then) {
+      cancelAnimationFrame(skRaf); var f = skF[skI], t0 = 0;
+      var step = function (t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / ms), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; skSet(f, from + (to - from) * q); if (k < 1) skRaf = requestAnimationFrame(step); else if (then) then(); };
+      skRaf = requestAnimationFrame(step);
+    };
+    // by itself: the paint runs over the photograph, rests, then the next place
+    var skPlay = function () {
+      clearTimeout(skTimer); cancelAnimationFrame(skRaf);
+      if (reduced) { skSet(skF[skI], 50); return; }
+      if (!skOn || skHeld) return;
+      skSet(skF[skI], 0);
+      skTimer = setTimeout(function () { skRun(0, 100, 3200, function () { skTimer = setTimeout(function () { if (skOn && !skHeld) skShow(skI + 1); }, 1700); }); }, 1100);
+    };
+    var skShow = function (i) {
+      skI = (i + skF.length) % skF.length;
+      [skF, skN].forEach(function (l) { l.forEach(function (x, k) { x.classList.toggle('on', k === skI); }); });
+      skF.forEach(function (x, k) { x.querySelector('input').tabIndex = k === skI ? 0 : -1; });
+      skT.forEach(function (x, k) { if (k === skI) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+      var go = sk.querySelector('.sk-go'); go.setAttribute('href', skF[skI].dataset.url);
+      if (MG && MG.cleanLinks) MG.cleanLinks(go.parentNode);
+      if (skHeld) { clearTimeout(skTimer); if (reduced) skSet(skF[skI], 50); else skRun(0, 50, 1100); } else skPlay();
+    };
+    var skHold = function () { skHeld = true; clearTimeout(skTimer); cancelAnimationFrame(skRaf); };
+    skF.forEach(function (f) {
+      var inp = f.querySelector('input'), pic = f.querySelector('.sk-pic');
+      inp.addEventListener('input', function () { skHold(); skSet(f, +inp.value); });
+      pic.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = pic.getBoundingClientRect(); skHold(); skSet(f, Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100))); });
+    });
+    skT.forEach(function (b, i) { b.addEventListener('click', function () { skHeld = true; skShow(i); }); });
+    skSet(skF[0], reduced ? 50 : 0);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v !== skOn) { skOn = v; if (v) skPlay(); else { clearTimeout(skTimer); cancelAnimationFrame(skRaf); } } }, { threshold: 0.35 }).observe(sk.querySelector('.sk-st'));
+  }
+
   /* ---------- lightbox ---------- */
   var lb = $('lb');
   if (lb) {

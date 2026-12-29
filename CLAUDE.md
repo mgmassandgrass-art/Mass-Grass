@@ -802,3 +802,12 @@ hides the page once it passes behind; `angleFor(screenY)` maps drag to angle. Ne
   (`tools/painting_rooms.py`; blanks in `drafts/mockups/paintings/`, Canva holder pages 63-64). Ten rooms; the photo is drawn in or out across the
   frame's columns so the opening takes the painting's shape. A new painting needs a line in `ROOM`, then `tools/catalog_images.py` (piece page gallery).
 - `boatman` and `boattop` are the same painting in two scans (told the owner).
+
+## Story page: Farah's own photographs (29 Dec 2026, NOT deployed)
+
+- The owner sent 26 photographs and drawings for the story; `python3 -I tools/story_photos.py EXTRACTED_ZIP_DIR` crops them to `web/assets/fs-*.webp`
+  (the originals are NOT in this public repository). They are in `build_story()`: `shots()` groups under each chapter, all open in the lightbox.
+- `#seen` "صوّرتها، ثم رسمتها": six places, each photograph cut to the same view as its painting (never warped), the painting runs over it behind a wet
+  edge (`fs-wash.webp`, a mask; `--e` on `.sk-pic`; a range input is the hand). Plays by itself until touched. Matches: tent = hero, palms = deirbalah,
+  the fire house = house, the Maghazi alley = alley (its pencil sketch), the fishermen = seafish, the window's view = month 10 of Places in Gaza.
+- The office section (`.so`) replaced the fan of stamps. Captions say only what is seen in the photographs; which house or street it is was not told.
