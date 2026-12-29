@@ -46,7 +46,9 @@
   const KIND = { painting: ['لوحة', 'Painting'], postcard: ['بطاقة بريدية', 'Postcard'], sticker: ['ملصق', 'Sticker'], pack: ['مجموعة ملصقات', 'Sticker pack'], calendar: ['التقويم', 'Calendar'], design: ['تصميم', 'Design'], book: ['الكتاب', 'The book'], stamp: ['طابع تذكاري', 'Decorative stamp'], bookmark: ['فاصل كتاب', 'Bookmark'] };
   const KINDS = { painting: ['اللوحات', 'Paintings'], postcard: ['البطاقات البريدية', 'Postcards'], sticker: ['الملصقات', 'Stickers'], design: ['تصاميم متنوعة', 'More designs'], stamp: ['الطوابع التذكارية', 'Decorative stamps'], bookmark: ['فواصل الكتب', 'Bookmarks'] };
   const kind = (k) => t(...(KIND[k] || [k, k]));
-  const pimg = (p) => (p.extra && p.extra.img ? (/^(\/|\.\.|https?:)/.test(p.extra.img) ? p.extra.img : '../' + p.extra.img) : '') || `../assets/${/^(s-|u-)|^(girl-bike|truck)$/.test(p.id) ? '' : 't-'}${p.id}.webp`;
+  /* the small picture of a built-in piece: a postcard's own card (cs-), die-cut stickers and uploads as they are, else t- */
+  const small = (kind, id) => `../assets/${kind === 'postcard' && !/^u-/.test(id) ? 'cs-' : /^(s-|u-)|^(girl-bike|truck)$/.test(id) ? '' : 't-'}${id}.webp`;
+  const pimg = (p) => (p.extra && p.extra.img ? (/^(\/|\.\.|https?:)/.test(p.extra.img) ? p.extra.img : '../' + p.extra.img) : '') || small(p.kind, p.id);
   const itemsLine = (o) => o.items.map((i) => esc(AR ? i.ta || i.t || i.k : i.t || i.k)).join(t('، ', ', '));
   function csv(name, head, rows) {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -110,7 +112,7 @@
     const D = I.byDay, n = D.length, maxR = Math.max(1, ...D.map((d) => d.revenue)), maxO = Math.max(1, ...D.map((d) => d.orders)), X = (i) => (n === 1 ? 50 : (i / (n - 1)) * 100);
     const line = (f, mx) => D.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(2)},${(96 - (f(d) / mx) * 86).toFixed(2)}`).join(' ');
     const rev = line((d) => d.revenue, maxR), ord = line((d) => d.orders, maxO), maxV = Math.max(1, ...D.map((d) => d.visits || 0)), vis = line((d) => d.visits || 0, maxV);
-    const thumb = (kind, id) => kind === 'calendar' ? `../assets/${id === 'palestine-2027' ? 't-ps-00' : id === 'gaza-2027' ? 't-gz-00' : 't-v2-00'}.webp` : kind === 'book' ? '../assets/book/pg-01.webp' : `../assets/t-${id}.webp`;
+    const thumb = (kind, id) => kind === 'calendar' ? `../assets/${id === 'palestine-2027' ? 't-ps-00' : id === 'gaza-2027' ? 't-gz-00' : 't-v2-00'}.webp` : kind === 'book' ? '../assets/book/pg-01.webp' : small(kind, id);
     const pic = (kind, id) => `<span class="pic"><img src="${esc(thumb(kind, id))}" alt="" loading="lazy"></span>`;
     const sp = I.split, spT = sp.digital.n + sp.printed.n, spD = spT ? sp.digital.n / spT : 0;
     const ring = `<svg viewBox="0 0 42 42" class="ring" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--ring-b)" stroke-width="5"/>${spT ? `<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--kraft)" stroke-width="5" stroke-dasharray="${(spD * 100).toFixed(1)} ${(100 - spD * 100).toFixed(1)}" stroke-dashoffset="25"/>` : ''}<text x="21" y="23" text-anchor="middle">${spT ? Math.round(spD * 100) + '%' : '—'}</text></svg>`;

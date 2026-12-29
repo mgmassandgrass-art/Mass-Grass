@@ -5,9 +5,9 @@ Only the scan's plain white margin and a sliver at the edge go. INSET holds the 
 import json, os, sys, numpy as np
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; A = R + 'web/assets/'
-INSET = {'guitar': (.092, .098, .088, .098), 'sparklers': (.01, .008, .01, .022)}
-EDGE = .008
-IDS = list(json.loads(open(A + 'js/art.js').read().split('=', 1)[1].rstrip().rstrip(';')))
+INSET = {}
+EDGE = .004
+IDS = [i for i in json.loads(open(A + 'js/art.js').read().split('=', 1)[1].rstrip().rstrip(';')) if not i.startswith('d-') and i != 'fishes']      # fishes is a postcard only
 def fill(i):
     im = Image.open(A + i + '.webp').convert('RGB'); W, H = im.size
     l, t, r, b = INSET.get(i, (EDGE,) * 4)

@@ -87,7 +87,7 @@
         if (im.dataset.wall) { im.dataset.wall = im.dataset.desk = src + '|640|640'; im.width = im.height = 640; im.style.objectFit = 'contain'; }
       });
       $$('.pl', c).forEach(function (x) { x.className = 'pl pl-die'; x.style.setProperty('--cr', 0); x.style.setProperty('--cl', 0); });
-      c.classList.remove('on', 'gc-x', 'far');
+      c.classList.remove('on', 'gc-x', 'far', 'up'); $$('.up', c).forEach(function (x) { x.classList.remove('up'); });
       return c;
     }
     if (pageKind) MG.products(pageKind).forEach(function (p) {
@@ -1371,7 +1371,7 @@
     var WF = $('wcf'), W1 = $('wc1'), W2 = $('wc2'), WR = $('wr'), wto = $('wcto'), wfr = $('wcfrom'), wmsg = $('wcmsg'), WMAX = 240;
     var INKS = ['#2f3f73', '#26272b', '#9c3f45'];
     var wc = { k: PK[0].id, m: '', t: '', f: '', i: 0 };
-    var wCol = $$('.wc-th').reduce(function (o, b) { o[b.dataset.k] = b.querySelector('img').getAttribute('src').replace(/t-([^\/]+)$/, 'st-$1'); return o; }, {});   // each painting's stamp
+    var wCol = $$('.wc-th').reduce(function (o, b) { o[b.dataset.k] = b.querySelector('img').getAttribute('src').replace(/cs-([^\/]+)$/, 'st-$1'); return o; }, {});   // each painting's stamp
     // the large front of a painting: the pile above already names it
     var wBig = pcs.reduce(function (o, c, j) { var im = c.querySelector('img'); o[PK[j].id] = { src: im.getAttribute('src'), set: im.getAttribute('srcset') || '' }; return o; }, {});
     var wName = function (k) { var p = PK.filter(function (x) { return x.id === k; })[0]; return p ? p.n : ['', '']; };
@@ -1626,13 +1626,19 @@ wFit(q('msg'));
     function kd() { return {
       painting: ['اللوحات', 'Paintings', 'paintings.html', 'PT', 'لوحة مائية · ملف رقمي للطباعة', 'Watercolour · a digital file to print',
         'لوحة مائية رسمتها فرح الحلو في غزة، بملف عالي الدقة تطبعونه وتؤطّرونه.', 'A watercolour Farah Al-Helou painted in Gaza, as a high-resolution file to print and frame.',
-        'PDF وPNG بدقة 300 dpi، للطباعة حتى A3', 'PDF and PNG at 300 dpi, to print up to A3'],
+        'PDF وJPG عالي الدقة، للطباعة حتى A4', 'PDF and high-resolution JPG, to print up to A4'],
       postcard: ['البطاقات البريدية', 'Postcards', 'postcards.html', 'PC', 'بطاقة بريدية · ملف بوجهين', 'Postcard · a two-sided file',
         'لوحة من لوحات فرح على بطاقة بريدية، وعلى ظهرها كلمة منها وطابع وختم بريد.', 'One of Farah’s paintings as a postcard, with her note, a stamp and a postmark on the back.',
-        'PDF بوجهين، 10 × 15 سم', 'Two-sided PDF, 10 × 15 cm'],
+        'PDF بوجهين مع حواف للقص، وJPG للوجه، 10 × 15 سم', 'Two-sided PDF with bleed and a JPG of the front, 10 × 15 cm'],
       sticker: ['الملصقات', 'Stickers', 'stickers.html', 'ST', 'ملصق · ملف رقمي جاهز للطباعة', 'Sticker · a digital file ready to print',
         'ملصق من رسوم فرح، بحافة بيضاء جاهزة للقص.', 'A sticker from Farah’s drawings, with a white edge ready to cut.',
-        'PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line']
+        'PNG بخلفية شفافة وخط قص', 'Transparent PNG with a cut line'],
+      design: ['تصاميم متنوعة', 'More designs', 'designs.html', 'DS', 'تصميم · ملف رقمي للطباعة', 'Design · a digital file to print',
+        'رسمة من رسوم فرح على ورق أبيض، تطبعونها وتؤطّرونها أو تضعونها حيث تشاؤون.', 'One of Farah’s drawings on white paper, to print, frame or put where you like.',
+        'PDF وملفات عالية الدقة، للطباعة حتى A4', 'PDF and high-resolution files, to print up to A4'],
+      bookmark: ['تصاميم متنوعة', 'More designs', 'designs.html', 'BM', 'فاصل كتاب · ملف بوجهين', 'Bookmark · a two-sided file',
+        'فاصل كتاب من لوحة لفرح، وعلى ظهره كلماتها.', 'A bookmark from one of Farah’s paintings, with her own words on the back.',
+        'PDF بوجهين مع حواف للقص، 6 × 20 سم', 'Two-sided PDF with bleed, 6 × 20 cm']
     }; }
     /* the piece's pictures: itself, its back, itself in a real place; a sticker peels under the pointer */
     var PEEL = null;

@@ -40,15 +40,19 @@
     links: (server && server.links) || {},
     live: !!server,
     only: (server && server.only) || '',
+    nofile: new Set((server && server.nofile) || []),   // kind:id of the pieces whose sale file is not in the shop yet
   };
+  const fileless = (kind, id) => cat.nofile.has(kind + ':' + (kind === 'calendar' ? calOf(id).id : kind === 'book' ? BOOK.id : id));
   /* the book: the shop's own details, with the admin's manifest (titles, credit, preview pictures) over them when served */
   const BOOK = Object.assign({}, DEF.book, server && server.book ? { title: server.book.title, credit: server.book.credit[0] ? server.book.credit : (DEF.book || {}).credit, pages: server.book.pages, cover: server.book.imgs[0], live: server.book } : {});
   const products = (kind) => cat.products.filter((p) => p.kind === kind);
   const product = (kind, id) => cat.products.find((p) => p.kind === kind && p.id === id) || null;
   const title = (p) => (p ? (AR ? p.title_ar || p.title_en : p.title_en) : '');
-  const img = (id, p) => (p && p.extra && p.extra.img) || 'assets/' + id + '.webp';
+  /* a built-in postcard has a picture of its own: the painting on the whole card (cf-<id>, small cs-<id>), never the scan */
+  const card = (id, p) => p && p.kind === 'postcard' && !(p.extra && p.extra.img) && window.MG_IMG && MG_IMG.postcard && MG_IMG.postcard[id];
+  const img = (id, p) => (p && p.extra && p.extra.img) || 'assets/' + (card(id, p) ? 'cf-' : '') + id + '.webp';
   /* small copy for grids: paintings have one (t-<id>), stickers and uploads use the image itself */
-  const thumb = (id, p) => ((p && p.extra && p.extra.img) || /^(s-|u-)|^(girl-bike|truck)$/.test(id) ? img(id, p) : 'assets/t-' + id + '.webp');
+  const thumb = (id, p) => ((p && p.extra && p.extra.img) || /^(s-|u-)|^(girl-bike|truck)$/.test(id) ? img(id, p) : 'assets/' + (card(id, p) ? 'cs-' : 't-') + id + '.webp');
   /* stamps and bookmarks have no shelf price: a piece is priced (and sold) only once the admin gives it its own price (else null) */
   const OWN = ['stamp', 'bookmark'];
   function price(kind, id) {
@@ -70,7 +74,7 @@
   /* the file of a piece is sold unless the admin made it print only (extra.digital false); stamps have no file; stamps and
      bookmarks need their own price */
   function digitalOf(kind, id) {
-    if (kind === 'stamp') return false;
+    if (kind === 'stamp' || fileless(kind, id)) return false;
     if (kind === 'calendar' || kind === 'book') return price(kind, id) > 0;
     const p = id && product(kind, id); if (!p || (p.extra && p.extra.digital === false)) return false;
     const e = price(kind, id); return e != null && (e > 0 || p.price === 0);
@@ -110,10 +114,10 @@
     try { s = new Intl.NumberFormat(AR ? 'ar-u-nu-latn' : 'en', { style: 'currency', currency: CUR.code, minimumFractionDigits: d, maximumFractionDigits: d }).format(d ? v : Math.round(v)); } catch (x) { return fmtEur(e); }
     return AR ? '⁦' + s + '⁩' : s; };
   const KIND = {
-    painting: ['Painting, PDF and PNG', 'لوحة، PDF وPNG'], postcard: ['Postcard, PDF and PNG', 'بطاقة بريدية، PDF وPNG'],
+    painting: ['Painting, PDF and JPG', 'لوحة، PDF وJPG'], postcard: ['Postcard, PDF and JPG', 'بطاقة بريدية، PDF وJPG'],
     sticker: ['Sticker, PNG', 'ملصق، PNG'], pack: ['Sticker pack, PNG', 'مجموعة ملصقات، PNG'], calendar: ['Calendar, PDF in A5', 'تقويم، PDF بمقاس A5'],
-    design: ['Design, PDF and PNG', 'تصميم، PDF وPNG'], book: ['Book, PDF', 'كتاب، PDF'],
-    stamp: ['Decorative stamp, printed. Not valid for postage', 'طابع تذكاري مطبوع، لا يصلح للبريد'], bookmark: ['Bookmark, PDF and PNG', 'فاصل كتاب، PDF وPNG'],
+    design: ['Design, PDF', 'تصميم، PDF'], book: ['Book, PDF', 'كتاب، PDF'],
+    stamp: ['Decorative stamp, printed. Not valid for postage', 'طابع تذكاري مطبوع، لا يصلح للبريد'], bookmark: ['Bookmark, PDF', 'فاصل كتاب، PDF'],
   };
   const kindLabel = (k) => L(KIND[k] || ['Digital file', 'ملف رقمي']);
 
@@ -134,7 +138,8 @@
       if (kind !== 'pack' && a.some((x) => x.kind === kind && x.k === id && (x.fmt || '') === fmt && (x.stamp || '') === sid)) return false;
       if (sid && !(kind === 'postcard' && fmt === 'print' && stampsFor(id).some((s) => s.id === sid) && stockOf('stamp', sid).state !== 'out')) return false;
       if (fmt === 'print' && kind !== 'calendar' && stockOf(kind, id).state === 'out') return false;
-      if (!fmt && kind !== 'calendar' && kind !== 'book' && kind !== 'pack' && !digitalOf(kind, id)) return false;
+      if (!fmt && kind !== 'pack' && !digitalOf(kind, id)) return false;
+      if (kind === 'pack' && ((extra && extra.pack) || []).some((x) => fileless('sticker', x))) return false;
       const p = product(kind, id), c = calOf(id);
       const line = kind === 'calendar' ? { k: c.id, kind, t: c.title[0], ta: c.title[1], p: price('calendar'), img: c.mock || c.img || 'assets/t-v2-00.webp' }
         : kind === 'book' ? { k: BOOK.id, kind, t: BOOK.title[0], ta: BOOK.title[1], p: price('book'), img: BOOK.cover }
@@ -278,7 +283,16 @@
     if (based) $$('a[href^="#"]').forEach((a) => { const h = a.getAttribute('href'); if (h.length > 1) a.setAttribute('href', location.pathname + location.search + h); }); };
   /* links drawn later (the account link, cards) are made clean the moment they are pressed */
   if (server) ['pointerdown', 'click', 'focusin'].forEach((ev) => doc.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('a[href*=".html"], a[href^="#"]')) cleanLinks(); }, true));
-  function rerender(why) { if (!ready) return; pages.forEach((fn) => run(fn, why || 'init')); $$('[data-price]').forEach((e) => (e.textContent = fmt(price(e.dataset.price, e.dataset.pid)))); paintAcct(); paintBag(); tear(); cleanLinks(); }
+  function rerender(why) { if (!ready) return; pages.forEach((fn) => run(fn, why || 'init')); $$('[data-price]').forEach((e) => (e.textContent = fmt(price(e.dataset.price, e.dataset.pid)))); paintAcct(); paintBag(); tear(); cleanLinks(); soon(); }
+  /* a piece whose file is not in the shop yet cannot go in the bag: its button says so */
+  function soon() {
+    if (!cat.nofile.size) return;
+    $$('[data-add],[data-buy-book]').forEach((b) => {
+      if (b.dataset.fmt === 'print') return;
+      const k = b.dataset.buyBook != null ? 'book' : b.dataset.add; if (!fileless(k, k === 'calendar' ? b.dataset.cal : b.dataset.id)) return;
+      b.disabled = true; b.textContent = t('Coming soon', 'قريبًا'); b.classList.add('is-soon');
+    });
+  }
 
   /* ---------- header, menu, newsletter ---------- */
   function shell() {
@@ -448,7 +462,7 @@
     return `<li class="pr-it"><a class="lk" href="${href}"${cal ? '' : ` data-peek="${p.kind}:${esc(p.id)}"`}><div class="bed paper ${cls}"><span class="fill"></span><img src="${esc(src)}" alt="${esc(p.title_en)}, by Farah Al-Helou" loading="lazy"></div></a>
       <div class="meta"><h3>${esc(title(p))}</h3><span class="pr">${fmt(price(p.kind, p.id))}</span></div><span class="kd">${esc(kindLabel(p.kind))}</span>${printOf(p.kind, cal ? c.id : p.id) ? `<span class="kd pt">${t('Also printed and shipped', 'متوفرة مطبوعة أيضًا')}</span>` : ''}<div class="acts">${btn}${shareBtn(p.kind, cal ? c.id : p.id)}</div></li>`;
   }
-  window.MG = { linkUrl, $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, digitalOf, stockOf, stampsFor, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
+  window.MG = { linkUrl, $, $$, esc, t, L, still, store, get ar() { return AR; }, setLang, cat, products, product, title, img, thumb, price, isFree, printOf, digitalOf, fileless, soon, stockOf, stampsFor, shipping, shipZone, shipHere, fmtEur, cur: CUR, countryName, get visitor() { return visitor(); }, countries, fmt, kindLabel, bag, openBag, api, user, toast, tear, page, rerender, addBtn, printBtn, calSpec, shareBtn, tile, PAGE, calendar: DEF.calendar, palestine: DEF.palestine, gaza: DEF.gaza, calOf, calendars: CALS, book: BOOK };
 
   function boot() { applyLang(); shell(); ready = true; rerender('init'); user.sync(); }
   doc.readyState === 'loading' ? doc.addEventListener('DOMContentLoaded', boot) : boot();

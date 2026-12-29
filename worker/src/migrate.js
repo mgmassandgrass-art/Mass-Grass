@@ -13,6 +13,7 @@ import M0016 from '../migrations/0016_visits.sql';
 import M0017 from '../migrations/0017_stock_stamps.sql';
 import M0018 from '../migrations/0018_insights_story.sql';
 import M0019 from '../migrations/0019_new_pages.sql';
+import M0020 from '../migrations/0020_whole_shop.sql';
 
 const STEPS = [
   { name: '0008_security_catalog.sql', sql: M0008, done: "SELECT 1 FROM sqlite_master WHERE type='table' AND name='audit_log'" },
@@ -27,6 +28,7 @@ const STEPS = [
   { name: '0017_stock_stamps.sql', sql: M0017, done: "SELECT 1 FROM pragma_table_info('orders') WHERE name='stock_taken'" },
   { name: '0018_insights_story.sql', sql: M0018, done: "SELECT 1 FROM sqlite_master WHERE type='table' AND name='story_versions'" },
   { name: '0019_new_pages.sql', sql: M0019, done: "SELECT 1 FROM settings WHERE k='launch_0019'" },
+  { name: '0020_whole_shop.sql', sql: M0020, done: "SELECT 1 FROM settings WHERE k='launch_0020'" },
 ];
 const statements = (sql) => sql.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n').split(/;\s*\n/).map((x) => x.trim().replace(/;$/, '')).filter(Boolean);
 let ready = null;

@@ -329,7 +329,7 @@ def home_scenes():
 
     def card(pid, x, y, w, r, k):
         return piece('postcard', pid, x, y, w, r, k,
-                     f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{pid}.webp" alt="" loading="lazy" draggable="false"></span>'
+                     f'<span class="pk-flip"><span class="pk-face"><img src="assets/cs-{pid}.webp" alt="" loading="lazy" draggable="false"></span>'
                      f'<span class="pk-face pk-back"><img src="assets/pcb-{pid}-1200.webp" alt="" loading="lazy" draggable="false"></span></span>', 'k-card')
 
     def art(pid, x, y, w, r, k, cls=''):
@@ -349,7 +349,7 @@ def home_scenes():
          + stk('s-jug', 14, 37, 15, 6, 4) + stk('s-jaffa', 41, 34, 18, -5, 5) + stk('s-whale', 68, 37, 17, 4, 6)
          + stk('s-cactus', 2, 69, 17, 5, 7) + stk('s-coast', 30, 70, 14, -6, 8) + stk('girl-bike', 53, 69, 17, 4, 9) + stk('s-family', 79, 70, 17, -4, 10)),
         ('card', 'postcards.html', 'البطاقات البريدية', 'Postcards', f'{n["postcard"]} بطاقة', f'{n["postcard"]} cards',
-         card('hero', 1, 10, 31, -5, 0) + card('dovegirl', 34, 4, 31, 3, 1) + card('boatman', 67, 11, 31, 6, 2)
+         card('hero', 1, 10, 31, -5, 0) + card('dovegirl', 34, 4, 31, 3, 1) + card('hill', 67, 11, 31, 6, 2)
          + card('house', 4, 54, 31, 4, 3) + card('pflower', 36, 50, 31, -3, 4) + card('waves', 68, 56, 30, -6, 5)),
         ('art', 'paintings.html', 'اللوحات', 'Paintings', f'{n["painting"]} لوحة', f'{n["painting"]} paintings',
          art('deirbalah', 32.5, 13, 35, -30, 0, 'f1') + art('seafish', 32.5, 11, 35, 30, 1, 'f5') + art('pmoonsleep', 32.5, 12, 35, -15, 2, 'f2')
@@ -385,7 +385,7 @@ def home_cards():
     the kind in the card's own accent. The pieces open out as the card arrives and answer the pointer."""
     n = {k: len(KIND[k]) for k in ('painting', 'sticker', 'postcard')}
     cut = lambda f, c: f'<img class="{c}" src="assets/{f}.webp" alt="" loading="lazy" draggable="false">'
-    pc = lambda k, c: (f'<span class="{c} pcf"><span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
+    pc = lambda k, c: (f'<span class="{c} pcf"><span class="pk-flip"><span class="pk-face"><img src="assets/cs-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
                        f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></span>')
     stk = ''.join(f'<span class="sx" style="left:{x}%;top:{y}%;width:{w}%;rotate:{r}deg;--i:{i}">{peel(k + ".webp")}</span>' for i, (k, x, y, w, r) in enumerate([
         ('s-pomegranate', 5, 6, 29, -7), ('s-kaak', 37, 3, 27, 5), ('s-olives', 67, 6, 29, -5),
@@ -393,7 +393,7 @@ def home_cards():
     C = [
         ('big', 'paintings.html', '#25697a', 'gal', glass_pic('t-pmoonsleep.webp', 'l') + glass_pic('t-deirbalah.webp', 'r') + glass_pic('t-sparklers.webp', 'c'),
          'لوحات', 'Paintings', 'لوحات للطباعة والتأطير', 'Paintings to print and frame',
-         'إحدى وعشرون لوحة مائية للبحر والأزقة والبيت، بملفات عالية الدقة.', 'Twenty-one watercolours of the sea, the alleys and home, as high-resolution files.'),
+         f'{n["painting"]} لوحة مائية للبحر والأزقة والبيت، بملفات عالية الدقة.', f'{n["painting"]} watercolours of the sea, the alleys and home, as high-resolution files.'),
         ('', 'calendars.html#bottles', '#7c5f22', 'cuts', cut('cdp-04', 'l') + cut('cdp-07', 'r') + cut('cdp-01', 'c'),
          'تقويم', 'Calendar', 'أشياء نحفظها في قوارير', 'Things kept in bottles', 'تقويم المكتب لسنة 2027: قارورة لكل شهر.', 'The 2027 desk calendar: a bottle for every month.'),
         ('', 'calendars.html#palestine', '#5d6b2c', 'cuts two', cut('pdc-10', 'l') + cut('pdc-06', 'c'),
@@ -401,7 +401,7 @@ def home_cards():
         ('', 'stickers.html', '#b03a24', 'stks', stk,
          'ملصقات', 'Stickers', 'ملصقات من البلاد', 'Stickers from home', 'ليمون وكعك وزيتون وإبريق الفخار، مقصوصة على حوافها.', 'Lemons, ka’ak, olives and the clay jug, cut along their edges.'),
         ('', 'postcards.html', '#2c6484', 'pcs', pc('boattop', 'l') + pc('dovegirl', 'r') + pc('hero', 'c'),
-         'بطاقات', 'Postcards', 'البطاقات البريدية', 'Postcards', 'خمس عشرة لوحة على بطاقات، وعلى ظهرها كلمة من فرح.', 'Fifteen paintings as postcards, with Farah’s note on the back.'),
+         'بطاقات', 'Postcards', 'البطاقات البريدية', 'Postcards', f'{n["postcard"]} لوحة على بطاقات، وعلى ظهرها كلمة من فرح.', f'{n["postcard"]} paintings as postcards, with Farah’s note on the back.'),
         ('', 'gaza.html', '#a04a22', 'cuts two', cut('gzc-08', 'l') + cut('gzc-10', 'c'),
          'تقويم', 'Calendar', 'أماكن من غزة', 'Places in Gaza', 'تقويم صغير لأماكن من غزة، وفي كل صفحة حكاية تُفتح.', 'A small calendar of places in Gaza; every page opens a story.'),
         ('big', 'book.html', '#6d5130', 'gal', glass_pic('book/pg-02.webp', 'l') + glass_pic('book/pg-03.webp', 'r') + glass_pic('book/pg-01.webp', 'c'),
@@ -604,7 +604,7 @@ def build_calendars():
   <div class="xc-sgrid">
     <div class="xc-set reveal xc-rv" id="xset">
       <a href="postcards.html" class="xc-bms" aria-label="البطاقات البريدية" data-en-label="Postcards">
-        <img src="assets/t-hero.webp" alt="" width="640" height="440" style="--r:-2.5deg;--j:0"><img src="assets/t-waves.webp" alt="" width="640" height="440" style="--r:1.5deg;--j:1"><img src="assets/t-house.webp" alt="" width="640" height="440" style="--r:-1deg;--j:2"><img src="assets/t-boatman.webp" alt="" width="640" height="440" style="--r:2.5deg;--j:3">
+        <img src="assets/cs-hero.webp" alt="" width="600" height="400" style="--r:-2.5deg;--j:0"><img src="assets/cs-waves.webp" alt="" width="600" height="400" style="--r:1.5deg;--j:1"><img src="assets/cs-house.webp" alt="" width="600" height="400" style="--r:-1deg;--j:2"><img src="assets/cs-hill.webp" alt="" width="600" height="400" style="--r:2.5deg;--j:3">
       </a>
       <a href="stickers.html" class="xc-stks" aria-label="الملصقات" data-en-label="Stickers">
         <img src="assets/s-lemons.webp" alt="" style="--r:-6deg;--j:0"><img src="assets/s-kaak.webp" alt="" style="--r:5deg;--j:1"><img src="assets/s-jug.webp" alt="" style="--r:3deg;--j:2"><img src="assets/s-olives.webp" alt="" style="--r:-4deg;--j:3">
@@ -635,12 +635,12 @@ def build_paintings():
     ps = KIND['painting']
     n = len(ps)
     pr = price('painting')
-    line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A3.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A3.'
+    line_ar, line_en = 'لوحة مائية لفرح الحلو، ملف عالي الدقة تطبعونه حتى A4.', 'A watercolour by Farah Al-Helou, a high-resolution file to print up to A4.'
 
     # ---- 01 the row: every painting in the same oak frame (a real photograph, tools/painting_frame.py), at the same height, on the
     # page itself; ref.js goes along it. HANG is the order (wide and tall ones by turns); new paintings go at the end by themselves.
     HANG = ['hero', 'sparklers', 'dovegirl', 'guitar', 'waves', 'pmoon', 'boattop', 'seafish', 'blueflowers', 'hill', 'alley', 'house', 'pelephant',
-            'pcartgirl', 'snowglobe', 'deirbalah', 'pflower', 'psea', 'bikeride', 'pmoonsleep', 'boatman']
+            'pcartgirl', 'snowglobe', 'deirbalah', 'pflower', 'thoub', 'psea', 'bikeride', 'pmoonsleep', 'hymn']
     ps = sorted(ps, key=lambda p: HANG.index(p['id']) if p['id'] in HANG else len(HANG))
 
     def framed(k, p):
@@ -653,7 +653,7 @@ def build_paintings():
     cards = ''.join(framed(k, p) for k, p in enumerate(ps))
     strip = ''.join(
         f'<button type="button" class="{"on" if i == 0 else ""}" data-i="{i}" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-        f'<img src="assets/{"tf" if p["id"] == "guitar" else "t"}-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
+        f'<img src="assets/t-{p["id"]}.webp" alt="" loading="lazy"></button>' for i, p in enumerate(ps))
     data = [{'id': p['id'], 'n': [p['title_ar'], p['title_en']], 'u': piece_url('painting', p['id'])} for p in ps]
 
     # ---- 02 the drifting rows: each painting framed on a wall and standing on a shelf or a desk (sizes read here so rows never jump)
@@ -737,7 +737,7 @@ def build_paintings():
 
 {about('عن المجموعة', 'About the collection', 'لوحات مائية رُسمت في غزة', 'Watercolours painted in Gaza', [
         ('رسمت فرح هذه اللوحات بالألوان المائية في غزة: ساحل غزة وموجه، وأزقّتها، والبيت، وفتيات يحلمن بالقمر والحمام. بعضها من دفتر الرسم الذي رافقها في النزوح.', 'Farah painted these watercolours in Gaza: its coast and waves, its alleys, home, and girls who dream of the moon and the doves. Some come from the sketchbook that stayed with her through displacement.'),
-        ('كل لوحة ملف عالي الدقة (PDF وPNG بدقة 300 dpi) تطبعونه حتى مقاس A3، ويصلكم فور الدفع.', 'Each painting is a high-resolution file (PDF and PNG at 300 dpi) to print up to A3, and it reaches you as soon as you pay.')],
+        ('كل لوحة ملفان: PDF جاهز للطباعة على A4، وJPG بكامل دقة المسح، ويصلانكم فور الدفع.', 'Each painting comes as two files: a PDF ready to print on A4 and a JPG at the full size of the scan. They reach you as soon as you pay.')],
         index_row([(piece_url('painting', p['id']), p['title_ar'], p['title_en']) for p in ps]))}
 '''
     page('paintings.html', 'paintings', 'اللوحات · Mass & Grass', 'Paintings · Mass & Grass',
@@ -751,11 +751,11 @@ STK_GROUPS = [
     ('kitchen', 'من المطبخ', 'From the kitchen', 'ليمون وزيتون وكعك وإبريق: ما على مائدة البيت.', 'Lemons, olives, ka’ak and a jug: what is on the table at home.',
      ['s-lemons', 's-olives', 's-kaak', 's-jug', 's-jaffa', 's-pomegranate', 's-cactus']),
     ('sea', 'من البحر', 'From the sea', 'صيادو غزة وساحلها، والموج والسمك.', 'Gaza’s fishers and its coast, the waves and the fish.',
-     ['s-fishers', 's-coast', 'waves', 'seafish', 'psea', 'boattop']),
+     ['s-fishers', 's-coast', 's-boat', 'waves', 'seafish', 'psea', 'boattop']),
     ('dreams', 'أحلام', 'Dreams', 'القمر والشماريخ وفتاة الحمام: لوحات صارت ملصقات.', 'The moon, the sparklers and the dove girl: paintings turned into stickers.',
      ['pmoon', 'pmoonsleep', 'sparklers', 'dovegirl', 'guitar', 'blueflowers']),
-    ('ride', 'مشاوير', 'Rides', 'دراجة وفيل وجذور: مشاوير صغيرة.', 'A bike, an elephant and roots: small journeys.',
-     ['s-whale', 'girl-bike', 's-family', 'house', 'pflower']),
+    ('ride', 'مشاوير', 'Rides', 'دراجة وفيل وشاحنة ليمون وأبواب قديمة: مشاوير صغيرة.', 'A bike, an elephant, a lemon truck and old doors: small journeys.',
+     ['s-truck', 's-whale', 'girl-bike', 's-gate', 's-door', 's-family', 'house', 'pflower']),
 ]
 
 
@@ -1005,9 +1005,9 @@ def build_stickers():
 # ------------------------------------------------------------------ postcards
 
 PC_GROUPS = [
-    ('sea', 'البحر', 'The sea', 'ساحل غزة وموجه وقواربه.', 'The coast of Gaza, its waves and boats.', ['hero', 'waves', 'boatman', 'boattop', 'hill', 'psea']),
-    ('home', 'البيت', 'Home', 'البيت والزقاق والزهرة الكبيرة.', 'Home, the alley and the big flower.', ['house', 'alley', 'pcartgirl', 'pflower']),
-    ('dreams', 'أحلام', 'Dreams', 'فتاة الحمام والجيتار والقمر.', 'The dove girl, the guitar and the moon.', ['dovegirl', 'blueflowers', 'guitar', 'sparklers', 'pmoonsleep']),
+    ('sea', 'البحر', 'The sea', 'ساحل غزة وموجه وقواربه.', 'The coast of Gaza, its waves and boats.', ['hero', 'waves', 'boattop', 'hill', 'fishes', 'seafish', 'psea']),
+    ('home', 'البيت', 'Home', 'البيت والزقاق والزهرة الكبيرة.', 'Home, the alley and the big flower.', ['house', 'pcartgirl', 'alley', 'thoub', 'pflower', 'hymn']),
+    ('dreams', 'أحلام', 'Dreams', 'فتاة الحمام والجيتار والقمر.', 'The dove girl, the guitar and the moon.', ['dovegirl', 'blueflowers', 'guitar', 'sparklers', 'bikeride', 'pmoonsleep', 'pmoon']),
 ]
 
 
@@ -1022,25 +1022,26 @@ def build_postcards():
 
     # ---- 01 the pile: every card, front and back, placed by ref.js
     def big(k):
-        w = Image.open(os.path.join(ROOT, 'web/assets', f'{k}.webp')).size[0]
-        return f' srcset="assets/t-{k}.webp 640w, assets/{k}.webp {w}w" sizes="(max-width:1000px) 80vw, 480px"' if w > 760 else ''
+        w, h = pic_size(f'cf-{k}.webp'); up = h > w
+        return f' srcset="assets/cs-{k}.webp {400 if up else 600}w, assets/cf-{k}.webp {w}w" sizes="{"(max-width:1000px) 50vw, 320px" if up else "(max-width:1000px) 80vw, 480px"}"'
+    up = {k: ' up' if (lambda s: s[1] > s[0])(pic_size(f'cs-{k}.webp')) else '' for k in by}      # an upright card stands upright, and turns to its side with its back
     hero = [p['id'] for p in pcs]
     items = ''.join(
-        f'<a href="{piece_url("postcard", k)}" class="pk-ci{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
+        f'<a href="{piece_url("postcard", k)}" class="pk-ci{up[k]}{" on" if i == 0 else ""}" data-i="{i}" draggable="false" '
         f'aria-label="{e(by[k]["title_ar"])}" data-en-label="{e(by[k]["title_en"])}">'
-        f'<span class="pk-lean"><span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp"{big(k)} alt="" draggable="false"></span>'
+        f'<span class="pk-lean"><span class="pk-flip"><span class="pk-face"><img src="assets/cs-{k}.webp"{big(k)} alt="" draggable="false"></span>'
         f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span></span></a>'
         for i, k in enumerate(hero))
     ths = ''.join(f'<li><button type="button" class="pk-th{" on" if i == 0 else ""}" data-i="{i}" aria-label="{e(by[k]["title_ar"])}" '
-                  f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></button></li>' for i, k in enumerate(hero))
+                  f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/cs-{k}.webp" alt="" loading="lazy" draggable="false"></button></li>' for i, k in enumerate(hero))
     data = [{'id': k, 'n': [by[k]['title_ar'], by[k]['title_en']]} for k in hero]
 
     # ---- a card in a grid: front, and its back under the pointer
     def cell(p, i, cls='pk'):
         k = p['id']
         return (f'<div class="{cls} reveal" style="--i:{i % 7}">'
-                f'<a href="{piece_url("postcard", k)}" class="pk-pic" draggable="false" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
-                f'<span class="pk-flip"><span class="pk-face"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
+                f'<a href="{piece_url("postcard", k)}" class="pk-pic{up[k]}" draggable="false" aria-label="{e(p["title_ar"])}" data-en-label="{e(p["title_en"])}">'
+                f'<span class="pk-flip"><span class="pk-face"><img src="assets/cs-{k}.webp" alt="" loading="lazy" draggable="false"></span>'
                 f'<span class="pk-face pk-back"><img src="assets/pcb-{k}-1200.webp" alt="" loading="lazy" draggable="false"></span></span>'
                 f'<span class="gc-glow"></span></a>'
                 f'<div class="pk-meta"><i>{num[k]}</i><b data-en="{e(p["title_en"])}">{p["title_ar"]}</b>'
@@ -1079,7 +1080,7 @@ def build_postcards():
     # ---- 02 write one and send it: the card is drawn by ref.js from what is typed (and again for whoever opens its link)
     def wcard(n):
         return f'''<div class="wc-card" id="wc{n}"><div class="pk-flip">
-        <div class="pk-face"><img data-wc="front" src="assets/t-{hero[0]}.webp"{big(hero[0])} alt="" draggable="false"></div>
+        <div class="pk-face"><img data-wc="front" src="assets/cs-{hero[0]}.webp"{big(hero[0])} alt="" draggable="false"></div>
         <div class="pk-face pk-back wc-back" dir="ltr">
           <div class="wc-msg" data-wc="msg" dir="auto"></div>
           <div class="wc-cap" data-wc="cap"></div>
@@ -1106,7 +1107,7 @@ def build_postcards():
           <div class="ev-pm">{pic('pm-ring')}<span data-wc="edate" dir="ltr"></span></div>
         </div></div></div>'''
     wths = ''.join(f'<button type="button" class="wc-th" data-k="{k}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{e(by[k]["title_ar"])}" '
-                   f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/t-{k}.webp" alt="" loading="lazy" draggable="false"></button>' for i, k in enumerate(hero))
+                   f'data-en-label="{e(by[k]["title_en"])}"><img src="assets/cs-{k}.webp" alt="" loading="lazy" draggable="false"></button>' for i, k in enumerate(hero))
     inks = ''.join(f'<button type="button" class="wc-ink" data-ink="{i}" style="--c:{c}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{ar}" data-en-label="{en}"></button>'
                    for i, (c, ar, en) in enumerate([('#2f3f73', 'حبر أزرق', 'Blue ink'), ('#26272b', 'حبر أسود', 'Black ink'), ('#9c3f45', 'حبر أحمر', 'Red ink')]))
     write = f'''<!-- 02 write a card and send it: the whole card travels inside its link, nothing is kept on the server -->
@@ -1417,7 +1418,7 @@ def build_gaza():
     for i in range(1, 13):
         works.append(('calendars.html#gaza', f'gz-{pad(i)}.webp', gp[i]['n'][1], gp[i]['n'][0], 'صفحة من أماكن من غزة', 'A page of Places in Gaza', 'tall'))
     byp = {p['id']: p for p in KIND['painting']}
-    for pid in ('hero', 'deirbalah', 'boatman', 'waves'):
+    for pid in ('hero', 'deirbalah', 'hill', 'waves'):
         p = byp[pid]
         works.append((piece_url('painting', pid), f't-{pid}.webp', p['title_ar'], p['title_en'], 'لوحة مائية', 'Watercolour', ''))
     bys = {p['id']: p for p in KIND['sticker']}
@@ -1450,11 +1451,11 @@ KINDS = {
     'painting': ('اللوحات', 'Paintings', 'paintings.html', 'لوحة', 'Painting', 'PT',
                  'لوحة مائية · ملف رقمي للطباعة', 'Watercolour · a digital file to print',
                  'لوحة مائية رسمتها فرح الحلو في غزة، بملف عالي الدقة تطبعونه وتؤطّرونه.', 'A watercolour Farah Al-Helou painted in Gaza, as a high-resolution file to print and frame.',
-                 'PDF وPNG بدقة 300 dpi، للطباعة حتى A3', 'PDF and PNG at 300 dpi, to print up to A3', 'أضيفوا اللوحة إلى السلة', 'Add the painting to the bag'),
+                 'PDF وJPG عالي الدقة، للطباعة حتى A4', 'PDF and high-resolution JPG, to print up to A4', 'أضيفوا اللوحة إلى السلة', 'Add the painting to the bag'),
     'postcard': ('البطاقات البريدية', 'Postcards', 'postcards.html', 'بطاقة', 'Postcard', 'PC',
                  'بطاقة بريدية · ملف بوجهين', 'Postcard · a two-sided file',
                  'لوحة من لوحات فرح على بطاقة بريدية، وعلى ظهرها كلمة منها ومكان لكلماتكم وللطابع.', 'One of Farah’s paintings as a postcard, with her note on the back, lines for yours and a place for the stamp.',
-                 'PDF بوجهين، 10 × 15 سم', 'Two-sided PDF, 10 × 15 cm', 'أضيفوا البطاقة إلى السلة', 'Add the card to the bag'),
+                 'PDF بوجهين مع حواف للقص، وJPG للوجه، 10 × 15 سم', 'Two-sided PDF with bleed and a JPG of the front, 10 × 15 cm', 'أضيفوا البطاقة إلى السلة', 'Add the card to the bag'),
     'sticker': ('الملصقات', 'Stickers', 'stickers.html', 'ملصق', 'Sticker', 'ST',
                 'ملصق · ملف رقمي جاهز للطباعة', 'Sticker · a digital file ready to print',
                 'ملصق من رسوم فرح، بحافة بيضاء جاهزة للقص.', 'A sticker from Farah’s drawings, with a white edge ready to cut.',
@@ -1463,7 +1464,7 @@ KINDS = {
 
 
 def piece_img(p):
-    return stk_img(p) if p['kind'] == 'sticker' else f"{p['id']}.webp"
+    return stk_img(p) if p['kind'] == 'sticker' else f"cf-{p['id']}.webp" if p['kind'] == 'postcard' else f"{p['id']}.webp"
 
 
 def shape(p): return (p.get('extra') or {}).get('shape', 'die')
@@ -1494,7 +1495,7 @@ def build_pieces():
         for idx, p in enumerate(items):
             prev, nxt = items[idx - 1], items[(idx + 1) % n]
             same = [items[(idx + j) % n] for j in range(1, 7)]
-            more = ''.join(f'<a href="{piece_url(kind, q["id"])}" class="pm-i"><span class="pm-pic k-{kind}"><img src="assets/{stk_img(q) if kind == "sticker" else "t-" + q["id"] + ".webp"}" alt="" loading="lazy"></span>'
+            more = ''.join(f'<a href="{piece_url(kind, q["id"])}" class="pm-i"><span class="pm-pic k-{kind}"><img src="assets/{stk_img(q) if kind == "sticker" else ("cs-" if kind == "postcard" else "t-") + q["id"] + ".webp"}" alt="" loading="lazy"></span>'
                            f'<b data-en="{e(q["title_en"])}">{q["title_ar"]}</b></a>' for q in same)
             code = f'{K[5]}-{pad(idx + 1)}'
             body = f'''<div class="pc-wrap">

@@ -1,5 +1,5 @@
 // Catalog, orders, PayPal and the admin API.
-import { json, fail, readJson, clean, CALS, calFile, BOOKS, BOOK_ID, fileKeys, sniff, bytes, PRODUCT_KINDS, OWN_PRICE_KINDS, stockOf } from './util.js';
+import { json, fail, readJson, clean, CALS, calFile, BOOKS, BOOK_ID, fileKeys, FILE_KINDS, sniff, bytes, PRODUCT_KINDS, OWN_PRICE_KINDS, stockOf } from './util.js';
 import { orderFiles } from './files.js';
 import { orderPaidEmails, shippedEmail } from './mail.js';
 
@@ -33,12 +33,16 @@ export async function catalog(env) {
   if (cache && Date.now() - cacheAt < 30e3) return cache;
   const { results } = await env.DB.prepare('SELECT * FROM products WHERE hidden=0 AND deleted=0 ORDER BY kind, sort, title_en').all();
   const { results: off } = await env.DB.prepare('SELECT kind, id FROM products WHERE hidden=1 OR deleted=1').all();
-  cache = { off: off.map((r) => `${r.kind}:${r.id}`), pages: await getSetting(env, 'pages', { hidden: [], sections: {} }), products: results.map(pub), prices: await getSetting(env, 'prices', {}), rates: await getSetting(env, 'rates', {}), links: await getSetting(env, 'links', {}), shipping: openCountries(await getSetting(env, 'shipping', {})), book: bookOut(await getSetting(env, 'book', null)) };
+  const c = { off: off.map((r) => `${r.kind}:${r.id}`), pages: await getSetting(env, 'pages', { hidden: [], sections: {} }), products: results.map(pub), prices: await getSetting(env, 'prices', {}), rates: await getSetting(env, 'rates', {}), links: await getSetting(env, 'links', {}), shipping: openCountries(await getSetting(env, 'shipping', {})), book: bookOut(await getSetting(env, 'book', null)) };
   // whether each calendar's sale file is uploaded (only yes / no, so anyone may see it): checked before telling buyers it is ready
   const { results: cf } = await env.DB.prepare("SELECT product_id, COUNT(*) n, SUM(size) size FROM product_files WHERE kind='calendar' GROUP BY product_id").all();
-  cache.files = Object.fromEntries(Object.keys(CALS).map((k) => { const r = cf.find((x) => x.product_id === calFile(k)); return [k, r ? { n: r.n, mb: Math.round(r.size / 1048576 * 10) / 10 } : null]; }));
-  cacheAt = Date.now();
-  return cache;
+  c.files = Object.fromEntries(Object.keys(CALS).map((k) => { const r = cf.find((x) => x.product_id === calFile(k)); return [k, r ? { n: r.n, mb: Math.round(r.size / 1048576 * 10) / 10 } : null]; }));
+  // pieces whose file is not uploaded yet (kind:id): the pages say "soon" and createOrder refuses them, so nobody pays for nothing
+  const { results: hf } = await env.DB.prepare('SELECT DISTINCT kind, product_id FROM product_files').all(), have = new Set(hf.map((r) => `${r.kind}:${r.product_id}`));
+  c.nofile = [...results.filter((r) => FILE_KINDS.includes(r.kind) && !have.has(`${r.kind}:${r.id}`)).map((r) => `${r.kind}:${r.id}`),
+    ...Object.keys(CALS).filter((k) => !have.has(`calendar:${calFile(k)}`)).map((k) => `calendar:${k}`), ...(have.has(`book:${BOOK_ID}`) ? [] : [`book:${BOOK_ID}`])];
+  cache = c; cacheAt = Date.now(); // set whole, so a save that empties the cache meanwhile cannot leave half a catalog
+  return c;
 }
 
 // The book's manifest as the pages read it (null until the admin's Book panel saved one).
@@ -176,8 +180,6 @@ export async function createOrder(env, req, user) {
       stamp = { k: s.id, t: s.title_en, ta: s.title_ar, cents: Math.round(s.price * 100) };
       one += stamp.cents;
     }
-    // a bookmark's file is sold only once it is uploaded
-    if (it.kind === 'bookmark' && !fmt && !(await env.DB.prepare("SELECT 1 FROM product_files WHERE kind='bookmark' AND product_id=?").bind(String(it.k)).first())) return fail('not_ready', 409, { k: it.k });
     const c = one * q;
     if (fmt) printed = true;
     total += c;
@@ -186,6 +188,13 @@ export async function createOrder(env, req, user) {
     const one0 = it.pack ? null : it.kind === 'calendar' ? CALS[it.k] : it.kind === 'book' ? (cat.book && cat.book.title[0] ? cat.book.title : BOOKS[it.k]) : null;
     items.push({ k: clean(it.k, 40), kind: it.pack ? 'pack' : clean(it.kind, 20), t: pr ? pr.title_en : one0 ? one0[0] : clean(it.t, 80), ta: pr ? pr.title_ar : one0 ? one0[1] : clean(it.ta, 80), pack: Array.isArray(it.pack) ? it.pack.slice(0, 6).map((x) => clean(x, 40)) : undefined,
       gift: it.gift ? { to: clean(it.gift.to, 60), em: clean(it.gift.em, 120), m: clean(it.gift.m, 500) } : undefined, cents: c, fmt, q: fmt ? q : undefined, stamp });
+  }
+  // nothing is sold before its file is in the shop (read from the table, never from the cache): each piece, every sticker of a pack
+  const keys = items.filter((it) => it.fmt !== 'print').flatMap(fileKeys);
+  if (keys.length) {
+    const uniq = [...new Set(keys.map((k) => k.join(':')))], have = new Set((await env.DB.prepare('SELECT DISTINCT kind, product_id FROM product_files').all()).results.map((r) => `${r.kind}:${r.product_id}`));
+    const miss = uniq.find((k) => !have.has(k));
+    if (miss) return fail('not_ready', 409, { k: miss.split(':')[1], kind: miss.split(':')[0] });
   }
   // printed copies and stamps: never more than are left (summed over the whole order)
   const short = await shortages(env, demand(items));
@@ -199,11 +208,9 @@ export async function createOrder(env, req, user) {
     if (!ship.name || !ship.line1 || !ship.city || !/^[+\d][\d\s()-]{5,}$/.test(ship.phone) || (c === 'DK' && !/^\d{4}$/.test(ship.postal))) return fail('ship_address', 400);
     shipCents = Math.round(zone.fee * 100); total += shipCents;
   }
-  // Free downloads (every line priced 0): no payment. Each free piece must have its file, and the same address or
-  // e-mail can only take so many, so the files cannot be pulled in bulk.
+  // Free downloads (every line priced 0): no payment. The same address or e-mail can only take so many, so the files
+  // cannot be pulled in bulk.
   if (total === 0) {
-    const keys = items.flatMap(fileKeys);
-    for (const [kd, pid] of keys) if (!(await env.DB.prepare('SELECT 1 FROM product_files WHERE kind=? AND product_id=?').bind(kd, pid).first())) return fail('not_ready', 409, { k: pid });
     if (!(await limitKey(env, 'free:' + ipOf(req), 15, 3600)) || !(await limitKey(env, 'freem:' + email, 10, 86400))) return fail('rate_limited', 429);
   }
   const id = 'MG-' + crypto.randomUUID().slice(0, 8).toUpperCase();

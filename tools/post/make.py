@@ -18,16 +18,13 @@ CARDS = [p for p in CARDS if p['kind'] == 'postcard']
 LOGO = ''.join(re.findall(r'<path[^>]*/>', open(os.path.join(R, 'assets/brand/logo.svg')).read())).replace('class="cls-1"', '')
 CSS = open(os.path.join(R, 'drafts/ref-home/thmanyah.css')).read()
 # where to look in each painting (object-position) so the subject stands in the stamp
-AT = {'hero': '42% 100%', 'waves': '30% 50%', 'boatman': '62% 50%', 'boattop': '66% 50%', 'hill': '50% 50%', 'psea': '50% 50%', 'house': '46% 50%',
+AT = {'hero': '42% 100%', 'waves': '30% 50%', 'boattop': '70% 50%', 'seafish': '50% 35%', 'fishes': '38% 50%', 'thoub': '50% 40%', 'hymn': '0% 50%', 'pmoon': '50% 20%', 'bikeride': '50% 50%', 'hill': '50% 50%', 'psea': '50% 50%', 'house': '46% 50%',
       'pcartgirl': '40% 50%', 'dovegirl': '50% 50%', 'blueflowers': '52% 50%', 'pmoonsleep': '50% 50%'}
 
 
-ZOOM = {'guitar': 1.23}    # a scan with paper left at its sides
-
-
-def b64(path, w=1100):
-    im = Image.open(path).convert('RGB'); im.thumbnail((w * 2, w * 2)); f = io.BytesIO(); im.save(f, 'JPEG', quality=94)
-    return 'data:image/jpeg;base64,' + base64.b64encode(f.getvalue()).decode()
+def b64(path, w=700):
+    im = Image.open(path).convert('RGB'); im.thumbnail((w * 2, w * 2)); f = io.BytesIO(); im.save(f, 'WEBP', quality=95)
+    return 'data:image/webp;base64,' + base64.b64encode(f.getvalue()).decode()
 
 
 def accent(path):
@@ -52,7 +49,7 @@ def stamp(p, n):
     return f'''<div class="st" style="--c:{c}">
       <svg class="paper" viewBox="0 0 {W} {H}"><defs><mask id="m"><rect width="{W}" height="{H}" fill="#fff"/><g fill="#000">{holes}</g></mask></defs>
         <rect width="{W}" height="{H}" fill="#fcfaf4" mask="url(#m)"/></svg>
-      <div class="art"><img src="{b64(src)}" style="object-position:{AT.get(p['id'], '50% 50%')};transform:scale({ZOOM.get(p['id'], 1)})"></div>
+      <div class="art"><img src="{b64(src)}" style="object-position:{AT.get(p['id'], '50% 50%')}"></div>
       <div class="band">{logo('var(--c)', 176)}<div class="gz"><b>غزة</b><i>GAZA</i></div></div>
       <div class="micro"><span>FARAH AL-HELOU</span><span>{n:02d}</span><span>2026</span></div>
     </div>'''
@@ -182,7 +179,8 @@ if __name__ == '__main__':
     if not only or 'envelope' in only: envelope()
     if only == ['envelope']: sys.exit()
     T = tempfile.mkdtemp(); jobs = []; todo = []
-    fx = lambda t: t.replace('HEAD', '"Thmanyah Serif Display"').replace('SANSF', 'Thmanyah Sans').replace('SANS', '"Thmanyah Sans"')
+    one = lambda t: t.replace('HEAD', '"Thmanyah Serif Display"').replace('SANSF', 'Thmanyah Sans').replace('SANS', '"Thmanyah Sans"')
+    fx = lambda t: ''.join(x if x.startswith('data:') else one(x) for x in re.split(r'(data:[^"]+)', t))      # never inside a picture's own letters
     def add(html, sel, size, name, q=92, inked=None):
         f = os.path.join(T, name + '.html')
         open(f, 'w').write('<meta charset="utf-8"><style>' + CSS + fx('*{box-sizing:border-box;margin:0}i{font-style:normal}body{background:none;direction:rtl;width:max-content}' + STAMP_CSS + LOVE_CSS + '</style>' + html))

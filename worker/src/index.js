@@ -1,6 +1,7 @@
 // Mass & Grass API: accounts and sign-in (step 1). Orders, PayPal and files come next.
 import { json, fail, readJson, clean, sniff, bytes, CALS } from './util.js';
 import { filesAdmin, download } from './files.js';
+import { importSale } from './sale.js';
 import { sendMail, layout, contactEmail, p as mp, pAr, small, btn as mbtn, MONO, C } from './mail.js';
 import { visitorCurrency } from './fx.js';
 import { FILE_PATH, PATH_FILE, INTERNAL, LEGACY, cleanHref } from './routes.js';
@@ -8,7 +9,7 @@ import { siteAdmin, publishedPaths, current, pageRules, hideCss, imageOverrides,
 import { track, ev, isTest } from './visits.js';
 import { statsAdmin } from './stats.js';
 import { storyAdmin, storyFor } from './story.js';
-import { catalog, createOrder, captureOrder, myOrders, serveImage, admin, sweepPending, trackOrder } from './shop.js';
+import { catalog, dropCache, createOrder, captureOrder, myOrders, serveImage, admin, sweepPending, trackOrder } from './shop.js';
 import { migrate } from './migrate.js';
 import { commissionPost, commissionsAdmin } from './commission.js';
 import { audit, limitKey, clearKey, ipOf, newSecret, totpStep, otpauth, newRecovery, useRecovery } from './security.js';
@@ -469,7 +470,7 @@ async function withCatalog(env, res, path) {
   if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
   const cat = await catalog(env);
   // The catalog travels as data (a JSON block the page's own script reads), so pages need no inline script at all.
-  const data = JSON.stringify({ products: cat.products, prices: cat.prices, links: cat.links, shipping: cat.shipping, book: cat.book, only: env.ONLY || '', visitor: env.VISITOR || '', cur: await visitorCurrency(env, cat) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ products: cat.products, prices: cat.prices, links: cat.links, shipping: cat.shipping, book: cat.book, nofile: cat.nofile, only: env.ONLY || '', visitor: env.VISITOR || '', cur: await visitorCurrency(env, cat) }).replace(/</g, '\\u003c');
   const js = data;
   const css = hideCss(cat.pages || {}, path || '');
   // the story page: the published story (or, for the signed-in admin's ?preview=1, the draft); none = the chapters built into the page
@@ -556,6 +557,7 @@ async function api(req, env, url, p) {
       try { const j = await req.clone().json(); detail = [j.id, j.kind, j.path, j.status, j.section, j.email].filter((x) => typeof x === 'string' || typeof x === 'number').join(' ') || detail; } catch {}
     }
     const res = (await storyAdmin(env, req, url, p, u.email)) || (await statsAdmin(env, req, url, p)) || (await siteAdmin(env, req, url, p)) || (await filesAdmin(env, req, url, p)) || (await commissionsAdmin(env, req, url, p)) || (await admin(env, req, url, p));
+    if (req.method !== 'GET' && p === '/api/admin/files') dropCache(); // the pages learn at once that a piece has its file
     if (req.method !== 'GET' && res.status < 400) await audit(env, req, u.email, `${req.method} ${p.replace('/api/admin/', '')}`, detail);
     return res;
   }
@@ -606,7 +608,7 @@ async function sharePage(env, url, p) {
   else if (kind !== 'calendar') {
     const cat = await catalog(env), pr = cat.products.find((x) => x.kind === kind && x.id === id);
     if (!pr) return Response.redirect(`${o}${FILE_PATH[page]}`, 302);
-    title = pr.title_en; image = (pr.extra && pr.extra.img) || `assets/${pr.id}.webp`; to = `${o}${FILE_PATH[page]}#${encodeURIComponent(pr.id)}`;
+    title = pr.title_en; image = (pr.extra && pr.extra.img) || `assets/${pr.kind === 'postcard' && !/^u-/.test(pr.id) ? 'cf-' : ''}${pr.id}.webp`; to = `${o}${FILE_PATH[page]}#${encodeURIComponent(pr.id)}`;
   }
   const desc = 'A watercolour by Farah Al-Helou from Gaza, on Mass & Grass.', img = /^https?:/.test(image) ? image : `${o}/${image.replace(/^\//, '')}`;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(title)} · Mass &amp; Grass</title>
@@ -625,6 +627,7 @@ export default {
   },
   // cron (wrangler.toml [triggers]): payments that were approved but never brought back to the site
   async scheduled(ev, env, ctx) {
+    if (env.SALE !== '0') ctx.waitUntil(migrate(env).then(() => importSale({ ...env, SITE_ORIGIN: env.SITE_ORIGIN || 'https://www.massandgrass.com' })));
     ctx.waitUntil(migrate(env).then(() => sweepPending({ ...env, SITE_ORIGIN: env.SITE_ORIGIN || 'https://www.massandgrass.com' }).then((n) => n && console.log('sweep paid', n))));
   },
 };
@@ -642,6 +645,8 @@ async function handle(req, env0) {
     const p = path.replace(/\/+$/, '') || '/';
     env.PATHNAME = p === '/' ? '/' : p; env.URL = url; env.REQ = req;
     try {
+      if (/^\/_sale(\/|$)/i.test(p)) return new Response('Not found', { status: 404 }); // the sale files of a deploy (sale.js): never public
+      if (env.SALE !== '0') env.CTX.waitUntil(importSale(env));
       if (p.startsWith('/api/')) return await api(req, env, url, p);
       if (p.startsWith('/s/') && env.ONLY === 'calendar' && !/^\/s\/calendar(\/(calendar|palestine|gaza)-2027)?\/?$/.test(p)) return Response.redirect(`${url.origin}${FILE_PATH['calendar.html']}`, 302);
       if (p.startsWith('/s/')) return await sharePage(env, url, p);

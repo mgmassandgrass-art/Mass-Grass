@@ -59,9 +59,11 @@ const good = { what: 'portrait', size: 'A3 for a wall', body: 'A portrait of my 
   ok('design picture uploaded', up && up.key === 'u-dsgn-test', JSON.stringify(up));
   const add = await req('POST', '/api/admin/products', { body: { id: 'u-dsgn-test', kind: 'design', title_en: 'A test design', title_ar: 'تصميم تجريبي', price: '' } });
   ok('the admin adds a design', add.status === 200, add.status);
+  const early = await req('POST', '/api/orders', { body: { email: 'd@example.com', items: [{ k: 'u-dsgn-test', kind: 'design' }] }, cookie: '', ip: '10.8.8.8' });
+  ok('a design without its file is not sold', early.status === 409 && (await js(early)).error === 'not_ready', early.status);
+  ok('a design file uploads', (await req('POST', '/api/admin/files?kind=design&pid=u-dsgn-test&name=d.pdf', { body: new TextEncoder().encode('%PDF-1.4 design\n'), type: 'application/pdf' })).status === 200);
   o = await js(await req('POST', '/api/orders', { body: { email: 'd@example.com', items: [{ k: 'u-dsgn-test', kind: 'design' }] }, cookie: '', ip: '10.8.8.8' }));
   ok('a design costs the design price', o && o.total === 6, JSON.stringify(o));
-  ok('a design file uploads', (await req('POST', '/api/admin/files?kind=design&pid=u-dsgn-test&name=d.pdf', { body: new TextEncoder().encode('%PDF-1.4 design\n'), type: 'application/pdf' })).status === 200);
   ok('the book file uploads', (await req('POST', '/api/admin/files?kind=book&pid=zero-waste&name=book.pdf', { body: new TextEncoder().encode('%PDF-1.4 the book\n'), type: 'application/pdf' })).status === 200);
   // paid by hand: the buyer's files are the book's
   const ord = await js(await req('POST', '/api/orders', { body: { email: 'b2@example.com', items: [{ k: 'zero-waste', kind: 'book' }, { k: 'u-dsgn-test', kind: 'design' }] }, cookie: '', ip: '10.8.8.8' }));

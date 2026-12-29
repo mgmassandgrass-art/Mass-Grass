@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the image fields of every product (extra.gallery, extra.mock, extra.back) into web/assets/js/catalog.js, between
 the markers `/* image fields: begin */` and `/* image fields: end */`, from the files the image tools made:
-painting_rooms.py (pf-<id>-wall / -shelf), postcard_cards.py (pcd-*, pch-*, pcb-*), stamp_images.py (stamp-gaza-*).
+painting_rooms.py (pf-<id>-wall / -shelf), postcard_cards.py (pcd-*, pcb-*), postcard_fronts.py (cf-*, cs-*), stamp_images.py (stamp-gaza-*).
 Run after them:  python3 tools/catalog_images.py
 """
 import os, re, json, glob
@@ -35,8 +35,8 @@ def dump(IMG):
 
 def main():
     s = open(CAT, encoding='utf8').read()
-    prods = re.findall(r"\['(painting|postcard|sticker)', '([^']+)', '([^']+)', '([^']+)'(?:, '([a-z]+)')?\]", s)
-    IMG = {'painting': {}, 'postcard': {}, 'sticker': {}, 'stamp': {}}
+    prods = re.findall(r"\['(painting|postcard|sticker|design|bookmark)', '([^']+)', '([^']+)', '([^']+)'(?:, '([a-z]+)')?\]", s)
+    IMG = {'painting': {}, 'postcard': {}, 'sticker': {}, 'design': {}, 'bookmark': {}, 'stamp': {}}
     for kind, pid, te, ta, shape in prods:
         if kind == 'painting':
             g = [item(f'assets/{pid}.webp', f'{te}, watercolour by Farah Al-Helou', f'{ta}، لوحة مائية لفرح الحلو', 'art', f'assets/t-{pid}.webp {wid("t-" + pid + ".webp")}w, assets/{pid}.webp {wid(pid + ".webp")}w')]
@@ -46,7 +46,7 @@ def main():
         elif kind == 'postcard':
             if not os.path.exists(A + f'pcb-{pid}-1200.webp'): continue
             d, dss = sizes(f'pcd-{pid}'); b, _ = sizes(f'pcb-{pid}')
-            g = [item(f'assets/{pid}.webp', f'{te}, the front of the postcard', f'{ta}، وجه البطاقة', 'front'),
+            g = [item(f'assets/cf-{pid}.webp', f'{te}, the front of the postcard', f'{ta}، وجه البطاقة', 'front', f'assets/cs-{pid}.webp {wid("cs-" + pid + ".webp")}w, assets/cf-{pid}.webp {wid("cf-" + pid + ".webp")}w'),
                  item(b, f'{te}, the back of the postcard', f'{ta}، ظهر البطاقة', 'back'),
                  item(d, f'{te}, the postcard on a desk over its back', f'{ta}، البطاقة على مكتب فوق ظهرها', 'mock', dss)]
             IMG[kind][pid] = {'gallery': g, 'mock': d, 'back': b}
@@ -54,6 +54,13 @@ def main():
             g = [item(f'assets/{pid}.webp', f'{te}, sticker', f'{ta}، ملصق', 'art')]
             if pid in SHEET: g.append(item('assets/sh-sk.webp', 'Farah\'s stickers printed on one sheet', 'ملصقات فرح مطبوعة على ورقة واحدة', 'mock'))
             IMG[kind][pid] = {'gallery': g}    # no hover scene: stickers show themselves
+        elif kind == 'bookmark':
+            IMG[kind][pid] = {'gallery': [item(f'assets/{pid}.webp', f'{te}, both sides of the bookmark', f'{ta}، وجها الفاصل', 'art'), item(f'assets/{pid}-f.webp', f'{te}, the front', f'{ta}، الوجه', 'front'),
+                                          item(f'assets/{pid}-b.webp', f'{te}, the back', f'{ta}، الظهر', 'back')]}
+        elif pid == 'd-sticker-sheet':
+            IMG[kind][pid] = {'gallery': [item(f'assets/{pid}.webp', f'{te}, the two sheets', f'{ta}، الورقتان', 'art')] + [item(f'assets/{pid}-{n}.webp', f'{te}, sheet {n}', f'{ta}، الورقة {n}', 'detail') for n in (1, 2)]}
+        elif kind == 'design':
+            IMG[kind][pid] = {'gallery': [item(f'assets/{pid}.webp', f'{te}, watercolour by Farah Al-Helou', f'{ta}، رسمة مائية لفرح الحلو', 'art')]}
     if os.path.exists(A + 'stamp-gaza-front.webp'):
         IMG['stamp']['stamp-gaza'] = {'gallery': [item('assets/stamp-gaza-front.webp', 'Gaza stamp, decorative', 'طابع غزة، للزينة', 'front'),
                                                   item('assets/stamp-gaza-detail.webp', 'Gaza stamp, the perforated edge up close', 'طابع غزة، الحافة المثقبة عن قرب', 'detail')]}

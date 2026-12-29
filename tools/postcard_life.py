@@ -9,6 +9,8 @@ stands in front of the card (a clothespin, a magnet, a leaf) stays in front. The
 """
 import cv2, json, os, sys, numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from postcard_fronts import art
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 A = R + 'web/assets/'; B = R + 'drafts/mockups/postcards/life/'
 WIDE, TALL = 1.634, .8
@@ -26,10 +28,6 @@ SCENES = {
 }
 
 def load(p): return np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
-
-def trim(img, t=236):
-    g = img.mean(2); r = np.nonzero(np.percentile(g, 5, axis=1) < t)[0]; c = np.nonzero(np.percentile(g, 5, axis=0) < t)[0]
-    return img[r[0]:r[-1] + 1, c[0]:c[-1] + 1] if len(r) and len(c) else img
 
 def quad(ph, pt):
     """the four corners of the white card that holds pt: a line fitted to each of its sides"""
@@ -75,20 +73,12 @@ def fit(ph, q):
     return np.float32(out)
 
 def printed(key, ratio, w=1500):
-    """the postcard as printed: an even paper edge, the painting inside it, never cut by more than a sliver"""
-    h = round(w / ratio); e = round(min(w, h) * .036); a = load(A + key + '.webp')
-    if key.startswith('pcb-'): return cv2.resize(a, (w, h), interpolation=cv2.INTER_CUBIC)      # the back, as it is printed
-    a = trim(a)
-    iw, ih = w - 2 * e, h - 2 * e; H, W = a.shape[:2]; r = iw / ih; cut = 1.13
-    k = W / H
-    if k > r: tw = H * max(r, k / cut); x = round((W - tw) / 2); a = a[:, x:W - x or None]
-    else: th = W / min(r, k * cut); y = round((H - th) / 2); a = a[y:H - y or None]
-    H, W = a.shape[:2]; f = min(iw / W, ih / H); a = cv2.resize(a, (round(W * f), round(H * f)), interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
-    out = np.full((h, w, 3), (252, 250, 245), np.float32); y, x = (h - a.shape[0]) // 2, (w - a.shape[1]) // 2
-    out[y:y + a.shape[0], x:x + a.shape[1]] = a; return out
+    """the postcard as printed: the painting on the whole card, edge to edge (tools/postcard_fronts.py), no paper border"""
+    if key.startswith('pcb-'): return cv2.resize(load(A + key + '.webp'), (w, round(w / ratio)), interpolation=cv2.INTER_CUBIC)      # the back, as it is printed
+    return np.asarray(art(key, ratio, w)).astype(np.float32)
 
 def lay(ph, src, key, pt, tint):
-    H, W = ph.shape[:2]; q, _ = quad(src, pt); c = q.mean(0); q = q + (q - c) / np.linalg.norm(q - c, axis=1, keepdims=True) * 1.6
+    H, W = ph.shape[:2]; q, _ = quad(src, pt); c = q.mean(0); q = q + (q - c) / np.linalg.norm(q - c, axis=1, keepdims=True) * 2.6
     S = lambda i, j: np.linalg.norm(q[i] - q[j]); cw, ch = (S(0, 1) + S(2, 3)) / 2, (S(1, 2) + S(3, 0)) / 2
     a = printed(key, cw / ch); h, w = a.shape[:2]
     f = cw * 2 / w; a = cv2.resize(a, None, fx=f, fy=f, interpolation=cv2.INTER_AREA); h, w = a.shape[:2]

@@ -17,10 +17,10 @@ A = R + 'web/assets/'; B = R + 'drafts/mockups/paintings/'
 # painting -> (hung, standing)
 ROOM = {
   'hero': ('sofa', 'ledge'), 'dovegirl': ('kitchen', 'sideboard'), 'boattop': ('kitchen', 'ledge'), 'house': ('kitchen', 'sideboard'),
-  'blueflowers': ('sofa', 'sideboard'), 'pcartgirl': ('kitchen', 'sideboard'), 'waves': ('sofa', 'ledge'), 'pflower': ('sofa', 'ledge'), 'boatman': ('sofa', 'sideboard'),
+  'blueflowers': ('sofa', 'sideboard'), 'pcartgirl': ('kitchen', 'sideboard'), 'waves': ('sofa', 'ledge'), 'pflower': ('sofa', 'ledge'), 'hymn': ('kitchen', 'sideboard'), 'thoub': ('armchair', 'chair'),
   'sparklers': ('armchair', 'chair'), 'guitar': ('bedside', 'studio'), 'pmoon': ('bedside', 'studio'), 'alley': ('bedside', 'studio'), 'seafish': ('armchair', 'chair'),
   'pelephant': ('armchair', 'chair'), 'deirbalah': ('armchair', 'studio'), 'pmoonsleep': ('bedside', 'studio'),
-  'psea': ('hall', 'shelf'), 'hill': ('hall', 'shelf'), 'bikeride': ('hall', 'shelf'), 'snowglobe': ('hall', 'shelf'),
+  'psea': ('hall', 'shelf'), 'hill': ('kitchen', 'ledge'), 'bikeride': ('hall', 'shelf'), 'snowglobe': ('hall', 'shelf'),
 }
 GALLERY = ['sparklers', 'hero', 'seafish']     # left to right
 LIM = .84                                      # the photo is drawn in / out by 16% at most; a sliver of the painting goes after that

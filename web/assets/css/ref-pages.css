@@ -627,7 +627,7 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .pk-flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.6,.2,1)}
 .pk-ci .pk-flip{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .pk-ci.turn .pk-flip{transform:rotateX(var(--rx,0deg)) rotateY(calc(180deg + var(--ry,0deg)))}
-.pk-face{position:absolute;inset:0;display:block;background:#fff;padding:2.6%;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.pk-face{position:absolute;inset:0;display:block;background:#fff;overflow:hidden;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   box-shadow:0 1px 1px rgba(92,70,40,.14),0 22px 30px -14px rgba(92,70,40,.45)}
 .pk-face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .pk-back{transform:rotateY(180deg);padding:0}
@@ -641,7 +641,7 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
 .pk-ci:nth-child(2) .pk-lean{transition-delay:.41s}.pk-ci:nth-child(1) .pk-lean{transition-delay:.53s}
 .pk-name{font-size:clamp(20px,2vw,27px);line-height:1.4}
 /* every card, small */
-.pk-ths{list-style:none;margin:clamp(30px,3.4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:clamp(6px,.8vw,12px)}
+.pk-ths{list-style:none;margin:clamp(30px,3.4vw,48px) 0 0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(8px,1vw,14px)}
 .pk-th{display:block;width:100%;aspect-ratio:3/2;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;opacity:.62;
   transition:opacity .3s,transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
 .pk-th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -652,7 +652,7 @@ html:not([dir=rtl]) .pk-txt h1{font-size:clamp(32px,3.4vw,54px)}
   .pk-in{grid-template-columns:minmax(0,1fr);gap:0;padding-top:32px}
   .pk-txt{display:contents}.pk-stage{order:1;margin-top:28px}.pk-now,.pk-txt .ctas{order:2}.pk-now{border:0;padding-top:0;margin-top:24px}
   .pk-stage{aspect-ratio:1/1.04;border-radius:20px}
-  .pk-ci{width:82cqw}
+  .pk-ci{width:82cqw}.pk-ci.up{width:min(50cqw,54cqh)}
   .pk-ths{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:18px;padding-block:10px 8px}
   .pk-ths::-webkit-scrollbar{display:none}.pk-ths li{flex:0 0 74px}
 }
@@ -1441,6 +1441,12 @@ html:not([dir=rtl]) .sty-more i{transform-origin:left}
 }
 @keyframes pgrise{from{opacity:0;transform:translateY(22px)}}
 .pk-flip:not(:has(.pk-back)){transform:none!important}
+/* upright cards (29 Dec 2026): they stand upright and turn over on to their side, so the back reads the right way round */
+.pk-ci.up{width:min(44cqw,57cqh);aspect-ratio:2/3}
+.pk-ci.up.turn .pk-flip{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotateZ(90deg) rotateY(180deg)}
+.up .pk-back img{position:absolute;left:-25%;top:16.667%;width:150%;height:66.667%;max-width:none;rotate:-90deg}
+.pk-pic.up .pk-flip{inset:0 27.778%}
+.pk-pic.up:is(:hover,:focus-visible) .pk-flip{transform:rotateZ(90deg) rotateY(180deg) scale(1.28)}
 
 /* ---------- story: Farah's own photographs (owner, 29 Dec 2026) ---------- */
 .fp{display:block;padding:0;border:0;position:relative;overflow:hidden;border-radius:14px;background:#e9e0cf;cursor:zoom-in;min-width:0;min-height:0;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 22px 34px -24px rgba(92,70,40,.55)}

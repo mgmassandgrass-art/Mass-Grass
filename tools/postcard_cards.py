@@ -7,42 +7,26 @@
   pcb-<id>-1200.webp      the back as printed: Farah's note, the stamp box, address lines, the painting's name (flat, 15 x 10)
   pcd-<id>-<w>.webp       on the oak desk (owner's Canva blank drafts/mockups/shelves/blank-pc.webp): the painting on top,
                           its own back under it. Upright paintings: the same photograph turned a quarter (a top-down shot)
-  pch-<id>-<w>.webp       held in two hands (pc-desk for landscape cards, pcp-table for upright ones), the fingers in front
-                          (their -top.webp occluders)
 
-The painting is never cropped or stretched: it is printed whole on the card, with a paper border where its shape is not the
-card's. The pcm-* photos (envelopes, four hands) are not used: their source is still to be confirmed by the owner.
+The painting runs to the card's edges on every side (the owner: no white borders); it is cut to the card's shape, never stretched. The pcm-* photos (envelopes, four hands) are not used: their source is still to be confirmed by the owner.
 """
 import cv2, numpy as np, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from postcard_fronts import art, cards
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 A = R + 'web/assets/'; F = R + 'web/fonts/'
 PAPER = (250, 248, 243)
 
 def load(p): return np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
 
-def cards():
-    s = open(A + 'js/catalog.js', encoding='utf8').read()
-    return [(m[0], m[1], m[2]) for m in re.findall(r"\['postcard', '([^']+)', '([^']+)', '([^']+)'\]", s)]
-
-def trim(img, t=236):
-    g = img.mean(2); r = np.nonzero(np.percentile(g, 5, axis=1) < t)[0]; c = np.nonzero(np.percentile(g, 5, axis=0) < t)[0]
-    return img[r[0]:r[-1] + 1, c[0]:c[-1] + 1] if len(r) and len(c) else img
-
 def front(pid, ratio, W=1800):
-    """the printed front: the painting whole, centred, on the card's paper; a border only where the shapes differ"""
-    art = trim(load(A + pid + '.webp')); ah, aw = art.shape[:2]; a = aw / ah
-    H = round(W / ratio); card = np.full((H, W, 3), PAPER, np.float32)
-    m = .035 * min(W, H)                         # the smallest border: a printer's safe edge
-    bw, bh = W - 2 * m, H - 2 * m
-    w, h = (bw, bw / a) if a > bw / bh else (bh * a, bh)
-    x, y = int((W - w) / 2), int((H - h) / 2); w, h = int(w), int(h)
-    card[y:y + h, x:x + w] = cv2.resize(art, (w, h), interpolation=cv2.INTER_AREA)
-    return card
+    """the printed front: the painting on the whole card, edge to edge (tools/postcard_fronts.py), no paper border"""
+    return np.asarray(art(pid, ratio, W)).astype(np.float32)
 
-def back(title_en, title_ar, W=1800, H=1200):
-    im = Image.new('RGB', (W, H), PAPER); d = ImageDraw.Draw(im)
+def back(title_en, title_ar, W=1800, H=1200, paper=PAPER):
+    im = Image.new('RGB', (W, H), paper); d = ImageDraw.Draw(im)
     hand = ImageFont.truetype(F + 'patrick-hand-latin-400-normal.woff2', 64)
     mono = ImageFont.truetype(F + 'geist-mono-latin-500-normal.woff2', 26)
     ar = ImageFont.truetype(F + 'readex-pro-arabic-500.woff2', 30)
@@ -63,7 +47,7 @@ def put(ph, blank, art, quad, soft=.55, grain=1.8):
     """warp art onto quad (TL, TR, BR, BL) of the photo, lit by the blank's own light"""
     H, W = ph.shape[:2]; h, w = art.shape[:2]
     M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(quad))
-    wa = cv2.warpPerspective(art, M, (W, H), flags=cv2.INTER_AREA)
+    wa = cv2.warpPerspective(art, M, (W, H), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
     mk = np.zeros((H * 4, W * 4), np.uint8); cv2.fillPoly(mk, [np.int32(np.array(quad) * 4)], 255)
     mk = cv2.resize(mk, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     L = blank.max(2); ins = mk > .99
@@ -120,7 +104,7 @@ def desk(pid, te, ta, upright):
     cv2.fillPoly(sh, [np.int32(fq + off)], 255); sh = ndimage.gaussian_filter(sh.astype(np.float32) / 255, 10)
     fm = np.zeros((H, W), np.uint8); cv2.fillPoly(fm, [np.int32(fq)], 255)
     out = out * (1 - .22 * sh * (fm == 0))[..., None]
-    fw, fh = side(fq); out, _ = put(out, ph, front(pid, fw / fh), fq)
+    fw, fh = side(fq); out, _ = put(out, ph, front(pid, fw / fh), grow(fq, 2.2))      # a hair over the blank's edge, so its white never shows
     return out
 
 HANDS = {'pc-desk': None, 'pcp-table': None}
@@ -146,5 +130,4 @@ if __name__ == '__main__':
         upright = dims[pid][0] / dims[pid][1] < .95
         save(back(te, ta), f'pcb-{pid}', [1200])
         a = save(desk(pid, te, ta, upright), f'pcd-{pid}', [1200, 600])
-        b = save(held(pid, upright), f'pch-{pid}', [1200])
-        print(pid, 'upright' if upright else 'landscape', a, b)
+        print(pid, 'upright' if upright else 'landscape', a)

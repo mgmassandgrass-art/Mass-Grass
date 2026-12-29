@@ -53,7 +53,9 @@
   /* ---------- what a piece may be sold as: nothing is offered without a price, and a tracked stock of 0 is sold out ---------- */
   const NEEDS_OWN_PRICE = { stamp: 1, bookmark: 1 };
   function sale(kind, p) {
-    if (kind === 'calendar' || kind === 'book') return { on: true };
+    const noFile = MG.fileless(kind, p ? p.id : '');
+    if (kind === 'calendar' || kind === 'book') return noFile && !(kind === 'calendar' && MG.printOf(kind, p && p.id)) ? { on: false, why: 'soon' } : { on: true };
+    if (noFile && kind !== 'stamp' && !MG.printOf(kind, p && p.id)) return { on: false, why: 'soon' };
     if (!p) return { on: false, why: 'soon' };
     const ex = p.extra || {}, base = MG.cat.prices[kind], pv = p.price != null ? p.price : base;
     if (NEEDS_OWN_PRICE[kind]) return !(pv > 0) ? { on: false, why: 'soon' } : ex.stock === 0 ? { on: false, why: 'out' } : { on: true };
@@ -70,6 +72,8 @@
   function pic(kind, id, p) {
     const ex = (p && p.extra) || {};
     if (ex.img) return { src: ex.img };
+    if (kind === 'postcard' && window.MG_IMG && MG_IMG.postcard && MG_IMG.postcard[id]) { const up = /1000w$/.test(MG_IMG.postcard[id].gallery[0].srcset || '');
+      return { src: 'assets/cs-' + id + '.webp', srcset: `assets/cs-${id}.webp ${up ? 400 : 600}w, assets/cf-${id}.webp ${up ? 1000 : 1500}w`, w: up ? 400 : 600, h: up ? 600 : 400 }; }
     const d = DIM[id];
     if ((kind === 'painting' || kind === 'postcard') && d) {
       const s = Math.min(1, 640 / Math.max(d[0], d[1])), w = Math.round(d[0] * s), h = Math.round(d[1] * s);

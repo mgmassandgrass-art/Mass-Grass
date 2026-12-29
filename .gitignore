@@ -16,3 +16,6 @@ drafts/calendar-2025/*.pdf
 drafts/calendar-2025/mockups/*.png
 # the Thmanyah licence forbids offering the font for download and this repository is public (tools/thmanyah.py)
 thmanyah.css
+
+# the files on sale: made by tools/sale/files.py, never in this public repository
+web/_sale/
